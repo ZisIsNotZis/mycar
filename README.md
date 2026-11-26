@@ -4,6 +4,8 @@
 
 # my car
 
+**项目状态 · 未完成（2026-11-26）**。远端状态文档只收口 v13，现行入口 v17（紧凑 4460）。点选真实页面八个预设并等待动画结束，车长为 4460，全部仍触发硬约束 C13，部分还触发 C16/C17/C20；默认布局按钮标 4870 mm，实测是 5000 mm。 对齐 v13 历史状态和 v17 当前检验，明确 4460 布局各模式还没满足的几何条件。
+
 **Small outside, big inside** — a shape-shifting camper car for the commuter, the cinema, the campsite and the bed in between.
 
 **A 4.46 m car that lets a 1.75 m person sleep flat and stand upright inside, using purely mechanical transformation — one motor, for the pop-top roof, and nothing else.** It exists because a daily car spends most of its life parked: instead of making it bigger, this project changes the interior over time, and proves every claim with a parametric blueprint whose drawing and checks share one geometry.
