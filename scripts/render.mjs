@@ -1,7 +1,8 @@
 // 无头渲染 + 几何测量：把蓝图 HTML 渲染成 PNG，并把 SVG 里每个图元的包围盒反算回"世界毫米"。
 // 用法: node scripts/render.mjs <file.html> [outdir=/tmp/mycar-render]
-// 依赖: playwright（本机在 /home/z/vibe/vibeos/node_modules/playwright）
-import { chromium } from '/home/z/vibe/vibeos/node_modules/playwright/index.mjs';
+// 依赖: 本地 Playwright + Chromium（可用 PLAYWRIGHT_MODULE 和 CHROME 指定已有缓存）
+import { pathToFileURL } from 'node:url';
+import { renderEndpoints } from './render-endpoints.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -17,13 +18,24 @@ const MODES = [
   ['front-rotated', ['#m_fbwd'],                   { M: { fbwd: true } }],
 ];
 
-const b = await chromium.launch();
+const dependency = process.env.PLAYWRIGHT_MODULE;
+const { chromium } = dependency ? await import(pathToFileURL(path.resolve(dependency))) : await import('playwright').catch(err => {
+  if (err.code !== 'ERR_MODULE_NOT_FOUND') throw err;
+  throw new Error('需要本地 Playwright；也可用 PLAYWRIGHT_MODULE 指定现有 index.mjs 的绝对路径。', {cause:err});
+});
+const b = await chromium.launch({executablePath:process.env.CHROME || undefined, args:['--disable-background-networking']});
+try {
 const p = await b.newPage({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 2 });
 const errors = [];
 p.on('pageerror', e => errors.push('PAGEERROR: ' + e.message));
 p.on('console', m => { if (m.type() === 'error') errors.push('CONSOLE: ' + m.text()); });
-await p.goto('file://' + file);
-const isV12 = await p.evaluate(() => !!window.MY);
+await p.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
+await p.goto(pathToFileURL(file).href);
+const engine = await p.evaluate(() => typeof window.MY?.derive === 'function' ? 'layers' : typeof window.MY?.set === 'function' ? 'params' : 'legacy');
+if (engine === 'layers') {
+  await renderEndpoints(p, file, outdir, errors);
+} else {
+const isV12 = engine === 'params';
 
 const snaps = [];
 for (const [name, clicks, patch] of MODES) {
@@ -55,9 +67,10 @@ for (const [name, clicks, patch] of MODES) {
   }, name));
   if (!isV12 && clicks.length) for (const sel of clicks) await p.click(sel);
 }
-await b.close();
-
 fs.writeFileSync(path.join(outdir, 'measurements.json'), JSON.stringify(snaps, null, 1));
 console.log('rendered:', MODES.map(m => m[0]).join(', '));
 console.log('outdir  :', outdir);
+}
 console.log('errors  :', errors.length ? errors.join('\n') : 'none');
+if (errors.length) process.exitCode = 1;
+} finally { await b.close(); }
