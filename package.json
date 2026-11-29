@@ -15,6 +15,12 @@
     "check:analysis": "node scripts/analysis/coplanar-face.mjs > /dev/null && node scripts/analysis/need-lat.mjs > /dev/null && node scripts/analysis/swivel.mjs > /dev/null && node scripts/analysis/swivel.mjs --self-test > /dev/null && node scripts/analysis/swivel-figure.mjs > /dev/null && node scripts/analysis/swivel-figure-check.mjs > /dev/null && node scripts/analysis/docs-numbers.mjs > /dev/null && node scripts/analysis/bed.mjs > /dev/null",
     "verify:bed": "node scripts/verify-bed-v22.mjs",
     "neg:bed": "node scripts/neg-bed-v22.mjs",
+    "verify:swivel": "node scripts/verify-swivel-v24.mjs",
+    "verify:transition-fixes": "node scripts/verify-transition-fixes-v24.mjs",
+    "neg:swivel": "node scripts/neg-swivel-v24.mjs",
+    "verify:degenerate": "node scripts/verify-degenerate-v24.mjs",
+    "neg:degenerate": "node scripts/neg-degenerate-v24.mjs",
+    "evidence:v24": "node scripts/evidence-v24.mjs",
     "verify:transition": "node scripts/verify-transition-v23.mjs",
     "neg:transition": "node scripts/neg-transition-v23.mjs"
   },

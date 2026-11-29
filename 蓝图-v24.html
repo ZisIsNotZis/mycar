@@ -1,0 +1,2257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>my car · 紧凑座舱停稳状态复验（常规 / 升顶站立 / 对坐 / 大床 · 观影）</title>
+<style>
+  :root{--bg:#0d1117;--panel:#141a22;--line:#2d3742;--ink:#c9d4e0;--dim:#6b7a8c;
+  --blue:#4aa3ff;--green:#5fd08a;--orange:#f0a35e;--red:#e57373;--yellow:#e8d174;--cyan:#56c8d8}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font:13px/1.5 "Noto Sans SC","PingFang SC",system-ui,sans-serif;padding:12px}
+  h1{font-size:17px} h1 .en{color:var(--dim);font-size:11px;font-weight:400;margin-left:8px}
+  .sub{color:var(--dim);font-size:11px;margin:3px 0 8px;max-width:1180px}
+  .wrap{display:flex;gap:10px;align-items:flex-start}
+  .left{flex:1;min-width:0}
+  .right{width:352px;flex-shrink:0}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px}
+  .ctrl{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;max-height:calc(100vh - 70px);overflow-y:auto}
+  .sec{color:var(--dim);font-size:10px;letter-spacing:1px;margin:9px 0 4px;border-top:1px dashed var(--line);padding-top:6px}
+  .ctl{margin-bottom:3px}
+  .ctl label{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11px;color:var(--dim)}
+  .ctl label b{color:var(--blue);font-family:ui-monospace,monospace;min-width:46px;text-align:right}
+  input[type=number]{width:62px;background:#0b1017;border:1px solid var(--line);color:var(--ink);border-radius:4px;font:11px ui-monospace,monospace;padding:1px 3px;text-align:right}
+  input[type=range]{width:100%;-webkit-appearance:none;appearance:none;background:transparent;height:13px}
+  input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:#232e3a}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;margin-top:-4px;border-radius:50%;background:var(--blue)}
+  button.tog{background:#1b2531;border:1px solid var(--line);color:var(--ink);border-radius:5px;
+    padding:2px 9px;font:11px ui-monospace,monospace;cursor:pointer;min-width:118px}
+  button.tog:hover{border-color:var(--blue)}
+  svg{display:block;width:100%;height:auto}
+  .modes{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 8px;padding-bottom:8px;border-bottom:1px dashed var(--line)}
+  .modes .cap{color:var(--dim);font-size:10px;align-self:center;margin-right:2px}
+  .modes button{background:#1b2531;border:1px solid var(--line);color:var(--ink);border-radius:6px;
+    padding:4px 11px;font:12px system-ui,sans-serif;cursor:pointer}
+  .modes button:hover{border-color:var(--blue)}
+  .modes button.on{background:#1e3a55;border-color:var(--blue);color:#dbe8f5}
+  .ok{color:var(--green)} .bad{color:var(--red)} .dim2{color:var(--dim)}
+  table{border-collapse:collapse;font-size:11px;width:100%}
+  th,td{border:1px solid var(--line);padding:1px 5px}
+  th{color:var(--dim);background:#10161d;width:52%;text-align:left}
+  td.n{font-family:ui-monospace,monospace;color:var(--blue);text-align:right}
+  .guide{color:#aebdcb;margin:4px 0 12px;max-width:82ch}
+  #review{margin:0 0 6px;padding:8px 10px;background:#10161d;border:1px solid var(--line);border-radius:6px;color:#dbe8f5}
+  #review b{display:block;font-size:14px}
+  #review p{margin-top:3px;color:#aebdcb;font-variant-numeric:tabular-nums}
+  .findings{padding:6px 10px 10px;border-top:1px solid var(--line)}
+  .findings summary{cursor:pointer;color:#aebdcb;padding:4px 0}
+  #chk{line-height:1.65} #chk .dim2{color:#aebdcb}
+  button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+  @media(max-width:900px){.wrap{display:block}.right{width:auto;margin-top:10px}.ctrl{max-height:none}}
+  @media(max-width:560px){#sv{min-width:690px}.drawing{overflow:auto}.modes button{min-height:36px}}
+</style>
+</head>
+<body>
+<h1>my car <span class="en">v24 · 紧凑座舱停稳状态复验（常规 / 升顶站立 / 对坐 / 大床 · 观影）</span></h1>
+<p class="guide">先点「紧凑 4460」，再在「预设」里依次走一圈：<b>常规 → 升顶站立 → 对坐 → 大床 → 大床观影</b>。停稳后状态栏会说这一帧是哪一种情形：<b>本路径端点</b>（这个停稳状态全部判据通过）、<b>几何约束未满足</b>（点名红的是哪几条）、<b>本布局未纳入本轮验收</b>（参数被改过，不是本轮验收的那组）、或<b>有件长成 0</b>（某个参数把一个箱体压成了零长，这一帧比原来少一块，不能当通过）。切换动画不是机构避碰验证，也不代表道路安全或可制造性。<br><b>对坐</b>有真实的横向位：两个人的横位（z）参与落定，身体之间真的有碰撞，判据 C3·人人 读落定后的三维净距；C25·转身 让前排原地转 180°，量的是<b>途中</b>最紧的那一瞬。想看碰撞本身在起作用，点「碰撞自证」；想看它报红，把「两人横位」拨到「同一中线」。<br><b>大床</b>（含「大床观影」45°）把人放平在床面上，判据 C3·躺姿 从<b>顶棚实体</b>量头顶余量 —— 压低头顶高度、把床压短，它就会红。床用掉哪几段、最先卡住哪一段，图上与左上账目里直接标出。</p>
+<div class="wrap">
+  <div class="left"><div class="panel">
+    <div class="modes" id="modes"></div>
+    <div class="modes" id="lays"></div>
+    <div id="review" role="status"></div>
+    <div class="drawing" role="region" aria-label="侧剖图（窄屏可横向滚动）" tabindex="0"><svg id="sv" role="img" aria-label="座舱侧剖" viewBox="0 0 1500 880" xmlns="http://www.w3.org/2000/svg"></svg></div>
+    <details class="findings"><summary>查看各项几何判据</summary><div id="chk"></div><div id="tbl"></div></details>
+  </div></div>
+  <div class="right"><div class="ctrl" id="ctrl"></div></div>
+</div>
+<script>
+/* =========================================================================
+   常量（不是参数）：板厚、座背长（已含头枕）、溃缩梁厚度 —— 物理上就是这样
+   座背 = 座背本体 + 头枕，合并成一个矩形：前排 740、二排 740（一样长，都够头枕）。
+   （真车必须有头枕，靠背不能只有 480/600 那么短；所以坐姿靠背与放平预留共用同一长度。）
+   ========================================================================= */
+const SEAT = { cushT:60, backF:740, backR:740, deckT:40, legT:40, roofBack:60, roofT:60 };   // 依整车设计与 D60；v17 另有 850 的历史实现
+const BEAM = { t:30 };                         // 前/后溃缩梁截面高（每处 = 上下两排：上排长、下排短）
+const SKEL = { arch:60 };                      // 轮包 = 轮子外再留 60（D3：轮/轮包在幽灵层，只画不在中线判据里）
+/* 对坐的横位从哪来（v21，D69）：座宽是**独立的设计要求**（一人一座 450），不是从判据反推的。
+   两人各坐自己那座、座垫中线各偏 ±225，内宽 1800 放两座 900 仍余 900。
+   历史上（v18/v19）本页只有 x/y：两个人被画在同一条中剖线上，腿必然叠住，于是横向让开
+   只能写成常量、C23 因此恒绿（复验 #3991 判否）。v21 把 z 加进布偶，横向让开变成
+   落定与碰撞的结果，判据才有可报红的下界 —— 见 personPush、clampLane、C3·人人。 */
+const SEAT_W = 450;                 // 一人一座的常用座宽（v21：用它定横位，见下）
+/* v21（D69）：横向位不再是「布置假设」，而是布偶的一个真实坐标 z。
+   两人各坐自己那座、座垫中线各偏 ±SEAT_W/2 = ±225，落定后由**人与人碰撞**决定他们
+   能往中间让到哪儿；画面、落定、判据读同一个 z。见 seatLane()、facePairs()、C3·人人。 */
+const FACE_LAT = SEAT_W/2;          // = 225，每人座垫中线到舱中线的距离
+const LANE_SLIP = 80;               // 每人可离开自己座垫中线的最大横移（= 座垫伸出座宽的一半）
+
+const AN = { ankle:80, knee:480, hip:900, shd:1420, top:1750, shin:400, thigh:420, torso:520,
+             headSeg:330, headR:115, hipAboveSeat:90, legW:130, shinW:100, torsoW:230, armW:78, footW:80, footL:80 };
+
+/* =========================================================================
+   参数：只留"物理上真实存在、且推不出来"的量（机构状态不在这里）
+   ========================================================================= */
+const DEF = {
+  y0:{v:160, min:0,max:800, st:5, g:'Y 高度', n:'y0 底盘底（离地）'},
+  y1:{v:460, min:0,max:1400,st:5, g:'Y 高度', n:'y1 舱内地面'},
+  y1a:{v:520,min:0,max:1500,st:5, g:'Y 高度', n:'y1a 前机能体顶面（可踩）'},
+  y1b:{v:560,min:0,max:1500,st:5, g:'Y 高度', n:'y1b 后机能体顶面（可踩）'},
+  y1c:{v:900,min:0,max:1900,st:5, g:'Y 高度', n:'y1c 前备箱顶面（含穿过的溃缩梁）'},
+  y2:{v:810, min:0,max:1700,st:5, g:'Y 高度', n:'y2 床面 = 座面（座面是派生量，不做升降）'},
+  y3:{v:1900,min:0,max:3200,st:10,g:'Y 高度', n:'y3 顶棚'},
+  y4:{v:2640,min:0,max:3800,st:10,g:'Y 高度', n:'y4 升顶顶棚'},
+  /* 层A：全宽底盘件（零坐标链，车长派生） */
+  x00:{v:620, min:200,max:2000,st:10,g:'层A 底盘', n:'x00 前备箱 低段 = 溃缩结构**下排**（在车头）'},
+  x01:{v:430, min:200,max:1200,st:10,g:'层A 底盘', n:'x01 前机能体 + 前备箱高段（高段在机能体之上）'},
+  /* 座背加长到 740 后，靠背放平预留要多 120，电池加长 120 把尾仓前沿往后让出这 120；
+     L 由 4140 变为 4260（另一种做法是二排前移 120、保 L=4140，会挤后脚空间）。 */
+  x02:{v:2460,min:400,max:3100,st:10,g:'层A 底盘', n:'x02 电池（= C13 的填充量；500km CLTC 只需 ~240）'},
+  x03:{v:600, min:200,max:1600,st:10,g:'层A 底盘', n:'x03 后机能体（尾仓高段在它之上）'},
+  x04:{v:890, min:200,max:1600,st:10,g:'层A 底盘', n:'x04 尾仓 低段 = 溃缩结构**下排**（从地面到床面；躺姿头部需要 ≥890）'},
+  /* 层B：座舱空间（首段"前备箱上段"= 前机能体长，派生） */
+  x10:{v:1240,min:0, max:2000,st:10,g:'层B 座舱', n:'x10 前部上段 = 前备箱高段 = 溃缩结构**上排**（从车头量 ≥bmF）'},
+  x11:{v:680, min:200,max:1200,st:10,g:'层B 座舱', n:'x11 前脚空间'},
+  x12:{v:440, min:250,max:900, st:10,g:'层B 座舱', n:'x12 前座空间（座垫长）'},
+  x13:{v:520, min:200,max:1200,st:10,g:'层B 座舱', n:'x13 后脚坑加长（座垫前缘到后脚垫后沿的余量；不是两人膝距）'},
+  x14:{v:380, min:250,max:1000,st:10,g:'层B 座舱', n:'x14 后座空间（座垫长）'},
+  x15:{v:500, min:0,  max:1600,st:10,g:'层B 座舱', n:'x15 尾仓上段长（后机能体之上，独立值，不是 x03+x04）'},
+  /* 层C：升顶（开口长派生 = L − 前留白 − 后留白） */
+  x30:{v:1600,min:0,max:2000,st:10,g:'层C 升顶', n:'x30 开口前留白（骨架要求 ≥ 风挡终点 x10+run）'},
+  /* 顶中间横梁：真的存在的一根全宽小截面梁，x 绝对可调；默认放在升顶开口中部附近 */
+  xBeam:{v:2625,min:600,max:3600,st:10,g:'层C 升顶', n:'xBeam 顶中间横梁 x（开口内，默认中部）'},
+  /* 我定 */
+  W:{v:1800,min:1000,max:2400,st:10,g:'我定', n:'内宽（全宽件的宽）'},
+  bckT:{v:100,min:20,max:300,st:10,g:'我定', n:'靠背厚'},
+  fBa:{v:10,min:-10,max:45,st:1,g:'我定', n:'前排靠背角（坐姿；床模式一律立直）',deg:1},
+  rBa:{v:14,min:-10,max:45,st:1,g:'我定', n:'二排靠背角（坐姿）',deg:1},
+  /* 规则参数（D64）：是“规则”，不是“设计自由度” —— 界面可调，但缩小实验的优化器**不许动**它们 */
+  bmF:{v:1240,min:400,max:2000,st:10,g:'规则参数（优化器不动）', n:'bmF 前溃缩梁最小长（上排 = x10，从车头量）'},
+  bmR:{v:1150,min:400,max:2000,st:10,g:'规则参数（优化器不动）', n:'bmR 后溃缩梁最小长（上排 = x04+x15，到车尾量）'},
+  bmK:{v:0.5,min:0.2,max:1,st:0.05,dec:2,g:'规则参数（优化器不动）', n:'bmK 下排 / 上排 最小长度比'},
+  knG:{v:50,min:0,max:200,st:5,g:'规则参数（优化器不动）', n:'knG 坐姿膝前净空（膝 → 正前方最近硬件）'},
+  cltc:{v:500,min:200,max:1000,st:10,g:'规则参数（优化器不动）', n:'cltc 续航目标（km CLTC）'},
+  eff:{v:11.7,min:8,max:25,st:0.1,dec:1,g:'规则参数（优化器不动）', n:'eff 电耗（kWh/100km）'},
+  pDen:{v:600,min:200,max:900,st:10,g:'规则参数（优化器不动）', n:'pDen 电池体积能量密度上限（Wh/L）'},
+  battW:{v:1400,min:900,max:2200,st:10,g:'规则参数（优化器不动）', n:'battW 电池包宽（算体积用）'},
+  /* 骨架 + 轮：车壳骨架与轮子（D64）—— 齐平不随机构状态变（点预设时它不动） */
+  ws:{v:72,min:40,max:90,st:1,deg:1,g:'骨架 + 轮', n:'ws 风挡与水平面夹角（骨架）'},
+  wD:{v:660,min:500,max:800,st:10,g:'骨架 + 轮', n:'wD 轮径'},
+  axF:{v:1100,min:300,max:2400,st:10,g:'骨架 + 轮', n:'axF 前轴 x'},
+  axR:{v:3200,min:1200,max:4800,st:10,g:'骨架 + 轮', n:'axR 后轴 x'},
+};
+
+/* =========================================================================
+   机构状态：不是参数。每个都有"常规位"，界面上是开关钮。
+   ========================================================================= */
+const STATES = [
+  {k:'rot',  n:'前排旋转',      a:0,  b:180, lab:['朝前（常规）','朝后']},
+  {k:'fold', n:'二排',          a:0,  b:1,   lab:['坐姿（常规）','放平']},
+  {k:'pAng', n:'可翻件（隔板）', a:90, b:0,   lab:['立 90°（常规）','放平 0°']},
+  {k:'popUp',n:'升顶顶棚',      a:0,  b:1,   lab:['降（常规）','升']},
+  /* v21：两个人能不能在横向让开（各自离开座垫中线）。默认 a = 不限（真实世界就是这样）；
+     拨到 b 就变成「两人只能待在同一条线上」—— 用来演出「这一项如果不做会出现什么」，
+     并让 C3·人人 现场报红（判据只认实测，不看这个开关）。 */
+  {k:'lanes',n:'两人横位',      a:0,  b:1,   lab:['各自让开（可复用）','同一中线（演示）']},
+  /* v24：这次对坐里，前排那个位置打算**朝哪边**转半圈。
+     a=0 默认「两侧都要能转」（取较差值）—— 方向未定时不许假定机构会选方便的那边；
+     b=1 「已选定朝外」—— 只看朝外那侧。
+     这两个选项确实改变结论：实测 4350 帧上两侧 7.13 / 300.26，
+     默认红（7.13 < 50），选定朝外则绿（300.26 ≥ 50）。
+     这一点曾被我自己误判为“无判别力”：我当时只把「朝内」作为可选项，
+     而朝内本来就是较差的那侧，选它当然什么都不变。选项要选**能改变判定的那一侧**。 */
+  {k:'turnDir',n:'转身方向',     a:0,  b:1,   lab:['两侧都要能转（默认）','已选定朝外']},
+];
+const P = {}; for (const k in DEF) P[k]=DEF[k].v; for (const s of STATES) P[s.k]=s.a;
+
+/* =========================================================================
+   船上有谁（v23，D71）：**一条规则**，物理建人、判据、切换说明都读它。
+   早先这条规则只写在 buildSim 里（`if(!bed||P.rot<=90)` / `if(!bed)` / 升顶分支），
+   于是任何「切换时会怎样」的话都只能靠人再抄一遍那几个条件 —— 那就是第二份数学，
+   改一处而另一处不动时，说明会替一个不存在的乘客作证。
+   返回「这一组机构状态下的乘员名」，顺序固定（前排、二排、床面/站立、上铺）。
+   规则来源：已发布 v18 的 `!bed || P.rot<=90`（升顶站立里前排仍在座上）。
+   它被 v21 改写丢过一次（`if(!bed)`），导致三条前排判据在升顶站立里静默消失 ——
+   所以这条规则现在必须有名字，并且有一道门禁盯着它。 */
+function rosterOf(s){                     // s = {rot, fold, pAng, popUp}（P 或冻结快照都可）
+  const bed = s.fold > 0.5;
+  const out = [];
+  if (!bed || s.rot <= 90) out.push('前排');
+  if (!bed) out.push('二排');
+  else if (s.popUp <= 0.5) out.push('床面');
+  else out.push('站立');
+  if (s.popUp > 0.5 && !bed) out.push('上铺');
+  return out;
+}
+
+/* =========================================================================
+   预设 = 机构状态的组合
+   ========================================================================= */
+const PRESETS = [
+  ['常规',       {rot:0,   fold:0, pAng:90, popUp:0, lanes:0}],
+  ['对坐',       {rot:180, fold:0, pAng:90, popUp:0, lanes:0}],   // 前排转过来面对面（不是床）
+  ['大床',       {rot:180, fold:1, pAng:0,  popUp:0, lanes:0}],
+  ['大床观影',   {rot:180, fold:1, pAng:45, popUp:0, lanes:0}],
+  ['小床',       {rot:0,   fold:1, pAng:0,  popUp:0, lanes:0}],   // 小床 = 大床但不转前排
+  ['小床观影',   {rot:0,   fold:1, pAng:45, popUp:0, lanes:0}],
+  ['升顶',       {rot:0,   fold:0, pAng:90, popUp:1, lanes:0}],
+  ['升顶站立',   {rot:0,   fold:1, pAng:0,  popUp:1, lanes:0}],
+];
+
+/* 布局快照：scripts/shrink.mjs 缩小实验的结果（一键套用整套**参数**，不动机构状态）。
+   规则都在引擎里（D64）：C18 溃缩结构上下两排 + 50% 下限比 · C19 坐姿膝前净空 ≥50 ·
+   C20 骨架自洽 · C21 电池需求。最后一个快照是**规则之前的老车**（前梁只有 620）——
+   点一下就能看到它在 C18 上红在哪。 */
+const LAYOUTS = [
+  ['默认', null],
+  ['紧凑', {x00:620, x01:200, x02:2150, x03:600, x04:890,
+    x10:1240, x11:450, x12:360, x13:410, x14:370, x15:400, x30:1600, xBeam:2725}],
+  ['实验', {x00:620, x01:200, x02:2050, x03:590, x04:890,
+    x10:1240, x11:430, x12:400, x13:300, x14:350, x15:400, x30:1600, xBeam:2640}],
+  ['实验', {x00:620, x01:200, x02:1860, x03:550, x04:850,
+    x10:1240, x11:430, x12:250, x13:200, x14:330, x15:400, x30:1600, xBeam:2515}],
+  ['历史布局', {x00:420, x01:430, x02:1910, x03:600, x04:900,
+    x10:620, x11:680, x12:440, x13:500, x14:380, x15:500, x30:1050, xBeam:2625}],
+];
+
+/* =========================================================================
+   派生
+   ========================================================================= */
+const R = Math.round;
+const bedM = () => P.fold > 0.5;
+function polyArea2(p){                    // 两倍有向面积（CCW 为正）；退化件 = 0
+  let a=0; for (let i=0;i<p.length;i++){ const q=p[(i+1)%p.length]; a+=p[i][0]*q[1]-q[0]*p[i][1]; }
+  return a;
+}
+function ccw(p){                          // 保证多边形逆时针（碰撞与绘制都要）
+  return polyArea2(p)<0 ? p.slice().reverse() : p;
+}
+function chainFrom(defs){
+  const at={}; let x=0;
+  for (const [id,len] of defs){ at[id]={x0:x, x1:x+len, len}; x+=len; }
+  at.total=x; return at;
+}
+/* =========================================================================
+   物理：世界毫米 + 度。人 = 6 个带半径的粒子 + 5 条距离约束（绳子式布偶，
+   关节角自由）。姿势完全由重力 + PBD（位置投影）演化而来，不做任何解析求解：
+   先投影距离约束，再投影碰撞推离（硬实心体 + 软垫单向支撑）。
+   —— 绘制、物理推离、判据 C3 全部读同一份粒子状态，共用同一个碰撞内核。
+   ========================================================================= */
+function inflate(poly, r){                // 凸多边形向外扩 r（逐边外推、角点求交）
+  const n=poly.length, out=[];
+  const off=(A,B)=>{ const ex=B[0]-A[0], ey=B[1]-A[1], L=Math.hypot(ex,ey);
+    const nx=-ey/L, ny=ex/L;                        // CCW 的左法向 = 指向内部
+    return {nx,ny,c:(A[0]-r*nx)*nx+(A[1]-r*ny)*ny}; };
+  for (let i=0;i<n;i++){
+    const A=poly[(i-1+n)%n], B=poly[i], C=poly[(i+1)%n];
+    const e1=off(A,B), e2=off(B,C), det=e1.nx*e2.ny-e1.ny*e2.nx;
+    out.push(Math.abs(det)<1e-9 ? [B[0]-r*e1.nx, B[1]-r*e1.ny]
+      : [(e1.c*e2.ny-e1.ny*e2.c)/det, (e1.nx*e2.c-e1.c*e2.nx)/det]);
+  }
+  return out;
+}
+function segPoly(p1,p2,poly){             // 线段 × 凸多边形（逐边半平面裁剪）
+  let t0=0,t1=1; const n=poly.length;
+  for (let i=0;i<n;i++){
+    const A=poly[i], B=poly[(i+1)%n];
+    const nx=-(B[1]-A[1]), ny=B[0]-A[0];
+    const f0=(p1[0]-A[0])*nx+(p1[1]-A[1])*ny, f1=(p2[0]-A[0])*nx+(p2[1]-A[1])*ny;
+    if (Math.abs(f1-f0)<1e-9){ if (f0<0) return false; continue; }
+    const t=-f0/(f1-f0);
+    if (f1>f0) t0=Math.max(t0,t); else t1=Math.min(t1,t);
+    if (t0>t1) return false;
+  }
+  return true;
+}
+const CAPS = [                            // 人 = 带厚度的胶囊（段 + 半径）
+  ['大腿', j=>[j.hip,j.knee],  AN.legW/2],
+  ['小腿', j=>[j.knee,j.ankle],AN.shinW/2],
+  ['足',   j=>[j.ankle,j.toe], AN.footW/2],
+  ['躯干', j=>[j.hip,j.shd],   AN.torsoW/2],
+  ['头',   j=>[j.headC,j.headC],AN.headR],
+];
+// 同一组胶囊既用于绘图，也用于纵向与壳体边界测量；颈线只用于显示和包络。
+const DRAW_CAPS=[...CAPS.slice(0,-1), ['颈',j=>[j.shd,j.headC],AN.armW*0.6], CAPS.at(-1)];
+function capsuleHits(a,b,r,poly){          // 胶囊（段+半径）× 凸多边形；留 2mm 容差
+  return segPoly(a,b,inflate(poly, Math.max(0,r-2)));
+}
+function hitsAny(j,S,skip,caps=CAPS){                // 返回第一个穿模的地方（null = 干净）；硬实心体才算
+  if (!j || !j.knee) return null;
+  const Z=j.zc||j.z||{};
+  for (const [nm,g,r] of caps){
+    const [a,b]=g(j);
+    for (const s of S){ if (s.soft) continue; if (skip && skip.includes(s.nm)) continue;
+      if (s.box){
+        const z=Z[CAP2JOINT[nm]] ?? 0;
+        if (segBox3Push([a[0],a[1],z],[b[0],b[1],z],r,s.box)) return nm+'×'+s.nm;
+        continue;
+      }
+      if (capsuleHits(a,b,r,s.poly)) return nm+'×'+s.nm; }
+  }
+  return null;
+}
+/* 车壳顶（v22，D70）：风挡终点 → 车尾的一块实心板。几何只有这一份，
+   derive 的骨架段与 bodySolids 都调它 —— 判据与画面读同一份，不许两份数学。 */
+function roofGeom(L){
+  const tanW=Math.tan(Math.min(89.5,P.ws)*Math.PI/180);
+  const run=Math.max(0,(P.y3-P.y1c))/Math.max(1e-6,tanW);
+  return { run, x0:Math.min(L, P.x10+run), t:SEAT.roofT };
+}
+function bodySolids(d){                   // 所有实心体（全宽件）
+  const S=[];
+  /* 宽或高为 0 的件**不存在**（x10=0 时前备箱高段长就是 0；x15=0 时尾仓高段同理）：
+     零宽矩形的有向面积为 0，reverse 与否无意义；inflate 逐边除以边长 0 会得到 NaN 角点，
+     物理拿到 null 位移就抛异常 —— 而屏幕会留着上一帧的“检查通过”。
+     不建不等于不说：derive 把跳过的件记进 d.degenerateSolids，状态栏点名。 */
+  const DEAD=[];
+  const bx=(nm,x0,x1,y0,y1)=>{
+    if (Math.abs(x1-x0)<=1e-6 || Math.abs(y1-y0)<=1e-6){ DEAD.push(nm); return; }
+    S.push({nm, poly:[[x0,y0],[x1,y0],[x1,y1],[x0,y1]]});
+  };
+  S.degenerate=DEAD;
+  /* 前备箱 / 尾仓都是实心，且都是两段（凹多边形 → 拆成两个凸块，碰撞才不会漏报）*/
+  bx('前备箱低段', 0, d.A.frunk.x1, P.y0, P.y1c);
+  bx('前备箱高段', 0, P.x10, P.y1a, P.y1c);
+  bx('前机能体', d.A.machF.x0, d.A.machF.x1, P.y0, P.y1a);
+  bx('电池', d.A.batt.x0, d.A.batt.x1, P.y0, P.y1);
+  bx('后机能体', d.A.machR.x0, d.A.machR.x1, P.y0, P.y1b);
+  /* 尾仓高段：长度 = x15（独立值），尾端对齐尾仓低段前沿，顶 = 放平靠背下表面 */
+  bx('尾仓低段', d.A.trunk.x0, d.A.trunk.x1, P.y0, P.y2);
+  bx('尾仓高段', d.A.trunk.x0-P.x15, d.A.trunk.x0, P.y1b, P.y2-P.bckT);
+  bx('前座垫', d.B.seatF.x0, d.B.seatF.x1, P.y2-SEAT.cushT, P.y2);
+  bx('二排座垫', d.B.seatR.x0, d.B.seatR.x1, P.y2-SEAT.cushT, P.y2);
+  const quad=(nm,hx,dir,len,th,side)=>{
+    const nx=dir[1]*th*side, ny=-dir[0]*th*side;
+    S.push({nm, poly:[[hx,P.y2],[hx+dir[0]*len,P.y2+dir[1]*len],
+      [hx+dir[0]*len+nx,P.y2+dir[1]*len+ny],[hx+nx,P.y2+ny]]});
+  };
+  const F=d.seat.front, Rp=d.seat.rear;
+  /* 坐姿：靠背的碰撞面向上多托一段（肩在靠背顶之上，不托就会向后倒）——只影响碰撞，不改绘图高度 */
+  /* 靠背长度已含头枕：碰撞面与绘图共用同一个长度，不再额外向上延伸（原来的 bExt 已删） */
+  quad('前排靠背', F.hinge, F.dir, F.len, P.bckT, F.face<0?1:-1);
+  quad('二排靠背', Rp.hinge, Rp.dir, Rp.len, P.bckT, Rp.dir[0]>=0?1:-1);
+  if (d.legRest) bx('腿托', d.legRest.x0, d.legRest.x1, P.y2-SEAT.legT, P.y2);
+  const a=P.pAng*Math.PI/180, o=[d.deck.x0,P.y2], rotPt=(p)=>[o[0]+(p[0]-o[0])*Math.cos(a)-(p[1]-o[1])*Math.sin(a),
+                                                               o[1]+(p[0]-o[0])*Math.sin(a)+(p[1]-o[1])*Math.cos(a)];
+  S.push({nm:'可翻件', poly:[[o[0],o[1]],[o[0]+d.deck.len,o[1]],[o[0]+d.deck.len,o[1]-SEAT.deckT],[o[0],o[1]-SEAT.deckT]].map(rotPt)});
+  /* 上铺铺板：只有「升顶 + 未做床」才搭在开口上（做床时人要站着，铺板收起） */
+  if (P.popUp>0.5 && !bedM()) bx('上铺板', d.C.opening.x0, d.C.opening.x1, P.y3-40, P.y3);
+  /* 顶中间横梁：全宽、真实存在；梁顶 = y3，截面 80(宽)×60(高)。铺板搭在它上面
+     （同属「顶结构」，允许贴合）；做床站着时没有铺板，这根梁就直接顶在人身上。 */
+  /* 全宽件：poly（中剖 x/y，C17/C20 用）与 box（三维，碰撞与 C3·躺姿 用）必须来自**同一组数**。
+     负控试出来的：两处各写一遍时，改一处而另一处不动，判据会读着一个已经被改掉的实体说绿。 */
+  const fullWide=(nm,x0,x1,y0,y1)=>{ bx(nm,x0,x1,y0,y1);
+    S[S.length-1].box={x0,x1,y0,y1,z0:-P.W/2,z1:P.W/2}; };
+  fullWide('顶横梁', P.xBeam-40, P.xBeam+40, P.y3-60, P.y3);
+  /* 顶棚（v22，D70）：x ∈ [风挡终点, 车尾]，下表面 y3、厚 SEAT.roofT、全宽。
+     升顶起来了就把开口那段切掉（开口是空的，不该挡人）。两段都叫「顶棚」，
+     C17 用 fam() 把它们当同一件的两段，不互相判侵占。
+     做床（fold）时它同时是上铺的楼板：那时记软面（只从上方单向托）。 */
+  {
+    const rg=roofGeom(d.L), x0=rg.x0, x1=d.L, y0=P.y3, y1=P.y3+SEAT.roofT;
+    const put=(a,b2)=>fullWide('顶棚', a, b2, y0, y1);
+    if (P.popUp>0.5){ put(x0, d.C.opening.x0); put(d.C.opening.x1, x1); }
+    else put(x0, x1);
+  }
+  /* 软垫 = 可压的面（只从上方单向支撑，不做侧推）：座垫/腿托/可翻件/放平后的二排靠背 */
+  const SOFT=['前座垫','二排座垫','腿托','可翻件'];
+  for (const s of S) s.soft = SOFT.includes(s.nm) || (s.nm==='二排靠背' && bedM());
+  S.degenerate=DEAD;   // 上铺板等后加的件也可能被跳过，统一在这里交出去
+  return S;
+}
+function polyOverlap(A,B,tol){          // 凸多边形相交（SAT，tol = 允许的贴合量）
+  const sep=(P,Q)=>{
+    for (let i=0;i<P.length;i++){
+      const a=P[i], b=P[(i+1)%P.length];
+      const dx=b[0]-a[0], dy=b[1]-a[1], len=Math.hypot(dx,dy);
+      if (!len) continue;
+      const nx=-dy/len, ny=dx/len;
+      let mn=Infinity,mx=-Infinity,m2=Infinity,x2=-Infinity;
+      for (const p of P){ const v=p[0]*nx+p[1]*ny; mn=Math.min(mn,v); mx=Math.max(mx,v); }
+      for (const q of Q){ const v=q[0]*nx+q[1]*ny; m2=Math.min(m2,v); x2=Math.max(x2,v); }
+      if (Math.min(mx,x2)-Math.max(mn,m2) <= tol) return true;   // 有分离轴
+    }
+    return false;
+  };
+  return !sep(A,B) && !sep(B,A);
+}
+/* ---- 碰撞内核：点/胶囊 × 凸多边形。物理推离与 hitsAny 共用同一套几何。 ---- */
+function pointInPoly(pt,poly){            // CCW 凸多边形内部（含边界）
+  for (let i=0;i<poly.length;i++){
+    const a=poly[i], b=poly[(i+1)%poly.length];
+    if ((b[0]-a[0])*(pt[1]-a[1])-(b[1]-a[1])*(pt[0]-a[0]) < -1e-6) return false;
+  }
+  return true;
+}
+function closestOnPoly(pt,poly){          // 多边形边界上离 pt 最近的点
+  let best=null,bd=Infinity;
+  for (let i=0;i<poly.length;i++){
+    const a=poly[i], b=poly[(i+1)%poly.length];
+    const ex=b[0]-a[0], ey=b[1]-a[1], L2=ex*ex+ey*ey || 1e-9;
+    let t=((pt[0]-a[0])*ex+(pt[1]-a[1])*ey)/L2; t=t<0?0:t>1?1:t;
+    const q=[a[0]+ex*t,a[1]+ey*t], d=(q[0]-pt[0])**2+(q[1]-pt[1])**2;
+    if (d<bd){ bd=d; best=q; }
+  }
+  return best;
+}
+/* 退化多边形（退化成一个点，或所有边共线）没有“最近边”，closestOnPoly 会返回离它
+   最近的那个角点 —— 往往就是它自己。位移 0 在物理里意味着永远推不出去，而早先
+   closestOnPoly 在没有边时返回 null，读取方直接抛异常。这类件本该被 derive 的退化
+   筛选挡住；万一还有，给一个沿“离开中心”方向的有限位移，让 C3 如实报红，而不是把页面弄崩。 */
+function expandFromCenter(pt,poly){
+  const cx=poly.reduce((s,q)=>s+q[0],0)/poly.length, cy=poly.reduce((s,q)=>s+q[1],0)/poly.length;
+  let dx=pt[0]-cx, dy=pt[1]-cy, m=Math.hypot(dx,dy);
+  if (m<1e-9){ dx=0; dy=1; m=1; }              // 正好在中心：向上（人离开箱体）
+  return [dx/m*2, dy/m*2];
+}
+function pushOutPoint(pt,poly){           // pt 在 poly 内 → 推到最近边；否则 null
+  if (!pointInPoly(pt,poly)) return null;
+  const q=closestOnPoly(pt,poly);
+  if (!q) return expandFromCenter(pt,poly);
+  const d=[q[0]-pt[0], q[1]-pt[1]];
+  /* 只在**真的退化**（面积 0：一条线或一个点）时才给逃逸方向。
+     正好贴在边界上的点（人坐在座垫上、脚踩在地板上）本来就会得到 0 位移 ——
+     那是“贴着不穿”，是正确行为；上一版对零位移也换成逃逸方向，等于给每个贴着
+     坐垫的粒子一个 2 mm 的侧推，整个落定会漂（实测 C25 从 63 漂到 −142）。 */
+  if (Math.abs(polyArea2(poly))<1e-6 && Math.hypot(d[0],d[1])<1e-6) return expandFromCenter(pt,poly);
+  return d;
+}
+/* 线段 × 轴对齐盒子：取线段上「在最浅一侧也最深」的一点，返回把它推出盒子的位移（含 z）。
+   判断的是胶囊表面是否进入盒子（r>0 时把盒子各面内缩 r）；返回位移要比表面穿透多 r。 */
+function segBox3Push(a,b,r,box){
+  const B={x0:box.x0+r, x1:box.x1-r, y0:box.y0+r, y1:box.y1-r, z0:box.z0+r, z1:box.z1-r};
+  if (B.x0>B.x1||B.y0>B.y1||B.z0>B.z1) return null;
+  let best=null, bt=0, bm=0; const N=8;
+  for (let i=0;i<=N;i++){
+    const t=i/N, x=a[0]+(b[0]-a[0])*t, y=a[1]+(b[1]-a[1])*t, z=a[2]+(b[2]-a[2])*t;
+    if (x<B.x0||x>B.x1||y<B.y0||y>B.y1||z<B.z0||z>B.z1) continue;
+    const sides=[[x-B.x0,[-1,0,0]],[B.x1-x,[1,0,0]],[y-B.y0,[0,-1,0]],
+                 [B.y1-y,[0,1,0]],[z-B.z0,[0,0,-1]],[B.z1-z,[0,0,1]]].sort((u,v)=>u[0]-v[0])[0];
+    if (sides[0]>bm){ bm=sides[0]; best=sides[1]; bt=t; }
+  }
+  return best ? {d:best.map(q=>q*(bm+r)), t:bt} : null;
+}
+function deepestPush(a,b,ip){              // 线段在凸多边形 ip 内的最深穿透（采样）→ {d,t}
+  const N=6; let best=null,bt=0,bm=-1;
+  for (let i=0;i<=N;i++){
+    const t=i/N, px=a[0]+(b[0]-a[0])*t, py=a[1]+(b[1]-a[1])*t;
+    const d=pushOutPoint([px,py],ip);
+    if (d){ const m=Math.hypot(d[0],d[1]); if (m>bm){ bm=m; best=d; bt=t; } }
+  }
+  return best ? {d:best,t:bt} : null;
+}
+
+/* ---- ① 人 = 6 粒子 + 5 距离约束（粒子名 / 半径沿用 AN） ---- */
+const PART=[['踝',AN.footW/2],['膝',AN.shinW/2],['髋',AN.legW/2],
+            ['肩',AN.torsoW/2],['头',AN.headR],['趾',AN.footW/2]];
+const PIDX={}; PART.forEach(([nm],i)=>PIDX[nm]=i);
+/* 粒子对 → 部位名（与 CAPS 一一对应）。只影响文字，不影响几何。 */
+const PARTNM={髋:'大腿',膝:'小腿',踝:'足',趾:'足',肩:'躯干',头:'头'};
+const DIST=[['踝','膝',AN.shin],['膝','髋',AN.thigh],['髋','肩',AN.torso],['肩','头',215],['踝','趾',AN.footL]];
+/* 碰撞胶囊（与 CAPS 一一对应，但直接给粒子名；头=退化段） */
+const COLL=[['髋','膝',AN.legW/2],['膝','踝',AN.shinW/2],['踝','趾',AN.footW/2],
+            ['髋','肩',AN.torsoW/2],['头','头',AN.headR]];
+/* 全宽件（v22，D70）：顶棚与顶横梁横跨整车内宽，站着/坐着/躺着的人都可能碰到。
+   「人 × 车体」对它们按三维胶囊 × 全宽盒子求最近点；其余实心体仍按中剖 x/y 判，
+   它们的缩进由布置保证。FAMILY 与检查里 fam() 同一份口径。 */
+const FULLWIDE = nm => nm==='顶棚' || nm==='顶横梁';
+const CAP2JOINT = {大腿:'髋', 小腿:'膝', 足:'踝', 躯干:'髋', 头:'头', 颈:'肩'};
+const RADII=[...new Set(COLL.map(c=>c[2]))].sort((a,b)=>a-b);
+const RIDX={}; RADII.forEach((r,i)=>RIDX[r]=i);
+const G=9800, DTD=1/120, DAMP=0.99, FRIC=0.3, VLOW=60, MAXV=3000, ITER=8;
+function makeRag(who, seed, pos, z0){    // seed = 关节（只当初始猜测）；pos = 实际的碰撞落点（有就用它）
+  const at=pos || {踝:seed.ankle,膝:seed.knee,髋:seed.hip,肩:seed.shd,头:seed.headC,趾:seed.toe};
+  /* z 是人的横位（0 = 舱中剖线）。重力只在 x/y；z 由距离约束保形、由「人与人」碰撞与座位滑移带推动。 */
+  const p=PART.map(([nm,r])=>({nm,x:at[nm][0],y:at[nm][1],z:z0||0,vx:0,vy:0,vz:0,r,pin:false,
+    tz:0,contact:false,cnx:0,cny:0,cnz:0}));
+  const C=DIST.map(([na,nb,L])=>({a:PIDX[na],b:PIDX[nb],L}));
+  /* nm 用部位名（大腿×大腿），判据与状态栏直接引用它；na/nb 是粒子名，供 z 与推离使用。 */
+  /* parts 是这一对胶囊自身的部位名（用于「人×人」时拼成「大腿×大腿」）；nm 留给单人体内自检。 */
+  const CO=COLL.map(([na,nb,r])=>({a:PIDX[na],b:PIDX[nb],r,nm:PARTNM[na]+'×'+PARTNM[nb],
+    parts:[PARTNM[na],PARTNM[nb]],na,nb}));
+  return {who,p,C,CO,seed};
+}
+/* 两条三维线段的最近点参数（s∈[0,1] 在 A 上，t∈[0,1] 在 B 上）。 */
+function segNearest3(a0,a1,b0,b1){
+  const d1=[a1[0]-a0[0],a1[1]-a0[1],a1[2]-a0[2]], d2=[b1[0]-b0[0],b1[1]-b0[1],b1[2]-b0[2]];
+  const r=[a0[0]-b0[0],a0[1]-b0[1],a0[2]-b0[2]];
+  const A=Math.max(1e-9,d1[0]*d1[0]+d1[1]*d1[1]+d1[2]*d1[2]);
+  const E=Math.max(1e-9,d2[0]*d2[0]+d2[1]*d2[1]+d2[2]*d2[2]);
+  const F=d2[0]*r[0]+d2[1]*r[1]+d2[2]*r[2], C=d1[0]*r[0]+d1[1]*r[1]+d1[2]*r[2];
+  const B=d1[0]*d2[0]+d1[1]*d2[1]+d1[2]*d2[2];
+  const den=A*E-B*B;
+  let s = den>1e-9 ? (B*F-C*E)/den : 0; s=Math.max(0,Math.min(1,s));
+  let t = (B*s+F)/E;
+  if (t<0){ t=0; s=Math.max(0,Math.min(1,-C/A)); }
+  else if (t>1){ t=1; s=Math.max(0,Math.min(1,(B-C)/A)); }
+  if (!isFinite(s)) s=0; if (!isFinite(t)) t=0;
+  return [s,t];
+}
+function coll3(rag,co){                  // 胶囊端点（x,y,z）
+  const A=rag.p[co.a], B=rag.p[co.b];
+  return [[A.x,A.y,A.z],[B.x,B.y,B.z]];
+}
+/* 两人同一对部位的三维最近：中心线距离、方向（从 B 指向 A）、以及两端权重 */
+function pairNearest3(ra,ca,rb,cb){
+  const [a0,a1]=coll3(ra,ca), [b0,b1]=coll3(rb,cb);
+  const [s,t]=segNearest3(a0,a1,b0,b1);
+  const pa=[a0[0]+(a1[0]-a0[0])*s, a0[1]+(a1[1]-a0[1])*s, a0[2]+(a1[2]-a0[2])*s];
+  const pb=[b0[0]+(b1[0]-b0[0])*t, b0[1]+(b1[1]-b0[1])*t, b0[2]+(b1[2]-b0[2])*t];
+  const d=[pa[0]-pb[0],pa[1]-pb[1],pa[2]-pb[2]];
+  return {center:Math.hypot(d[0],d[1],d[2]), n:d, s, t};
+}
+/* 座位：人可以在自己的座垫上横移，但只能横移 lane 这么多。这是「人待在自己座位上」这条布置，
+   是状态（lanes）而不是常量；它是**硬**约束 —— 要在人与人推离之后执行，否则推离会把人推出座位，
+   让「两个人叠在同一中线上」这种退化工况自己消失（判据就永远不可能报红）。 */
+function clampLane(rag){
+  if (!rag.lane) return;
+  const lo=rag.lane.z0-rag.lane.l, hi=rag.lane.z0+rag.lane.l;
+  for (const p of rag.p){
+    const v=Math.max(lo,Math.min(hi,p.z));
+    if (v!==p.z){ p.z=v; if (!p.pin){ p.contact=true; p.cnz+=v>p.z?1:-1; } }
+  }
+}
+/* 人与人：所有胶囊对，穿透（半径和 − 中心线距离）按两端权重分给粒子（pinned 不动）。 */
+function personPush(ra,rb){
+  for (const ca of ra.CO) for (const cb of rb.CO){
+    const q=pairNearest3(ra,ca,rb,cb), pen=ca.r+cb.r-q.center;
+    if (pen<=0) continue;
+    const m=q.center||1e-9, nx=q.n[0]/m, ny=q.n[1]/m, nz=q.n[2]/m;
+    const A0=ra.p[ca.a], A1=ra.p[ca.b], B0=rb.p[cb.a], B1=rb.p[cb.b];
+    const wA0=(1-q.s)*(A0.pin?0:1), wA1=q.s*(A1.pin?0:1);
+    const wB0=(1-q.t)*(B0.pin?0:1), wB1=q.t*(B1.pin?0:1);
+    const ws=wA0+wA1+wB0+wB1; if (!ws) continue;
+    const k=pen/ws;
+    A0.x+=nx*k*wA0; A0.y+=ny*k*wA0; A0.z+=nz*k*wA0;
+    A1.x+=nx*k*wA1; A1.y+=ny*k*wA1; A1.z+=nz*k*wA1;
+    B0.x-=nx*k*wB0; B0.y-=ny*k*wB0; B0.z-=nz*k*wB0;
+    B1.x-=nx*k*wB1; B1.y-=ny*k*wB1; B1.z-=nz*k*wB1;
+    for (const P of [A0,A1]) if (!P.pin){ P.contact=true; P.cnx+=nx; P.cny+=ny; P.cnz+=nz; }
+    for (const P of [B0,B1]) if (!P.pin){ P.contact=true; P.cnx-=nx; P.cny-=ny; P.cnz-=nz; }
+  }
+}
+/* 人与人判据用的读数：所有胶囊对里最小的三维净距（含头；与 DRAW_CAPS 同一套部位）。 */
+function facePairs(ra,rb){
+  let best=Infinity, worst=null;
+  for (const ca of ra.CO) for (const cb of rb.CO){
+    const q=pairNearest3(ra,ca,rb,cb), gap=q.center-ca.r-cb.r;
+    if (gap<best){ best=gap; worst=ca.parts[0]+'×'+cb.parts[0]; }
+  }
+  return {gap:best, pair:worst};
+}
+/* 两个坐姿的人的横位：座垫中线 ±FACE_LAT，各自可在 LANE_SLIP 内横移；lanes=1（演示）时只有一条中线。 */
+function seatLane(j,lanes){ return lanes ? {z0:0, l:0} : {z0:j, l:LANE_SLIP}; }
+function poseOf(rag){                     // 粒子 → 绘制/判据用的关节（[x,y]；z 另给）
+  const at=nm=>[rag.p[PIDX[nm]].x, rag.p[PIDX[nm]].y];
+  const Z={}; for (const q of rag.p) Z[q.nm]=q.z;
+  return {who:rag.who, face:rag.seed.face, z:Z,
+    hip:at('髋'),knee:at('膝'),ankle:at('踝'),toe:at('趾'),shd:at('肩'),headC:at('头')};
+}
+/* ---- 每一轮投影：距离约束 + 碰撞推离（硬体推、软垫单向撑） ---- */
+function project(rag,hard,soft){
+  for (const p of rag.p){ p.contact=false; p.cnx=0; p.cny=0; p.cnz=0; }
+  for (let it=0; it<ITER; it++){
+    for (const c of rag.C){                // 距离约束：沿轴平分给两端；pinned 不动（v21：含 z）
+      const a=rag.p[c.a], b=rag.p[c.b], wa=a.pin?0:1, wb=b.pin?0:1, ws=wa+wb;
+      if (!ws) continue;
+      const dx=b.x-a.x, dy=b.y-a.y, dz=b.z-a.z, len=Math.hypot(dx,dy,dz)||1e-9, k=(len-c.L)/len;
+      if (wa){ a.x+=dx*k*(wa/ws); a.y+=dy*k*(wa/ws); a.z+=dz*k*(wa/ws); }
+      if (wb){ b.x-=dx*k*(wb/ws); b.y-=dy*k*(wb/ws); b.z-=dz*k*(wb/ws); }
+    }
+    clampLane(rag);
+    for (const co of rag.CO){
+      const A=rag.p[co.a], B=rag.p[co.b];
+      for (const s of hard){
+        const a=[A.x,A.y], b=[B.x,B.y];
+        /* 全宽件（顶棚/顶横梁，v22）：三维求穿透，z 也参与 —— 枕头躺在 z=±225 时撞的是同一块顶。 */
+        if (s.box){
+          const r=segBox3Push([A.x,A.y,A.z],[B.x,B.y,B.z],co.r,s.box); if (!r) continue;
+          const wa=A.pin?0:1, wb=B.pin?0:1, m=Math.hypot(...r.d)||1;
+          A.x+=r.d[0]*(1-r.t)*wa; A.y+=r.d[1]*(1-r.t)*wa; A.z+=r.d[2]*(1-r.t)*wa;
+          B.x+=r.d[0]*r.t*wb;     B.y+=r.d[1]*r.t*wb;     B.z+=r.d[2]*r.t*wb;
+          if (wa){ A.contact=true; A.cnx=r.d[0]/m; A.cny=r.d[1]/m; A.cnz=r.d[2]/m; }
+          if (wb){ B.contact=true; B.cnx=r.d[0]/m; B.cny=r.d[1]/m; B.cnz=r.d[2]/m; }
+          continue;
+        }
+        if (!segPoly(a,b,s.ip[RIDX[co.r]])) continue;
+        const r=deepestPush(a,b,s.ip[RIDX[co.r]]); if (!r) continue;
+        const wa=A.pin?0:1, wb=B.pin?0:1, m=Math.hypot(r.d[0],r.d[1])||1;
+        A.x+=r.d[0]*(1-r.t)*wa; A.y+=r.d[1]*(1-r.t)*wa;
+        B.x+=r.d[0]*r.t*wb;     B.y+=r.d[1]*r.t*wb;
+        if (wa){ A.contact=true; A.cnx=r.d[0]/m; A.cny=r.d[1]/m; }
+        if (wb){ B.contact=true; B.cnx=r.d[0]/m; B.cny=r.d[1]/m; }
+      }
+      for (const s of soft){               // 软垫：只在向上方向支撑，不侧推
+        const a=[A.x,A.y], b=[B.x,B.y];
+        if (!segPoly(a,b,s.ip[RIDX[co.r]])) continue;
+        const r=deepestPush(a,b,s.ip[RIDX[co.r]]); if (!r||r.d[1]<=0) continue;
+        const wa=A.pin?0:1, wb=B.pin?0:1;
+        A.x+=r.d[0]*(1-r.t)*wa; A.y+=r.d[1]*(1-r.t)*wa;
+        B.x+=r.d[0]*r.t*wb;     B.y+=r.d[1]*r.t*wb;
+        if (wa){ A.contact=true; A.cnx=0; A.cny=1; }
+        if (wb){ B.contact=true; B.cnx=0; B.cny=1; }
+      }
+    }
+    /* 绳子：锚点 ↔ 头 的最大长度（不等式）约束。松时完全不发力，只有拉直了才把「头」
+       粒子沿绳方向拉回；锚点固定、粒子没有被钉死 —— 所以会摆动，然后稳定。 */
+    if (rag.rope){
+      const h=rag.p[rag.rope.pi];
+      if (!h.pin){
+        const dx=h.x-rag.rope.ax, dy=h.y-rag.rope.ay, dd=Math.hypot(dx,dy)||1e-9;
+        if (dd>rag.rope.L){ const scon=rag.rope.L/dd; h.x=rag.rope.ax+dx*scon; h.y=rag.rope.ay+dy*scon; }
+      }
+    }
+  }
+}
+/* ---- ② physStep(dt)：重力 → 积分 → 投影 → 速度/摩擦 ---- */
+function physStep(rags,hard,soft,dt){
+  const h=dt||DTD;
+  /* 先积分所有人的粒子，再统一投影 —— 这样「人与人」才能在同一时刻互相推动。 */
+  for (const rag of rags){
+    for (const p of rag.p){
+      p.px=p.x; p.py=p.y; p.pz=p.z;
+      if (p.pin){ p.x=p.tx; p.y=p.ty; p.vx=0; p.vy=0; p.vz=0; continue; }
+      p.vy-=G*h;                            // y 轴向上 → 重力取负（z 方向无外力）
+      p.x+=p.vx*h; p.y+=p.vy*h; p.z+=p.vz*h;
+    }
+  }
+  for (let it=0; it<ITER; it++){
+    for (const rag of rags) project(rag,hard,soft);
+    /* 人与人：每对胶囊在三维里求中心线最近点，dz 也计入。贴住不算穿。
+       这是本项目第一条「人推人」的约束；没有它，两个人只会在同一张侧剖里叠住。 */
+    for (let i=0;i<rags.length;i++) for (let k=i+1;k<rags.length;k++) personPush(rags[i],rags[k]);
+    /* 座位带最后收紧：推离只能在各自座位容许的横移范围内生效。推不开就留下真实穿透，
+       由 C3·人人 如实报红（这就是负控的物理来源，不是人为构造的假输入）。 */
+    for (const rag of rags) clampLane(rag);
+  }
+  for (const rag of rags){
+    for (const p of rag.p){
+      if (p.pin){ p.vx=0; p.vy=0; p.vz=0; continue; }
+      let vx=(p.x-p.px)/h, vy=(p.y-p.py)/h, vz=(p.z-p.pz)/h;
+      if (p.contact){                       // 法向速度清零（非弹性）+ 切向摩擦
+        const m=Math.hypot(p.cnx,p.cny,p.cnz)||1, nx=p.cnx/m, ny=p.cny/m, nz=p.cnz/m;
+        const vn=vx*nx+vy*ny+vz*nz; vx-=vn*nx; vy-=vn*ny; vz-=vn*nz;
+        if (Math.hypot(vx,vy)<VLOW){        // 静摩擦：位置级撤回本步切向漂移（斜面不往下滑）
+          p.x-=vx*h; p.y-=vy*h; vx=0; vy=0;
+        } else { vx*=FRIC; vy*=FRIC; }
+      }
+      vx*=DAMP; vy*=DAMP; vz*=DAMP;
+      const sp=Math.hypot(vx,vy); if (sp>MAXV){ vx*=MAXV/sp; vy*=MAXV/sp; }
+      p.vx=vx; p.vy=vy; p.vz=vz;
+    }
+  }
+}
+/* ---- ③ settle(sec)：状态变化后让重力自己找姿势 ---- */
+function settle(sec,rags,hard,soft){
+  const n=Math.max(1,Math.round((sec||2)*120));
+  for (let i=0;i<n;i++) physStep(rags,hard,soft,DTD);
+}
+
+/* ---- 初始猜测：沿用解析关节（hip/knee/ankle/toe/shd/headC），只做种子 ---- */
+function kinJoints(hip,backDir,footY,FACE){
+  const knee=[hip[0]+FACE*AN.thigh, hip[1]];
+  const drop=knee[1]-(footY+AN.ankle);
+  const reach=Math.sqrt(Math.max(0,AN.shin*AN.shin-drop*drop));
+  const ankle=[knee[0]+FACE*reach, footY+AN.ankle];
+  const toe=[ankle[0]+FACE*AN.footL, ankle[1]+8];
+  const shd=[hip[0]+backDir[0]*AN.torso, hip[1]+backDir[1]*AN.torso];
+  const headC=[shd[0]+backDir[0]*215, shd[1]+backDir[1]*215];
+  return {hip,knee,ankle,toe,shd,headC,face:FACE,footY};
+}
+function seedSeat(S,d){
+  const face=S.face, cx=(S.cush[0]+S.cush[1])/2;
+  const hip=[cx-face*70, P.y2+AN.hipAboveSeat+120];
+  return kinJoints(hip, S.dir, d.underY(hip[0]+face*AN.thigh), face);
+}
+function seedLie(d){
+  /* v22（D70）：两个态是**两种躺法**，不是同一个姿势换个角度 ——
+     · 可翻件放平（pAng=0）：头贴车尾、脚朝床头板，整床用**长度**（2770 全长可用）；
+     · 可翻件抬起（pAng>0，观影）：可翻件变成靠背，人把上身靠上去、腿回到平段，
+       尾段那 890 用**高度**而不是长度。头端不再贴车尾 ——
+       抬起后可翻件尾端在 x = deck.x0 + len·cosθ，再往车尾是没有支撑面的空气。
+       v21 的种子不管角度一律把头放到车尾，于是 45° 态的人整个挂在斜面之外：
+       那不是"观影还有 304 mm 余量"，那是量了一个不存在的姿势。 */
+  const a=P.pAng*Math.PI/180, dir=[Math.cos(a),Math.sin(a)], nrm=[-Math.sin(a),Math.cos(a)];
+  const halfBody=AN.torsoW/2+AN.headR;
+  const o=[d.deck.x0, P.y2];
+  const at=(px,py)=>[px+nrm[0]*halfBody, py+nrm[1]*halfBody];   // 中轴 → 体表（沿平面法向）
+  if (a<0.01){
+    /* 放平：**脚抵床头板**、身体朝车尾伸开。
+       这是人唯一会采取的躺法：床头板是硬边界，脚蹬住它才睡得稳；车尾那端有没有余量
+       才是要问的问题。v22 早先把头贴车尾再往回量 —— 那样「身体是否在床上」是**按床
+       摆出来的**，C24 成了同义反复（怎么改床长都绿），正是 v19 C23 恒绿的老坑。
+       现在位置由身体长度决定、床长由设计决定，两者之差才是读数。 */
+    const footX=d.bed.x0, ankleX=footX+AN.footL;
+    const kneeX=ankleX+AN.shin, hipX=kneeX+AN.thigh;
+    const shdX=hipX+AN.torso, headX=shdX+215;
+    const y=P.y2+AN.torsoW/2;
+    return {hip:[hipX,y], knee:[kneeX,P.y2+AN.legW/2], ankle:[ankleX,P.y2+AN.shinW/2],
+      toe:[footX,P.y2+AN.footW/2], shd:[shdX,y], headC:[headX,y], face:-1, footY:P.y2};
+  }
+  /* 抬起：髋在铰点附近、躯干沿斜面往上、头靠近可翻件尾端；腿从髋往前落到平段上。 */
+  const hip0=at(o[0]+30, P.y2+30);                  // 髋略高于铰点，避免与座垫同点
+  const shd0=[hip0[0]+dir[0]*AN.torso, hip0[1]+dir[1]*AN.torso];
+  const headC=[shd0[0]+dir[0]*215, shd0[1]+dir[1]*215];
+  const knee=[hip0[0]-AN.thigh, P.y2+AN.legW/2], ankle=[knee[0]-AN.shin*0.55, P.y2+AN.shinW/2];
+  const toe=[ankle[0]-AN.footL, P.y2+AN.footW/2];
+  return {hip:hip0, knee, ankle, toe, shd:shd0, headC, face:-1, footY:P.y2};
+}
+function standAt(sx,b){ return {hip:[sx,b+AN.hip],knee:[sx,b+AN.knee],ankle:[sx,b+AN.ankle],toe:[sx-AN.footL,b+AN.ankle],
+    shd:[sx,b+AN.shd],headC:[sx,b+AN.top-AN.headR],face:-1,footY:b}; }
+function seedStand(d){
+  /* 顶中间横梁在开口中部、梁身恰好占满站立躯干的高度带，所以吊绳锚点放到开口偏前、
+     避开这根梁（梁本身不挪）——否则悬挂姿势只能斜靠在梁上，既不直也会穿。 */
+  const b=P.y2, op=d.C.opening, sx0=op.x0+0.34*op.len;
+  const old=standAt(sx0,b);
+  if (!hitsAny(old, d.solids, null)) return old;      // 默认帧：位置完全不变
+  /* 车头变长（溃缩梁加长）后，这个比例位置会落在「立直的前排靠背」上；
+     站立区本就是一个区间，于是沿开口扫一遍，用**同一个碰撞内核**取第一个干净位置。
+     扫不到就交回老位置 —— 让 C3 如实报红，不掩盖。 */
+  const lo=Math.max(op.x0+80, d.bed.x0+60);
+  for (let sx=lo; sx<=op.x1-80; sx+=40){
+    const j=standAt(sx,b);
+    if (!hitsAny(j, d.solids, null)) return j;
+  }
+  return old;
+}
+function seedBunk(d){
+  const headC=[d.C.opening.x1-80-AN.headR, P.y3+AN.torsoW/2+80];
+  const shd=[headC[0]-215, headC[1]], hip=[shd[0]-AN.torso, headC[1]];
+  return {hip,knee:[hip[0]-AN.thigh,hip[1]],ankle:[hip[0]-AN.thigh-AN.shin,hip[1]],
+    toe:[hip[0]-AN.thigh-AN.shin-AN.footL,hip[1]],shd,headC,face:-1,footY:P.y3};
+}
+
+/* ---- 场景与布偶：只在参数/机构变化时重建，然后自动演进一段 ---- */
+const SIM={sig:null,rags:[],hard:[],soft:[]};
+function sceneSig(){ return Object.keys(P).sort().map(k=>k+'='+P[k]).join(',')+'|demoZ='+(VAL.demoZ?1:0); }
+function buildSim(d){
+  const rags=[], bed=bedM(), lanes=P.lanes>0.5;
+  /* 前排的人在哪些态里出现，沿用已发布 v18 的规则（`!bed || P.rot<=90`）：
+     升顶站立是「二排放平成床 + 前排照常坐人」，前排那位仍在座上。
+     v21 早先把这里改写成 `if(!bed)`，把床态下的前排整个丢掉了 —— 于是
+     C3·前排 / C15·前排 / C19·前排 三条判据在升顶站立里静默消失。
+     丢失之所以没被发现，是因为当时拿工作区里已被我自己漂移成 v20 的
+     蓝图-v18.html 当基线；现已恢复成发布版（c7ac29dd）。别再改这条规则。 */
+  const faceOn = P.rot>90 && !bed;
+  /* 同中线态（lanes=1）的种子必须错开一点，否则座位带永远没被拷问过：
+     种子 0/0 + 零宽带 [0,0] 时，带夹不夹结果都一样，门禁里「带必须真在夹人」
+     那条断言就永远不可达红（独立复验实测：把 clampLane 掏空，verify 仍 PASS）。
+     错开 10 mm 不是人为构造：两人本来就不可能精确重合（同下面 demoZ 的理由），
+     而这样落定时带必须把人拉回中线、没有带则碰撞把他们推开 —— 两种结果天差地别。 */
+  const bandSeed = lanes ? 10 : 0;
+  /* v23（D71）：乘员名单从 rosterOf 来，本函数不再自己重写那几个条件。
+     物理怎么建人、判据看谁、切换说明说谁 —— 必须是同一份名单。 */
+  const roster = rosterOf(P);
+  if (roster.includes('前排')){
+    /* 对坐（rot>90）时前排坐 −FACE_LAT 那座；其余态沿用 v18 的 z=0。
+       横位是**布置**（一人一座 450 → 各偏 225），不是碰撞算出来的：
+       实测端点态碰撞位移为 0。碰撞与座位带的作用是「不许叠、挤了就报红」。 */
+    const fz = !faceOn ? 0 : (VAL.demoZ ? -10 : seatLane(-FACE_LAT,lanes).z0 - bandSeed);
+    const f=makeRag('前排', seedSeat(d.seat.front,d), null, fz);
+    if (faceOn && !VAL.demoZ) f.lane=seatLane(-FACE_LAT,lanes);
+    rags.push(f);
+  }
+  if (roster.includes('二排')){
+    /* demoZ：两人从中线上一个很小的不对称（±10）开始，看碰撞自己把他们推到多远。
+       为什么不是完全重合（0/0）：完全重合时最近点法向是纯 x/y，没有 z 分量，
+       碰撞就只能沿前后把人推开而停在相切 —— 对称输入不破对称是一个真实性质，
+       不是碰撞不存在。±10 mm 是人体本来就不会精确重合的份额。 */
+    const rz = P.rot>90 ? (VAL.demoZ ?  10 : seatLane( FACE_LAT,lanes).z0 + bandSeed) : 0;
+    const r=makeRag('二排', seedSeat(d.seat.rear,d),  null, rz);
+    /* 碰撞自证时把座位带整个拿掉：分开多少完全由碰撞决定，不被 ±LANE_SLIP 截断。 */
+    if (P.rot>90 && !VAL.demoZ) r.lane=seatLane(FACE_LAT,lanes);
+    rags.push(r);
+  } else if (roster.includes('床面')) rags.push(makeRag('床面', seedLie(d)));
+  else {
+    /* 升顶站立：头顶挂一根可见的绳子（最大长度约束，不是钉死）。
+       锚点固定在升顶顶棚 y4、开口中部上方；绳长让「头心」离床面 ≈1700（头顶 ≈1815 < y4）。 */
+    const st=seedStand(d), rag=makeRag('站立', st);
+    rag.rope={ax:st.headC[0], ay:P.y4, pi:PIDX['头'], L:Math.max(0,P.y4-(P.y2+1700))};
+    rags.push(rag);
+  }
+  if (roster.includes('上铺')) rags.push(makeRag('上铺', seedBunk(d)));
+  /* 名单与实际建出来的布偶必须逐名相等：漏建一个乘客，他的判据会静默消失；
+     多建一个，判据会去评一个不在车上的人。两种都是「判据看着在、其实不在」。 */
+  if (rags.map(r=>r.who).join(',')!==roster.join(','))
+    throw new Error('乘员名单与布偶不一致：'+roster.join(',')+' vs '+rags.map(r=>r.who).join(','));
+  SIM.rags=rags;
+  const mk=s=>({nm:s.nm, poly:s.poly, ip:RADII.map(r=>inflate(s.poly,r))});
+  SIM.hard=d.solids.filter(s=>!s.soft).map(mk);
+  SIM.soft=d.solids.filter(s=>s.soft).map(mk);
+  SIM.sig=sceneSig();
+  settle(2.2, SIM.rags, SIM.hard, SIM.soft);   // 落定
+}
+function ensureSim(d){ if (SIM.sig!==sceneSig()) buildSim(d); }
+/* 躺姿包络（v22，D70）：取**画出来的**那套胶囊（DRAW_CAPS，含颈），给出最高点与两端 x。
+   与 hitsAny 一样算胶囊表面，区别只是这里要数值余量，不是撞没撞。 */
+function lieEnv(j){
+  let top=-Infinity, topNm=null, lo=Infinity, hi=-Infinity, topX=null;
+  for (const [nm,g,r] of DRAW_CAPS){
+    const seg=g(j);
+    for (const q of seg){ lo=Math.min(lo,q[0]-r); hi=Math.max(hi,q[0]+r); }
+    const t=Math.max(...seg.map(q=>q[1]))+r;   // 胶囊最高点
+    if (t>top){ top=t; topNm=nm; topX=(seg[0][0]+seg[1][0])/2; }
+  }
+  return {top, topNm, topX, lo, hi, span:hi-lo};
+}
+function dollsFromSim(d){
+  const dolls=SIM.rags.map(rag=>{
+    const j=poseOf(rag);
+    j.ok=true; j.theta=null; j.footY=j.ankle[1];
+    if (rag.who==='上铺') j.bunk=true;
+    if (rag.rope) j.rope=rag.rope;
+    j.lane=rag.lane||null;                     // 横位带（绘制与读数都读它）
+    j.zc=j.z;                                  // 各关节的 z（poseOf 已从同一批粒子取）
+    j.hit=hitsAny(j, d.solids, null);          // 判据与物理同一个碰撞函数（人 vs 车体）
+    if (rag.who==='床面') j.env=lieEnv(j);      // v22：画出来的包络（C3·躺姿 读的就是它）
+    return j;
+  });
+  /* 人与人（v21）：前排 × 二排，读同一份落定粒子；常规朝前时两人前后相隔、不需要这一项。 */
+  const F=SIM.rags.find(r=>r.who==='前排'), B=SIM.rags.find(r=>r.who==='二排');
+  d.people = (P.rot>90 && !bedM() && F && B) ? facePairs(F,B) : null;
+  return dolls;
+}
+
+function derive(){
+  const d={};
+  /* 层A：全宽底盘件链；车长 L 派生 */
+  const A = d.A = chainFrom([['frunk',P.x00],['machF',P.x01],['batt',P.x02],['machR',P.x03],['trunk',P.x04]]);
+  const L = d.L = A.total;
+  /* 层B：座舱链；首段 = 前备箱上段 = 前机能体那一段（派生） */
+  const B = d.B = chainFrom([['upper',P.x10],['footF',P.x11],['seatF',P.x12],['footR',P.x13],['seatR',P.x14]]);   // 首段 = x10 前部上段 = 前备箱高段（专用长度，与 x01 无关）
+  /* 层C：升顶；开口 = 前留白 → 车长 − 后留白 */
+  const C = d.C = chainFrom([['roofF',P.x30],['opening',Math.max(0,L-P.x30-SEAT.roofBack)],['roofR',SEAT.roofBack]]);
+  d.floor=P.y1; d.ceil=P.y3; d.pop=P.y4;
+  d.seatF = P.y2; d.seatR = P.y2;                       // 座面 = 床面（派生）
+  /* 脚下的面（全宽件顶面可踩） */
+  d.underY = x => {
+    if (x>=A.frunk.x0 && x<=A.frunk.x1) return P.y1c;
+    if (x>=A.machF.x0 && x<=A.machF.x1) return P.y1a;
+    if (x>=A.machR.x0 && x<=A.machR.x1) return P.y1b;
+    if (x>=A.trunk.x0 && x<=A.trunk.x1) return P.y2;
+    return P.y1;
+  };
+  const bed = bedM();
+  const fBa=P.fBa*Math.PI/180, rBa=P.rBa*Math.PI/180;
+  const fFace = P.rot>90 ? 1 : -1;                      // +1 朝后 / −1 朝前
+  const fHinge = fFace<0 ? B.seatF.x1 : B.seatF.x0;     // 靠背铰在"人的背后"那一侧
+  d.seat = {
+    /* 前排：靠背方向恒指向人的背后 → 朝前时朝 +x、朝后时朝 −x */
+    front:{ cush:[B.seatF.x0,B.seatF.x1], hinge:fHinge, face:fFace, len:SEAT.backF,
+            dir: bed ? [0,1] : [-fFace*Math.sin(fBa), Math.cos(fBa)] },
+    rear: { cush:[B.seatR.x0,B.seatR.x1], hinge:B.seatR.x1, face:-1,
+            len: SEAT.backR,                        // 已含头枕；坐姿与放平共用同一长度
+            dir: bed ? [1,0] : [Math.sin(rBa), Math.cos(rBa)] },
+  };
+  /* 床模式：前排靠背一律立直当床头板（v13 规矩）。
+     床面前界 = 靠背的**背面（厚度的另一侧）**：人只能躺在靠背之后，不能穿过那块厚度 */
+  d.bedFrom = bed ? (fFace<0 ? fHinge + P.bckT : fHinge) : NaN;
+  /* 派生①：靠背放平预留 = 二排靠背 + 头枕 */
+  d.backZone = { x0:B.seatR.x1, x1:B.seatR.x1+SEAT.backR, len:SEAT.backR };
+  /* 派生②：可翻件 = 靠背放平尾端 → 车尾 */
+  d.deck = { x0:d.backZone.x1, x1:L, len:L-d.backZone.x1, ang:P.pAng };
+  /* 派生③：腿托 = 同一块伸缩板，永远把「前排座椅后面 → 二排座垫前缘」这段空缺填满
+     （未反转时前排靠背厚 100 占掉一段，行程就是那 100）*/
+  d.legRest = bed ? (()=>{ const x0=Math.max(d.bedFrom, B.seatF.x1);
+                           return {x0, x1:B.seatR.x0, len:B.seatR.x0-x0}; })() : null;
+  d.bed = bed ? { x0:d.bedFrom, x1:L, len:L-d.bedFrom } : null;
+  /* 床面段：5 段；腿托永远跨过整个脚坑（与模式无关），固定隔板已删 */
+  d.bedSeg = bed ? [
+    ...(d.bedFrom < B.seatF.x1 ? [['前座垫', d.bedFrom, B.seatF.x1]] : []),
+    ['腿托',     d.legRest.x0, d.legRest.x1],
+    ['二排座垫', B.seatR.x0, B.seatR.x1],
+    ['二排靠背+头枕', B.seatR.x1, d.backZone.x1],
+    ['可翻件',   d.deck.x0, d.deck.x1],
+  ] : [];
+  /* 对坐的横位（v21）：d.foot.lat 就是「座垫中线」这个布置数（一人一座 450 → 各偏 225）。
+     它是**输入**，不是结论：端点态实测碰撞位移为 0，横位就等于种子值。
+     碰撞与座位带管的是「不许叠、挤了就报红」，它们不会把两人推到某个更优的横位上去。
+     I12 拿 lat 当对照（如果两人真的共面，会差多少），C3·人人 读落定后的三维净距。 */
+  d.foot = { lat:FACE_LAT };
+  /* 假人：初始猜测来自同一套关节，但姿势完全由布偶物理演化而来 */
+  /* 退化件（面积 0）一律不进碰撞：bodySolids 已经拒绝建它们，这里再按面积筛一遍，
+     保证任何写法漏进来的零宽/零高矩形都不会变成 NaN 角点。 */
+  const B0 = bodySolids(d), dead=[...(B0.degenerate||[])];
+  d.solids = B0.filter(s=>{
+    if (Math.abs(polyArea2(s.poly))>1e-6) return true;
+    dead.push(s.nm); return false;
+  }).map(s=>({ ...s, poly: ccw(s.poly) }));   // 一律归一成逆时针，inflate/segPoly 才成立
+  d.degenerateSolids=[...new Set(dead)];
+  /* 解析求解已删除；现在只建布偶 + 物理落定。过渡动画期间不重建（也不画假人）。 */
+  if (!ANIM.active) ensureSim(d);
+  d.dolls = !ANIM.active && SIM.rags.length ? dollsFromSim(d) : [];
+  /* v24：转身读数只派生一次 —— 判据 C25·转身、状态栏、探针都读这一份。
+     在动画中 d.dolls 为空，自然得到 null（不造假读数）。 */
+  d.swivel = ANIM.active ? null : swivelFan(d);
+  d.standClear = P.y4 - P.y2;
+  /* 床位账（v22，D70）：躺着的人用了哪些空间、哪一段先卡。一份派生，判据/画面/读数都读它。
+     · env    画出来那套胶囊的包络（最高点、两端 x）
+     · seg    每一段床面被身体占了多少（没碰到的段也列出来，写 0）
+     · headroom 包络最高点到顶棚下表面 y3
+     · jam    当前布置下余量最小的那一项 —— 状态栏与图注直接引用，不另算一遍 */
+  {
+    const bj=d.dolls.find(x=>x.who==='床面');
+    if (bj?.env){
+      const e=bj.env, seg=d.bedSeg.map(([nm,x0,x1])=>({nm, x0, x1,
+        used:Math.max(0, Math.min(e.hi,x1)-Math.max(e.lo,x0)), len:x1-x0}));
+      /* 哪些项该进「最先卡住」的候选？只有**有要求、会随设计变红**的那两项：
+           ① 头顶到顶棚 ≥ knG（人撞顶）
+           ② 床面长度 − 身体包络 ≥ 0（躺不下）
+         脚端/枕端的单独余量不进候选：人是**贴着尾门躺**的，枕端余 ≈0 是这件事的定义，
+         不是发现。把它算进去会得到「最先卡住 = 0 mm、余 0」—— 真话，但没信息。
+         身体是否整段在床上仍由 C24 判（那是边界条件，不是余量）。 */
+      const fitSpan=d.bed.len-e.span;
+      /* 头顶到顶棚：从**顶棚实体**量（solids 里那块板的下表面），不读 P.y3 这个参数。
+         负控（把顶棚挪出车舱）试出来的：早先这里算 P.y3−头顶，于是实体挪走了读数照旧绿 ——
+         那是第二份数学，不是判据。现在顶棚不在这具身体上方时，余量为 −∞，判据如实报红。 */
+      const roofSlabs=d.solids.filter(s=>s.nm==='顶棚');
+      const over=roofSlabs.filter(s=>s.box && s.box.x1>e.lo && s.box.x0<e.hi);
+      const ceilUnder=over.length ? Math.min(...over.map(s=>s.box.y0)) : -Infinity;
+      const cand=[
+        { what:'头顶到顶棚', mm:ceilUnder-e.top, need:P.knG, part:e.topNm },
+        { what:'床面长度 − 身体', mm:fitSpan, need:0, part:'整段' },
+      ].map(c=>({ ...c, slack:c.mm-c.need })).sort((p,q)=>p.slack-q.slack);
+      d.bedFit={ env:e, seg, headroom:ceilUnder-e.top, ceiling:ceilUnder, roofUnder:over.length>0, topNm:e.topNm, topX:e.topX,
+        footMargin:e.lo-d.bed.x0, headMargin:d.bed.x1-e.hi, fitSpan,
+        /* 床位用了哪些空间：床面 2770 里身体占 1786，剩下 984 是空的（脚端 984 全部在这一侧）。 */
+        used:e.span, spare:fitSpan, usedPct:e.span/d.bed.len,
+        jam:{ ...cand[0], all:cand } };
+    }
+  }
+  const demo=d.dolls.find(j=>j.who==='站立');
+  if (demo?.rope){
+    // 不改吊绳求解器。以同一套可画包络，另测脚落在床面上的直立参考姿势。
+    const ref=standAt(demo.rope.ax,P.y2), rFoot=AN.footW/2;
+    ref.toe=[ref.ankle[0]-Math.sqrt(AN.footL**2-(AN.ankle-rFoot)**2),P.y2+rFoot];
+    const bounds=DRAW_CAPS.flatMap(([,g,r])=>g(ref).map(([x,y])=>[x-r,x+r,y+r]));
+    const lo=Math.min(...bounds.map(b=>b[0])), hi=Math.max(...bounds.map(b=>b[1]));
+    const foot=[Math.min(ref.ankle[0],ref.toe[0])-rFoot,Math.max(ref.ankle[0],ref.toe[0])+rFoot];
+    const open=lo>=C.opening.x0 && hi<=C.opening.x1;
+    const support=foot[0]>=d.bed.x0 && foot[1]<=d.bed.x1 && Math.abs(P.pAng)<1e-6;
+    const headClear=P.y4-Math.max(...bounds.map(b=>b[2]));
+    const hit=hitsAny(ref,d.solids,null,DRAW_CAPS);
+    d.standRef={ref,open,support,headClear,hit,ok:open&&support&&headClear>=0&&!hit,
+      demoFootClear:Math.min(demo.ankle[1],demo.toe[1])-rFoot-P.y2};
+  }
+  d.backClear = d.A.trunk.x0 - d.backZone.x1;
+  /* 骨架 + 轮（D64）：只读参数、不读机构状态 —— 点预设时骨架纹丝不动。
+     车壳 = 地面/车头/机盖 → 风挡（角度 ws）→ 顶棚 → 尾门；d.shellTop(x) 是画图与判据共用那份。 */
+  {
+    const wr = P.wD/2, tanW = Math.tan(Math.min(89.5, P.ws)*Math.PI/180);
+    d.wheel = { r:wr, arch:wr + SKEL.arch, F:[P.axF, wr], R:[P.axR, wr] };
+    const run = Math.max(0, (P.y3 - P.y1c)) / Math.max(1e-6, tanW);
+    d.shell = { run, roof0:P.x10 + run,
+      poly: [[0,P.y0],[0,P.y1c],[P.x10,P.y1c],[P.x10+run,P.y3],[L,P.y3],[L,P.y0]] };
+    d.shellTop = x => x<=P.x10 ? P.y1c : (x<=P.x10+run ? P.y1c + (x-P.x10)*tanW : P.y3);
+    /* v22（D70）：车壳顶是一块**要碰的实心体**（几何见 roofGeom()）。v21 只画它、
+       C20 只查「人在壳内」，于是躺姿头顶到顶棚这 860 mm 没有任何判据在读 ——
+       大床只能挂「未纳入验收」。现在它是实体，C3·躺姿 能因它报红。 */
+    d.roof = roofGeom(L);
+    /* 溃缩结构 = 上下两排：上排长（从头/到尾量），下排短（在 y0 一带） */
+    d.beamF = { up:P.x10, lo:P.x00 };
+    d.beamR = { up:P.x04 + P.x15, lo:P.x04 };
+    /* 膝前净空：膝盖高度带里、正前方（人脸的朝向）最近一个硬件的水平距离 */
+    d.kneeGap = (j) => {
+      const rr = AN.shinW/2, y0j = j.knee[1]-rr, y1j = j.knee[1]+rr, face = j.face || -1;
+      let best = Infinity, who = null;
+      for (const s of d.solids){
+        if (s.soft) continue;
+        const strip=clipAbove(clipAbove(s.poly,y0j,1),y1j,-1);
+        if (!strip.length) continue;
+        const edge=j.knee[0]+face*rr, proj=strip.map(q=>(q[0]-edge)*face);
+        if (Math.max(...proj)<=0) continue; // 障碍全部在膝缘后方
+        const g=Math.max(0,Math.min(...proj));
+        if (g < best){ best = g; who = s.nm; }
+      }
+      return { gap: best===Infinity ? 9999 : best, who };
+    };
+  }
+  return d;
+}
+
+/* =========================================================================
+   判据
+   ========================================================================= */
+// 剪到水平带后再测膝前距：倾斜件在膝高处的截面才是候选障碍。
+function clipAbove(poly,y,side){
+  const q=[];
+  for (let i=0;i<poly.length;i++){
+    const a=poly[i], b=poly[(i+1)%poly.length], u=(a[1]-y)*side, v=(b[1]-y)*side;
+    if (u>=0) q.push(a);
+    if ((u<0&&v>0)||(u>0&&v<0)) q.push([a[0]+(b[0]-a[0])*u/(u-v),y]);
+  }
+  return q;
+}
+function pointSegDist(p,a,b){
+  const dx=b[0]-a[0], dy=b[1]-a[1], l=dx*dx+dy*dy;
+  const t=l ? Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l)) : 0;
+  return Math.hypot(a[0]+t*dx-p[0],a[1]+t*dy-p[1]);
+}
+/* 两人之间的间隙。侧剖只画一条中线：两人都在中线平面上时，膝盖/小腿在同一高度带
+   会叠在一起 —— 同一平面里没有第二个人的位置。这里返回两个量：
+     · inPlane：同一纵剖里两人胶囊的表面最近距离（可为负），是本页真能测到的东西；
+     · gap：再按“每人偏中线 lat”推出的三维净距。
+   注意 gap 只在 lat 是常量时才有意义，因此它有永远为正的下界（≈2·lat − 两人最宽半宽），
+   不能当判据用 —— 否则把假设当结论。所以 C23 已降为信息项 I12，只作说明（详见 I12）。 */
+function segSegDist(a,b,c,d){
+  const ptSeg=(p,x1,y1,x2,y2)=>{
+    const ex=x2-x1, ey=y2-y1, L2=ex*ex+ey*ey||1e-9;
+    let t=((p[0]-x1)*ex+(p[1]-y1)*ey)/L2; t=Math.max(0,Math.min(1,t));
+    return Math.hypot(x1+ex*t-p[0], y1+ey*t-p[1]);
+  };
+  const s=(p1,p2,p3)=>(p2[0]-p1[0])*(p3[1]-p1[1])-(p2[1]-p1[1])*(p3[0]-p1[0]);
+  if (s(a,b,c)*s(a,b,d)<0 && s(c,d,a)*s(c,d,b)<0) return 0;   // 相交
+  return Math.min(ptSeg(a,c[0],c[1],d[0],d[1]), ptSeg(b,c[0],c[1],d[0],d[1]),
+                  ptSeg(c,a[0],a[1],b[0],b[1]), ptSeg(d,a[0],a[1],b[0],b[1]));
+}
+function faceGap(A,B,lat){
+  /* 两人各在自己的平行纵剖上（z = ±lat）。同一个高度带里的量段就是两段平行平面里的量段：
+     三维最小距离 = sqrt(同剖二维距离² + (2lat)²)，再扣两个胶囊半径。同剖二维距离为负值时
+     平方仍然成立，所以这个公式在“侧视里穿插”时也是准的。 */
+  const h=2*lat; let best=Infinity, worst=null, best2=Infinity;
+  for (const [n1,g1,r1] of CAPS) for (const [n2,g2,r2] of CAPS){
+    const [a1,b1]=g1(A), [a2,b2]=g2(B);
+    const d2=segSegDist(a1,b1,a2,b2);            // 中心线二维距离（≥0）
+    const d3=Math.hypot(d2,h)-r1-r2;
+    const flat=d2-r1-r2;                          // 同一纵剖里的表面间隙（可为负）
+    if (flat<best2) best2=flat;
+    if (d3<best){ best=d3; worst=n1+'×'+n2; }
+  }
+  /* 这里**不出结论**，只给「同一纵剖里差多少」这个对照读数（I12 用）。
+     早先这里有过 ok/fit 两个字段，而 fit = P.W − 2×SEAT_W：DEF.W.min = 1000 > 900，
+     于是 fit ≥ 100 永远成立，ok 恒为真 —— 又一个恒绿判据。复验 #3991 在 v19 上已经
+     否过同一形态，这轮直接删掉字段，不留下一个渲染就能复活的雷。
+     能不能坐得下由 C3·人人 拿落定粒子的三维净距来判。 */
+  return {inPlane:best2, worst, h, lat, gap:best,
+    text:`同一纵剖里最近 ${R(best2)} mm（${worst}，投影重叠 ${best2<0?R(-best2):0} mm）；按一人一座 ${R(SEAT_W)}，横向中线间隔 ${R(h)} mm → 三维净距 ${R(best)} mm（要求 ≥${R(P.knG)}）；`+
+      `内宽 ${R(P.W)}（座宽 ${R(SEAT_W)} 是布置，不是判据）`};
+}
+/* 三维线段最近距离（与 segNearest3 同一算法，但直接吃三维点）。
+   转身扫掠要对**平面内旋转后**的胶囊求距离，胶囊端点已经是三维的，用这个直接算。 */
+function segDist3(a0,a1,b0,b1){
+  const d1=[a1[0]-a0[0],a1[1]-a0[1],a1[2]-a0[2]], d2=[b1[0]-b0[0],b1[1]-b0[1],b1[2]-b0[2]];
+  const r=[a0[0]-b0[0],a0[1]-b0[1],a0[2]-b0[2]];
+  const A=Math.max(1e-9,d1[0]**2+d1[1]**2+d1[2]**2), E=Math.max(1e-9,d2[0]**2+d2[1]**2+d2[2]**2);
+  const F=d2[0]*r[0]+d2[1]*r[1]+d2[2]*r[2], C=d1[0]*r[0]+d1[1]*r[1]+d1[2]*r[2];
+  const B=d1[0]*d2[0]+d1[1]*d2[1]+d1[2]*d2[2], den=A*E-B*B;
+  let s=den>1e-9?(B*F-C*E)/den:0; s=Math.max(0,Math.min(1,s));
+  let t=(B*s+F)/E;
+  if (t<0){ t=0; s=Math.max(0,Math.min(1,-C/A)); }
+  else if (t>1){ t=1; s=Math.max(0,Math.min(1,(B-C)/A)); }
+  if (!isFinite(s)) s=0; if (!isFinite(t)) t=0;
+  const pa=[0,1,2].map(i=>a0[i]+d1[i]*s), pb=[0,1,2].map(i=>b0[i]+d2[i]*t);
+  return Math.hypot(pa[0]-pb[0],pa[1]-pb[1],pa[2]-pb[2]);
+}
+/* 人的胶囊 → 三维点段。与 CAPS 一一对应（同一条 ['名', 取关节, 半径] 表），
+   所以判据量的部位与画面/碰撞量的部位永远是同一套。 */
+const CAPNAME={
+  '大腿':['髋','膝'], '小腿':['膝','踝'], '足':['踝','趾'], '躯干':['髋','肩'], '头':['头','头'] };
+const CAPEN={ '髋':'hip', '膝':'knee', '踝':'ankle', '趾':'toe', '肩':'shd', '头':'headC' };
+function caps3(j){
+  return CAPS.map(([nm,,r])=>{
+    const [na,nb]=CAPNAME[nm], A=j[CAPEN[na]], B=j[CAPEN[nb]];
+    return { nm, r, a:[A[0],A[1],j.zc[na]], b:[B[0],B[1],j.zc[nb]] };
+  });
+}
+function minGap3(ra,rb){                 // 全部胶囊对里最小的「中心线距离 − 两个半径」
+  let best=Infinity, pair=null;
+  for (const ca of ra) for (const cb of rb){
+    const g=segDist3(ca.a,ca.b,cb.a,cb.b)-ca.r-cb.r;
+    if (g<best){ best=g; pair=ca.nm+'×'+cb.nm; }
+  }
+  return { gap:best, pair };
+}
+/* C25·转身（v24）：坐着的两个人，前排那个人要**原地转 180°** 才能与二排面对面。
+   这一步在本页里从来不是一段运动 —— `fFace=P.rot>90?1:-1` 只是个符号，rot 是瞬时翻号。
+   于是「对坐能不能成立」一直只被静态净距 C3·人人 回答，而转身途中足×足会比静态紧得多。
+
+   模型（与 scripts/analysis/swivel.mjs 同一条轴、同一套胶囊、同一个门槛）：
+     · 只转**前排**那个人，绕他自己座垫中线的竖直轴；y 不变，只有 (x,z) 转。
+     · 轴 x 取**落定后的前座垫实体**的 x 中点，轴 z 取他落定后的髋横位 ——
+       两者都读这一帧的几何，不写常量，所以座席布置一改，轴跟着走。
+     · 只取 0→180° 这半程（面对面在 180°；继续转回原位是同一组姿态的镜像）。
+   判据用的门槛是 knG（与 C3·人人 / C19 同一套净空规矩），不自造容差。 */
+function swivelFan(d){
+  if (!(P.rot>90) || bedM()) return null;            // 只有坐姿对坐才有转身这回事
+  const F=d.dolls.find(j=>j.who==='前排'), Bk=d.dolls.find(j=>j.who==='二排');
+  if (!F||!Bk) return null;
+  const cush=d.solids.find(s=>s.nm==='前座垫');
+  if (!cush) return null;
+  const cx0=Math.min(...cush.poly.map(q=>q[0])), cx1=Math.max(...cush.poly.map(q=>q[0]));
+  const pivotX=(cx0+cx1)/2;
+  const axisZ=F.zc['髋'];
+  const cF=caps3(F), cB=caps3(Bk);
+  const still=minGap3(cF,cB);
+  /* 两个方向都要量。早先只量了 +θ 一侧，就把「一侧过不去」说成了「转身过不去」——
+     复核（2026-11-29）沿同一轴朝另一侧转，4350 上量到 300 mm 而不是 7.13。
+     同一个 `rot` 符号对 z<0（前排）与 z>0（二排）意味着不同的物理方向，
+     而「往哪边转」是设计可以选的，所以判据必须把两侧都报出来。 */
+  const sweep=sign=>{
+    let worst={ gap:Infinity, pair:null, deg:null };
+    for (let k=0; k<=180; k+=1){
+      const th=sign*k*Math.PI/180, c=Math.cos(th), s=Math.sin(th);
+      const rot=q=>[pivotX+(q[0]-pivotX)*c-(q[2]-axisZ)*s, q[1],
+                    axisZ+(q[0]-pivotX)*s+(q[2]-axisZ)*c];
+      const posed=cF.map(cp=>({ ...cp, a:rot(cp.a), b:rot(cp.b) }));
+      const q=minGap3(posed,cB);
+      if (q.gap<worst.gap) worst={ gap:q.gap, pair:q.pair, deg:k };
+    }
+    return worst;
+  };
+  const plus=sweep(+1), minus=sweep(-1);
+  /* 逐角车内件接触（v24）：只在**本帧**现算，不引用任何取样布局的结论。
+     为什么要有它：图上早先固定写「本轮已查实心件」，可那张图的逐角计算只读了两人体；
+     换一套参数后那句话就不成立了。现在两侧各自扫一遍，只报这一帧的事实。
+     只覆盖**实心件**（人与人的净距不在这一项里）；软垫、机构、安全带都没查。 */
+  /* 随椅子一起转的件：座垫与靠背。它们不属于“车内件”——人和自己的椅子一起转，
+     不会撞上自己。实测没排除时，两个方向都在 111° 报「小腿×前排靠背」，那是模型错，
+     会把“本帧没碰到任何东西”谎报成“撞了”。 */
+  const MOVES_WITH_SEAT=new Set(['前座垫','前排靠背']);
+  const hitSweep=sign=>{
+    let first=null, deg=null;
+    for (let k=0; k<=180; k++){
+      const th=sign*k*Math.PI/180, c=Math.cos(th), s=Math.sin(th);
+      const rot=q=>[pivotX+(q[0]-pivotX)*c-(q[2]-axisZ)*s, q[1],
+                    axisZ+(q[0]-pivotX)*s+(q[2]-axisZ)*c];
+      for (const cp of cF){
+        const a=rot(cp.a), b=rot(cp.b);
+        for (const solid of d.solids){
+          if (solid.soft || MOVES_WITH_SEAT.has(solid.nm)) continue;
+          const bad=solid.box
+            ? segBox3Push(a,b,cp.r,solid.box)
+            : capsuleHits([a[0],a[1]],[b[0],b[1]],cp.r,solid.poly);
+          if (bad){ first=cp.nm+'×'+solid.nm; deg=k; break; }
+        }
+        if (first) break;
+      }
+      if (first) break;
+    }
+    return { first, deg };
+  };
+  /* 惰性：这两个探针每次要扫 181 个角 × 全部实心件，实测把单次 derive 抬到 3 ms
+     （拖动输入框时每帧都调 derive）。所以只挂 getter，真正要显示的图上再算，且算过就缓存。 */
+  let hitCache=null;
+  const hitBoth=()=>{
+    if (hitCache) return hitCache;
+    const sg=plus.gap<=minus.gap?1:-1;
+    hitCache={ inner:hitSweep(sg), outer:hitSweep(-sg) };
+    return hitCache;
+  };
+  /* 「朝内」= 转动中身体折向舱中线的那一侧（会蹭到二排那个人）；
+     「朝外」= 反过来，只往自己那侧的舱壁/门板去。这里用**两侧净距**本身来定名，
+     不靠 x/z 的符号猜 —— 谁的全程最小更小，谁就是朝内那侧。 */
+  const inward=plus.gap<=minus.gap?plus:minus;
+  const outward=plus.gap<=minus.gap?minus:plus;
+  const inwardSide=plus.gap<=minus.gap?'+':'−';
+  const need=P.knG;
+  const gapShort=need-inward.gap;          // 只用于「这一帧差多少」，不当作「要改多少」
+
+  /* 「横向间隔要加宽多少才够」必须**实测**，不能拿缺口当答案。
+     复核（2026-11-29）实测：4350 上只把间隔加 43 mm → 全程最小 45.18（仍不过），
+     要加到 50 mm 才 51.47。原因：净距对间隔的斜率小于 1（间隔 +10 → 净距只 +8.8），
+     因为两者的相对几何在变，不是平移同一个量。早先把 gapShort 直接当作「要改多少」，
+     就是把线性外推当成了结论 — 已删。 */
+  const spread=(dmm)=>{
+    const shift=(j,dz)=>{ const o={ ...j, zc:{ ...j.zc } };
+      for (const k in o.zc) o.zc[k]+=dz; return o; };
+    const F2=shift(F,-dmm/2), B2=shift(Bk,dmm/2);
+    const cF2=caps3(F2), cB2=caps3(B2), ax=F2.zc['髋'];
+    const sweep2=sign=>{
+      let w=Infinity;
+      for (let k=0; k<=180; k+=2){                 // 2° 网格：二分只要单调，不必 1°
+        const th=sign*k*Math.PI/180, c=Math.cos(th), s=Math.sin(th);
+        const rot=q=>[pivotX+(q[0]-pivotX)*c-(q[2]-ax)*s, q[1], ax+(q[0]-pivotX)*s+(q[2]-ax)*c];
+        const posed=cF2.map(cp=>({ ...cp, a:rot(cp.a), b:rot(cp.b) }));
+        const q=minGap3(posed,cB2); if (q.gap<w) w=q.gap;
+      }
+      return w;
+    };
+    return Math.min(sweep2(+1), sweep2(-1));
+  };
+  /* 两人各自向外让 dmm/2 —— 这就是「加宽」：座垫（与它上面的转轴）跟着走。
+     **惰性**：二分很贵（实测 4350 上单次 derive 从 0.04 ms 涨到 10.79 ms），
+     而拖动右栏输入框时每一帧都会重新 derive。所以这里只挂一个 getter，
+     真正需要这个数的地方（判据文字/状态栏/门禁）第一次读时才算，算过就缓存。 */
+  let widenNeed, widenDone=false;
+  const computeWiden=()=>{
+    if (widenDone) return widenNeed;
+    widenDone=true;
+    if (plus.gap>=need && minus.gap>=need) { widenNeed=0; return widenNeed; }
+    let lo=0, hi=0;
+    while (hi<400 && spread(hi)<need) hi+=10;       // 先粗找上界
+    if (hi>=400) { widenNeed=null; return widenNeed; }
+    for (let i=0;i<24;i++){ const mid=(lo+hi)/2;
+      if (spread(mid)>=need) hi=mid; else lo=mid; }
+    widenNeed=Math.ceil(hi*2)/2;                    // 报到 0.5 mm
+    return widenNeed;
+  };
+  /* 椅子间隙：两把**椅子**不重叠要求 2·|轴 z| ≥ 座宽 + 间隙。
+     座宽必须用**座宽**（SEAT_W），不是座垫的纵向长度 —— 复核指出早先这里
+     取的是座垫多边形的 x 长（400），于是反推出的「可让」偏大、结论偏乐观。 */
+  const seatClear=2*Math.abs(axisZ)-SEAT_W;
+  /* 判定口径（这是本项的核心区别，别混）：
+       · 默认（turnDir=0）：**两侧都要能转** → 取较差值（min）。
+       · 已选定朝外（turnDir=1）：只看朝外那一侧。
+     两者确实不同：4350 帧上两侧 7.13 / 300.26 —— 默认红，选定朝外绿。
+     注意：实测“较差侧总是朝内”这一条是**哪侧更紧**的事实，
+     不是“选方向无意义”的理由 —— 选朝外正是把一个红的帧变成绿的。 */
+  const outerOnly=P.turnDir>0.5;
+  const judged=outerOnly ? outward.gap : Math.min(plus.gap, minus.gap);
+  const judgeWhich=outerOnly ? 'outer' : (plus.gap<=minus.gap ? 'inner' : 'outer');
+  const innerBinds=plus.gap<=minus.gap;   // 较差侧是不是朝内（供文字说明）
+  return { min:inward.gap, pair:inward.pair, deg:inward.deg,
+    inner:inward.gap, innerPair:inward.pair, innerDeg:inward.deg, innerSide:inwardSide,
+    outer:outward.gap, outerPair:outward.pair, outerDeg:outward.deg,
+    still:still.gap, stillPair:still.pair, need, pivotX, axisZ,
+    seatClear, seatW:SEAT_W, gapShort,
+    judged, innerBinds, outerOnly, judgeWhich,
+    get hitInner(){ return hitBoth().inner; },
+    get hitOuter(){ return hitBoth().outer; },
+    /* 惰性：只有真正需要这个数的地方才触发二分（见 computeWiden）。 */
+    get widenNeed(){ return computeWiden(); },
+    /* 把这个实测函数本身交出去：门禁要拿**页面同一个函数**去验「报的加宽量真的够」，
+       而不是在门禁里另写一遍z平移与扫掠（那就是第二份数学）。 */
+    spreadAt:spread,
+    /* 判据口径：默认两侧都要过；选定方向后只看那一侧。 */
+    ok:judged>=need };
+}
+function capsuleInRegion(a,b,r,region){
+  if (segPoly(a,b,region)) return true;
+  // 不相交的两线段，其最近点至少有一个是端点。
+  return region.some((p,i)=>{
+    const q=region[(i+1)%region.length];
+    return Math.min(pointSegDist(p,a,b),pointSegDist(a,p,q),pointSegDist(b,p,q))<r-1e-6;
+  });
+}
+function checks(d=derive()){
+  const out=[];
+  const H=(id,ok,t)=>out.push({id,ok,lv:'hard',t});
+  const I=(id,t)=>out.push({id,ok:true,lv:'info',t});
+  H('C1', [P.x00,P.x01,P.x02,P.x03,P.x04,P.x11,P.x12,P.x13,P.x14,P.x30].every(v=>v>=0) &&
+           P.x00+P.x01+P.x02+P.x03+P.x04>0,
+    `链内无负段；车长 L = ${R(d.L)} = x00 ${P.x00}+x01 ${P.x01}+x02 ${P.x02}+x03 ${P.x03}+x04 ${P.x04}`);
+  H('C2', P.y0<P.y1 && P.y1<=Math.min(P.y1a,P.y1b) && Math.max(P.y1a,P.y1b)<P.y2 && P.y1c>P.y2 && P.y2<P.y3 && P.y4>P.y3,
+    `高度栈：y0 ${R(P.y0)} < y1 ${R(P.y1)} ≤ 机能体顶 ${R(Math.max(P.y1a,P.y1b))} < y2 座/床面 ${R(P.y2)} < 前备箱顶 ${R(P.y1c)} < y3 ${R(P.y3)} < y4 ${R(P.y4)}`);
+  /* C3：最终姿态不穿硬实心体（与物理推离同一个碰撞函数 hitsAny）。 */
+  for (const j of d.dolls){
+    H('C3·'+j.who, !j.hit, `${j.who}：${j.hit ? '穿模 '+j.hit : '最终姿态不穿硬实心体'}`);
+  }
+  /* C3·人人（v21，D69）：对坐时两人之间的三维净距 ≥ −2 mm。读数来自落定粒子，与画面同源。
+     这一条**能因「人」报红**：把两人拨到同一中线（状态「两人横位 → 同一中线」）或按
+     「碰撞自证」从重叠处落下而横位带不够，它就会红；拨回各自让开就绿。 */
+  if (d.people){
+    const g=d.people, need=P.knG;
+    /* 门槛用项目自己的净空规矩 knG（与 C19 膝前净空同一个数），不自造容差：
+       若用「仅不重叠」（≥−2 mm），两人可以正好相切着坐（实测同中线落定就是 0 mm），
+       判据就永远绿 —— 那正是 v19 被否掉的那个坑。用 knG 后：各自让开 325 mm 绿；
+       两人挤在同一中线（实测 0 mm）红。实测与阈值都来自页面自己的参数与落定。 */
+    H('C3·人人', g.gap >= need,
+      `对坐两人三维净距 ${R(g.gap)} mm（最近 ${g.pair}）≥ 净空 ${R(need)} mm 为合格`);
+    /* C25·转身（v24）：同一份落定，让前排转半圈，量**途中**最紧的那一瞬。
+       它凭什么可以是硬判据（不是又一条恒绿）：
+         · 随真实输入变 —— 实测 x13（后脚坑）从 410 收到 250，全程最小从 63 掉到 -17.28；
+           x12 / y2 / x10 也都动得动（见 evidence/2026-11-29-4460/v24/swivel.json）。
+         · 有独立判别力 —— 实测两帧「其余判据全绿、只有它红」：
+           x13=250（17 条硬判据全绿，转身 -17.28）与「实验 4350 布局 · 对坐」（全绿，转身 7.13）。
+         · 不误伤已验收端点 —— 紧凑 4460 对坐 63 mm 绿；默认 5000 / 历史布局 也绿。
+       三条都是实测，不是「我做了这个功能所以它算数」。 */
+    const sw=d.swivel;
+    if (sw){
+      /* 两侧都要报：只报一侧就会把「一侧过不去」说成「转身过不去」。 */
+      H('C25·转身', sw.ok,
+        `坐姿转身 180°（前排绕自己座垫中线）分两侧量：`+
+        `朝舱内 ${R(sw.inner)} mm（${sw.innerPair} @${sw.innerDeg}°，${sw.inner>=sw.need?'合格':'不合格'}）`+
+        `／朝外 ${R(sw.outer)} mm（${sw.outerPair} @${sw.outerDeg}°，${sw.outer>=sw.need?'合格':'不合格'}）`+
+        `；门槛 ${R(sw.need)} mm（不转时静态 ${R(sw.still)} mm）。`+
+        /* 写清判定用的是哪一项，否则读者会以为“两侧都红”或“这侧绿但没在判”。
+           口径可切：“两侧都要能转”取较差；“已选定朝外”只看朝外。
+           实测 4350 上两种口径给出不同结论（7.13 红 / 300.26 绿），所以这个区别是真的。 */
+        (sw.outerOnly
+          ? `本次口径：已选定朝外 → 判定值 ${R(sw.judged)} mm（朝舱内 ${R(sw.inner)} mm 仅供参考）。`
+          : `本次口径：两侧都要能转 → 判定值 ${R(sw.judged)} mm。`)+
+        (sw.ok ? ''
+          : `—— 过不去的是朝舱内那一侧，先蹭到的是${sw.innerPair}。`+
+            (sw.still>=sw.need ? '停着坐是够的，卡的是转的那一步。' : '')+
+            /* 「要好多少」和「有多少可让」必须一起说，否则读者无法判断这个布置改不改得动。
+               早先写成「本帧两把椅子仅余 50 mm」+「只能靠缩座垫」：50 > 43，
+               明明缩座垫就够，却把话说成了做不到 —— 那是不看数就下结论。 */
+            /* 「这一帧差多少」与「要改多少」是两个数：净距随间隔的斜率小于 1，
+               所以不能把缺口当答案（复核实测：缺口 42.87，真要 48.33）。 */
+            (sw.widenNeed===0
+              ? `当前口径已经够了，不需要加宽；`
+              : sw.widenNeed!==null
+                ? `两侧都要过，需把两人的横向间隔再加宽 ${R(sw.widenNeed)} mm（实测二分，不是拿缺口外推）；`
+                : `要过需加宽 >380 mm，这个布置方向本身就不成立；`)+
+            `本帧可让的椅子间隙只有 ${R(sw.seatClear)} mm（轴距 ${R(2*Math.abs(sw.axisZ))} − 座宽 ${R(sw.seatW)}）——`+
+            (sw.widenNeed!==null && sw.seatClear>=sw.widenNeed
+              ? '缩座垫或加内宽到这个量级就能过，不是靠「转慢一点」。'
+              : '可让的比要的少，单靠缩座垫不够，得同时改内宽或改座席布置。')+
+            /* 这一句是“哪条路值得继续研究”的答案：一侧够、一侧不够时，
+               不要把好消息藏起来。
+               实测：4350 朝内 7.13、朝外 300.26，所以只要允许只朝外转，这一帧就成立。 */
+            (!sw.outerOnly && sw.inner<sw.need && sw.outer>=sw.need
+              ? `另外：这次对坐若可以只朝外转，那侧 ${R(sw.outer)} mm 是过的 —— 把「转身方向」拨到「已选定朝外」就只看那侧。`
+              : '')));
+    }
+  }
+  if (bedM()){
+    const gaps=[]; for (let i=1;i<d.bedSeg.length;i++) gaps.push(d.bedSeg[i][1]-d.bedSeg[i-1][2]);
+    H('C4', gaps.every(g=>Math.abs(g)<1), `床面 ${d.bedSeg.length} 段首尾相接（接缝 ${gaps.map(R).join('/')}）`);
+    H('C5', d.legRest.len>=0 && Math.abs(d.legRest.x1-d.B.seatR.x0)<1,
+      `腿托 ${R(d.legRest.len)}（${R(d.legRest.x0)} → ${R(d.legRest.x1)}）伸出就顶住前排`);
+    H('C6', P.rot>90 ? d.bed.len>=1750 : true,
+      P.rot>90 ? `大床床面 ${R(d.bed.x0)}–${R(d.bed.x1)} = ${R(d.bed.len)} ≥ 1750（人 1750；D62：只卡大床）`
+               : `小床床面 ${R(d.bed.len)}（D62：小床不设下限 —— 屈腿/小孩/对角睡）`);
+    const bj=d.dolls.find(x=>x.who==='床面');
+    if (bj){
+      H('C11', bj.toe[0]>=d.bed.x0-1, `躺在床面上的人脚端 ${R(bj.toe[0])} ≥ 床面前界 ${R(d.bed.x0)}`);
+      /* v22（D70）：这两条是「大床零红也等于没验」的原因。
+         · C3·躺姿：人 × 顶棚。顶棚现在是真实心体（全宽盒子），所以这条能因「头撞顶」报红；
+           门槛用 knG，与 C3·人人 / C19 同一套净空规矩，不自造容差。
+         · C24：躺姿包络必须整段落在床面段里 —— 床头板/尾门之外没有床面，躺到外面就是没地方躺。 */
+      const bf=d.bedFit;
+      if (bf){
+        H('C3·躺姿', bf.roofUnder && bf.headroom>=P.knG-0.5,
+          bf.roofUnder
+            ? `躺姿头顶到顶棚：${bf.topNm} 顶部 ${R(bf.env.top)} → 顶棚实体下表面 ${R(bf.ceiling)} = 余量 ${R(bf.headroom)} mm（要求 ≥ ${R(P.knG)}）`
+            : `躺姿头/躯干上方没有顶棚实体（顶棚 x ${R(d.roof.x0)} → ${R(d.L)}，身体 ${R(bf.env.lo)} → ${R(bf.env.hi)}）—— 车厢没封住`);
+        /* 「躺姿整段落在床面内」为什亮不能做成硬判据 —— 理由是**结构**的，不是「试不出来」：
+             · 上半截 `env.hi > bed.x1`；而 `d.bed.x1 ≡ d.L`（床面尾端就是车尾），
+               所以它等价于 `env.hi > L`，**是 C16（几何都在 [0,L] 内）的严格子集**。
+             · 下半截 `env.lo < bed.x0` 被 seedLie 的「脚抵床头板」钗死（脚端余恒 +15）——
+               那正是 v22 早先改种子想消除的同义反复（头部端已脱钩，脚端还留着）。
+           合起来：它**没有独立判别力**，红了也只能跟 C16 一起红。所以降为信息项 I13。
+           说明：本段早先写的理由是「床面最短 2020，无法报红」—— **那是错的**（实测能到 1640），
+           已删。教训：「我试过都红不了」不等于「红不了」，要给结构性理由。
+           真正能不能睡得下由 C3·躺姿（头顶 × 顶棚）与 C6（床面 ≥1750，D62）承担，
+           躺姿越出车尾由 C16 点名（它现在会在文字里说「躺姿身体越出车尾」）。 */
+        I('I13', `躺姿余量：身体包络 ${R(bf.env.span)} mm 落在床面 ${R(d.bed.x0)}–${R(d.bed.x1)}`+
+          `（${R(d.bed.len)}）内，脚端余 ${R(bf.footMargin)} / 枕端余 ${R(bf.headMargin)}。`+
+          `注：床面尾端就是车尾，本项上半截与 C16 重叠；脚端余由「脚抵床头板」决定，故只作信息项。`);
+      }
+      const a2=P.pAng*Math.PI/180, n2=[-Math.sin(a2),Math.cos(a2)];
+      const dv=(bj.hip[0]-d.deck.x0)*n2[0]+(bj.hip[1]-P.y2)*n2[1];
+      H('C12', Math.abs(dv-AN.torsoW/2)<1,
+        `躺姿背贴可翻件平面（可翻件 ${P.pAng}°）：中轴到平面 ${R(dv)} = 半身厚 ${AN.torsoW/2}`);
+    } else H('C12', true, '升顶站立：吊绳定位假人，不适用躺姿判据');
+  } else I('I1','坐姿：床面不成立（二排未放平）');
+  H('C7', d.deck.len>=0 && Math.abs(d.deck.x0-d.backZone.x1)<1,
+    `可翻件 ${R(d.deck.len)}：接靠背放平尾端 ${R(d.backZone.x1)} → 车尾 ${R(d.L)}`);
+  const a=P.pAng*Math.PI/180, o=[d.deck.x0,P.y2];
+  const tipX=o[0]+d.deck.len*Math.cos(a), tipY=o[1]+d.deck.len*Math.sin(a);
+  const overPop = P.popUp>0.5 && tipX>=d.C.opening.x0 && tipX<=d.C.opening.x1;
+  const capY = overPop ? P.y4 : P.y3;
+  const maxA = Math.asin(Math.min(1,Math.max(0,(capY-P.y2)/Math.max(1,d.deck.len))))*180/Math.PI;
+  H('C8', tipY<=capY+0.5, `可翻件 ${P.pAng}° 尾端高 ${R(tipY)} ≤ ${overPop?'升顶顶棚':'顶棚'} ${R(capY)}（最多 ${R(maxA)}°）`);
+  if (P.popUp>0.5) H('C9', d.standClear>=1810, `站立：升顶顶棚 ${R(P.y4)} − 床面 ${R(P.y2)} = ${R(d.standClear)} ≥ 1810`);
+  else I('I2', `升顶降（常规）：顶棚 ${R(P.y3)}；升起后净空 ${R(d.standClear)}`);
+  if (d.standRef){
+    const {open,support,headClear,hit,ok,demoFootClear}=d.standRef;
+    H('C22',ok,`脚落床面的 1750 mm 直立参考：${open?'在开口内':'超出开口'} · ${support?'足部在床面内':'足部无有效床面'} · 头顶余量 ${R(headClear)} mm · ${hit||'避开硬件'}。`);
+    I('I10',`吊绳假人足底距床面 ${R(demoFootClear)} mm，不能证明自由站稳。`);
+  }
+  if (P.popUp>0.5){
+    const bk=d.dolls.find(x=>x.bunk);
+    if (bk) H('C14', bk.headC[0]+AN.headR<=d.C.opening.x1 && bk.toe[0]>=d.C.opening.x0,
+      `上铺的人整身落在升顶开口内（${R(bk.toe[0])} → ${R(bk.headC[0]+AN.headR)} ⊂ ${R(d.C.opening.x0)} → ${R(d.C.opening.x1)}）`);
+    I('I6', `上铺面 = 顶棚 ${R(P.y3)} → 升顶 ${R(P.y4)}，净空 ${R(P.y4-P.y3)}`);
+  }
+  /* 一切都在 [0, L] 之内：0 与 x00+x01+x02+x03+x04 是两个极端点 */
+  const over=[];
+  for (const j of d.dolls) for (const [nm,g,r] of DRAW_CAPS){ const [a,b]=g(j);
+    if (Math.min(a[0],b[0])-r<-0.5 || Math.max(a[0],b[0])+r>d.L+0.5) over.push(`${j.who}·${nm}`); }
+  for (const s of d.solids) for (const p of s.poly) if (p[0]<-0.5 || p[0]>d.L+0.5) over.push(s.nm);
+  /* 实心体之间不许互相侵占：这是"布局错"，不是"人摆不出来"。
+     允许的贴合/嵌套：前备箱低+高、尾仓低+高（同一件东西两段）、座垫与其自己的靠背、
+     可翻件/腿托（床面机构贴在床面/尾仓上）。 */
+  const fam=(nm)=> nm.startsWith('前备箱')?'前备箱':nm.startsWith('尾仓高')||nm.startsWith('尾仓低')?'尾仓'
+    :(nm==='顶横梁'||nm==='上铺板')?'顶结构':nm;
+  const pairs=[];
+  for (let i=0;i<d.solids.length;i++) for (let j=i+1;j<d.solids.length;j++){
+    const a=d.solids[i], b=d.solids[j];
+    if (a.nm==='可翻件'||b.nm==='可翻件'||a.nm==='腿托'||b.nm==='腿托') continue;
+    const fa=fam(a.nm), fb=fam(b.nm);
+    if (fa===fb) continue;
+    if (['前','二排'].some(row=>[fa,fb].includes(row+'座垫') && [fa,fb].includes(row==='前'?'前排靠背':'二排靠背'))) continue;
+    if (polyOverlap(a.poly,b.poly,3)) pairs.push(a.nm+'×'+b.nm);
+  }
+  /* 被跳过的退化件（x10=0、x15=0）要说在红的那一条上，否则读者只看到「互不侵占：前备箱低段×前座垫」
+     这种结果，而真正的原因是「前备箱高段长度 0，根本不存在了，所以低段直接顶到座垫」。 */
+  const gone=(d.degenerateSolids&&d.degenerateSolids.length)
+    ? `；另有长得为 0 的件不存在：${d.degenerateSolids.join('、')}（参数把它压没了，不参与任何碰撞与侵占）` : '';
+  H('C17', pairs.length===0, `纳入检查的实心体互不侵占${pairs.length?'：'+pairs.slice(0,4).join('、')+(pairs.length>4?' 等'+pairs.length+'处':''):''}${gone}`);
+  I('I11','C17 仍按原模型排除可翻件、腿托的装配干涉；不验证它们与尾仓的实体装配或运动扫掠。C3 不查人和人之间的干涉。');
+  /* C18 溃缩结构（D64）：上下两排 —— 上排从车头/到车尾量，下排至少 bmK 倍 */
+  {
+    const f = d.beamF, r2 = d.beamR;
+    const rF = f.up>0 ? f.lo/f.up : 1, rR = r2.up>0 ? r2.lo/r2.up : 1;
+    H('C18', f.up>=P.bmF-0.5 && r2.up>=P.bmR-0.5 && rF>=P.bmK-1e-6 && rR>=P.bmK-1e-6,
+      `溃缩结构（上排/下排）：前 x10 ${R(f.up)}≥${R(P.bmF)}、下排 x00 ${R(f.lo)}=${(rF*100).toFixed(0)}%` +
+      ` · 后 x04+x15 ${R(r2.up)}≥${R(P.bmR)}、下排 x04 ${R(r2.lo)}=${(rR*100).toFixed(0)}%（均需 ≥${Math.round(P.bmK*100)}%）`);
+  }
+  /* C19 坐姿膝前净空：膝盖 → 正前方最近硬件的水平距离 ≥ knG */
+  for (const j of d.dolls.filter(x=>!x.bunk && x.who!=='床面' && x.who!=='站立')){
+    const g = d.kneeGap(j);
+    H('C19·'+j.who, g.gap >= P.knG-0.5, g.who ? `${j.who} 膝前净空 ${R(g.gap)} mm（正前方 = ${g.who}）≥ ${R(P.knG)} mm 为合格` : `${j.who} 膝高带内未找到正前方硬件（不含他人）`);
+  }
+  /* C21 电池：续航目标 ÷ 电耗 ÷ 体积能量密度 → 需要的电池段长度 */
+  {
+    const volL = (P.cltc/100)*P.eff*1000/P.pDen;
+    const sec = Math.max(1, P.battW*(P.y1-P.y0));
+    const need = Math.ceil(volL*1e6/sec/10)*10;
+    H('C21', P.x02 >= need-0.5, `电池：${R(P.cltc)}km×${P.eff}kWh/100km ÷ ${R(P.pDen)}Wh/L = ${volL.toFixed(1)}L → `+
+      `断面 ${R(P.battW)}×${R(P.y1-P.y0)} = ${(sec/1e6).toFixed(3)}m² → 需 ${need}mm；实际 x02 ${R(P.x02)}（余 ${R(P.x02-need)}）`);
+    I('I9', `电池段 x02 ${R(P.x02)} 里只有 ${need}mm 是电池（真电池），其余 ${R(P.x02-need)}mm 是 C13 填充量（= 座舱链 + 靠背预留 − 前段总和）`);
+  }
+  /* C20 骨架自洽（D64）：轮子在 [0,L] 内、前轴在后轴之前、车壳把内部件与人都包住 */
+  {
+    const bad = [], wr = P.wD/2;
+    // 只在画出的开口宽度内用升顶高度。每段的上方形成独立凸区，避免把胶囊的最小 x 与最大 y 拼成不存在的点。
+    const op=d.C.opening;
+    const cuts=[0,d.L,P.x10,d.shell.roof0,...(P.popUp>0.5?[op.x0,op.x1]:[])]
+      .filter(x=>x>=0 && x<=d.L).sort((a,b)=>a-b);
+    const regions=[];
+    for(let i=1;i<cuts.length;i++){
+      const x0=cuts[i-1], x1=cuts[i]; if(x0===x1) continue;
+      const cap=P.popUp>0.5 && x0>=op.x0 && x1<=op.x1 ? ()=>P.y4 : d.shellTop;
+      /* v22：顶棚实心体就是车壳自身的厚度（下表面 = y3 = 顶棚面），所以"壳内"从它上表面起算；
+         它本身不进 solids 的「顶出车壳」清单（否则壳会把自己顶出去）。 */
+      const y0=cap(x0)+SEAT.roofT+2, y1=cap(x1)+SEAT.roofT+2;
+      const top=Math.max(y0,y1,P.y4,...d.solids.flatMap(s=>s.poly.map(p=>p[1])),
+        ...d.dolls.flatMap(j=>DRAW_CAPS.map(([,g,r])=>Math.max(...g(j).map(p=>p[1]))+r)))+1;
+      regions.push([[x0,y0],[x1,y1],[x1,top],[x0,top]]);
+    }
+    if (!(P.axF < P.axR)) bad.push(`前轴 ${R(P.axF)} 不在后轴 ${R(P.axR)} 之前`);
+    if (P.axF-wr < -0.5 || P.axR+wr > d.L+0.5) bad.push('轮子出 [0,L]');
+    if (P.x30 < d.shell.roof0-0.5) bad.push(`升顶开口前留白 ${R(P.x30)} 在风挡终点（骨架 ${R(d.shell.roof0)}）之前`);
+    if (!(P.xBeam >= d.C.opening.x0 && P.xBeam <= d.C.opening.x1)) bad.push('顶横梁不在升顶开口内');
+    for (const s of d.solids) if(s.nm!=='顶棚' && regions.some(zone=>polyOverlap(s.poly,zone,1e-6))) bad.push(s.nm+' 顶出车壳');
+    for (const j of d.dolls) for (const [nm,g,r] of DRAW_CAPS){
+      const [a,b]=g(j);
+      if (regions.some(zone=>capsuleInRegion(a,b,r,zone))){ bad.push(j.who+'·'+nm+' 顶出车壳'); break; }
+    }
+    H('C20', bad.length===0, `骨架自洽：轮 ⊂ [0,L]（axF ${R(P.axF)} < axR ${R(P.axR)}）· 车壳（风挡 ${R(P.ws)}°，`+
+      `机盖 ${R(P.y1c)} → 顶棚 ${R(P.y3)}，风挡终点 ${R(d.shell.roof0)}）包住内部件与人、升顶开口在其后` +
+      (bad.length?'：'+bad.join('、'):''));
+  }
+  /* C16 兼管「躺姿越出车尾」（复核 #4068 的建议）：床面尾端 ≡ 车尾，所以身体越出车尾
+     与任何几何越出 [0,L] 是同一件事，不需要新编号。但只说「超出 床面·头」不够
+     —— 读者看不出这是躺不下，还以为是标签写错了。这里补一句诊断。 */
+  /* 复核 #4072 r2 的必修项：早先写的是 `over.every(nm=>nm.startsWith('床面·'))`。
+     空数组的 every() 恒真 —— 于是**任何没有越界件的帧**都进了补语分支，
+     四个床态绿帧逐字打印「✓ C16 …即躺姿身体越出车尾 -969 mm」：绿勾配负数，方向反了。
+     补上 over.length：只有真有越界件、且全在躺姿身上时，才把这句当成诊断说出来。 */
+  const lieOver = over.length && over.every(nm=>nm.startsWith('床面·')) ? d.bedFit : null;
+  H('C16', over.length===0,
+    `所有几何都在 [0, L=${R(d.L)}] 之内（0 与 x00+…+x04 是两个极端点）${over.length?'：超出 '+over.join('、'):''}`+
+    (lieOver ? `——即**躺姿身体越出车尾 ${R(lieOver.env.hi-d.L)} mm**（床面尾端 = 车尾 L，床面 ${R(d.bed.len)} 而身体 ${R(lieOver.env.span)}）` : ''));
+  /* 坐着的人不许压在靠背厚度里：躯干中轴到靠背接触面的垂距 ≤ −半身厚 */
+  for (const j of d.dolls.filter(x=>!x.bunk && x.who!=='床面' && x.who!=='站立')){
+    const S = j.who==='前排' ? d.seat.front : d.seat.rear;
+    const side = (S.face<0 ? 1 : -1), n=[S.dir[1]*side, -S.dir[0]*side];
+    const dist = p => (p[0]-S.hinge)*n[0] + (p[1]-P.y2)*n[1];
+    const dmax = Math.max(dist(j.hip), dist(j.shd));
+    H('C15·'+j.who, dmax <= -AN.torsoW/2+2,
+      `${j.who} 躯干不压在靠背厚度里（中轴到靠背面 ${R(dmax)} ≤ −${AN.torsoW/2}）`);
+  }
+  /* 对坐两人之间：v18/v19 时代这里（C23）恒绿 —— 因为那时布偶只有 x/y、人与人没有碰撞，
+     「每人偏 225」是常量，净距有一个永远为正的下界，改什么参数都不会红（复验 #3991 判否）。
+     v21 把 z 加进布偶、并让 personPush 真的推人，于是同一对人有两种可测的读数：
+       ① 若两人共面（同一纵剖），最近多少 —— 这就是侧剖里腿叠住的原因，只作信息；
+       ② 真实落定后的三维净距 —— 这一项有可报红的下界，做成了硬判据 C3·人人。 */
+  if (d.people){
+    const F=d.dolls.find(j=>j.who==='前排'), Bk=d.dolls.find(j=>j.who==='二排');
+    const g=faceGap(F,Bk,d.foot.lat), p=d.people;
+    I('I12·对坐', `对坐两人：同一纵剖里若两人共面，最近 ${R(g.inPlane)} mm（${g.worst}）—— 所以侧剖里腿会叠住；`+
+      `本页现在有真实的横向位（布偶的 z），落定后三维净距 ${R(p.gap)} mm（最近 ${p.pair}），`+
+      `两人横位 ${R(F.zc.髋)} / ${R(Bk.zc.髋)} mm（座垫中线各偏 ${R(FACE_LAT)}，可在 ±${R(LANE_SLIP)} 内滑移）。`+
+      `判据 C3·人人 读同一份落定结果。`);
+  }
+  H('C13', d.backClear >= -0.5,
+    `二排靠背放平后尾端 ${R(d.backZone.x1)} ≤ 尾仓前沿 ${R(d.A.trunk.x0)}；余量 ${R(d.backClear)} mm`);
+  I('I3', `层B：x10 前部上段（前备箱高段）${R(d.B.upper.len)} · 前脚 ${P.x11} · 前座 ${P.x12} · 后脚 ${P.x13} · 后座 ${P.x14} · 靠背放平预留 ${R(d.backZone.len)} · 可翻件 ${R(d.deck.len)}`);
+  I('I4', `升顶开口 ${R(d.C.opening.len)}：${R(d.C.opening.x0)} → ${R(d.C.opening.x1)}（前留白 ${P.x30} · 后留白 ${SEAT.roofBack}）`);
+  /* 顶中间横梁 + 站立绳子：如实报出来，不为画面好看挪开/忽略 */
+  {
+    const st=d.dolls.find(x=>x.who==='站立');
+    const bx0=P.xBeam-40, bx1=P.xBeam+40, by0=P.y3-60, by1=P.y3;
+    const tx0=st?Math.min(st.hip[0],st.shd[0]):NaN, tx1=st?Math.max(st.hip[0],st.shd[0]):NaN,
+          ty0=st?Math.min(st.hip[1],st.shd[1]):NaN, ty1=st?Math.max(st.hip[1],st.shd[1]):NaN;
+    const cross = st && tx1>bx0 && tx0<bx1 && ty1>by0 && ty0<by1;
+    I('I7', `顶中间横梁 x=${R(P.xBeam)}（截面 80×60，梁顶 = y3 ${R(P.y3)}，全宽，已计入实心体）：`+
+      `梁身占 y ${R(by0)}–${R(by1)}，正是站着的人躯干的高度带 → 站在该 x 处必被挡住（真实冲突）。`+
+      (st?`吊绳演示身体在 x=${R(st.hip[0])}，${cross?'本帧仍与梁重合':'本帧不穿梁'}`:'（当前无站立的人）'));
+    if (st && st.rope) I('I8', `升顶站立绳子：锚点 (${R(st.rope.ax)}, ${R(st.rope.ay)} = y4)，绳长 ${R(st.rope.L)}，`+
+      `头心离床面 ${R(st.headC[1]-P.y2)}（目标 ≈1700）`);
+  }
+  return out;
+}
+
+/* =========================================================================
+   画图：只画全宽件、只画真实存在的东西
+   ========================================================================= */
+/* PADB（绘图区下方预留）从 70 加到 230：v24 在车体下方固定放「两侧转身」面板（高约 112），
+   不腾出这块地方就只能画到 viewBox 外面（本轮实测踩过）。
+   PADB 同时参与 SX/SY 的缩放与指针反算（line 2045），改一处不会两边不一致。 */
+const VW=1500, VH=880, PADL=70, PADR=40, PADT=110, PADB=230;
+const VIEW={k:1, SX:x=>x, SY:y=>y};        // 屏幕↔世界反算用（鼠标拖动）
+const DRAG={p:null, raf:0};                 // 当前被抓的粒子 + rAF 句柄
+function draw(d=derive()){
+  const topY=(P.popUp>0.5?P.y4:P.y3)+300;
+  const xMax=d.L+120;
+  const k=Math.min((VW-PADL-PADR)/xMax, (VH-PADT-PADB)/topY);
+  const SX=x=>PADL+x*k, SY=y=>VH-PADB-y*k;
+  VIEW.k=k; VIEW.SX=SX; VIEW.SY=SY;
+  const NS='http://www.w3.org/2000/svg';
+  const svg=document.getElementById('sv'); svg.replaceChildren();
+  const texts=[];
+  const el=(tag,at,txt)=>{ const e=document.createElementNS(NS,tag);
+    for (const a2 in at) if (at[a2]!=null) e.setAttribute(a2,at[a2]);
+    if (txt!=null) e.textContent=txt;
+    if (tag==='text') texts.push(e); else svg.appendChild(e); return e; };
+  const rect=(x0,x1,y0,y1,fill,stroke,dash)=>el('rect',{x:SX(x0),y:SY(y1),width:(x1-x0)*k,height:(y1-y0)*k,
+    fill:fill||'none',stroke:stroke||'#3a4a5a','stroke-width':1,'stroke-dasharray':dash||null});
+  const line=(x0,y0,x1,y1,stroke,dash)=>el('line',{x1:SX(x0),y1:SY(y0),x2:SX(x1),y2:SY(y1),
+    stroke:stroke||'#3a4a5a','stroke-width':1,'stroke-dasharray':dash||null});
+  const txt=(x,y,s,fill,size,anchor,extra)=>el('text',{x:SX(x),y:SY(y),fill:fill||'#8fb3cc','font-size':size||11,
+    'text-anchor':anchor||'middle',...(extra||{})},s);
+  const poly=(pts,fill,stroke,dash)=>el('polygon',{points:pts.map(p=>`${SX(p[0])},${SY(p[1])}`).join(' '),
+    fill:fill||'#22303e',stroke:stroke||'#8fb3cc','stroke-width':1.4,'stroke-dasharray':dash||null});
+
+  /* 高度参考线（只到车长；图下不留字） */
+  const ys=[['y0 底盘底',P.y0,'#5c7386'],['y1 地面',P.y1,'#5c7386'],['y2 座面=床面',P.y2,'#5c7386'],['y3 顶棚',P.y3,'#4aa3ff']];
+  if (P.popUp>0.5) ys.push(['y4 升顶',P.y4,'#4aa3ff']);
+  for (const [t,y,c] of ys){ line(0,y,d.L,y,c,y===P.y1?null:'4 4'); txt(0,y+20,t,c,10,'start'); }
+
+  /* 骨架 + 轮（D64）：只读参数、**不读机构状态** —— 点预设时它不动。
+     轮 / 轮包走幽灵层（D3：它们在中线剖面之外，不在侧视里判干涉）。 */
+  if (VAL.skel){
+    const sh=d.shell, wr=d.wheel, rk=wr.r*k, ak=wr.arch*k;
+    for (const [cx,cy] of [wr.F,wr.R]){
+      el('circle',{cx:SX(cx),cy:SY(cy),r:ak,fill:'none',stroke:'#33465a','stroke-width':1,'stroke-dasharray':'2 6'});
+      el('circle',{cx:SX(cx),cy:SY(cy),r:rk,fill:'none',stroke:'#5a6a7a','stroke-width':1.2,'stroke-dasharray':'4 4'});
+    }
+    line(0,0,d.L,0,'#3a4a5a');
+    poly(sh.poly,'none','#7f95ad','6 4');
+    txt(d.L/2, 60, `骨架（不随机构状态变）：风挡 ${R(P.ws)}° · 轮 ⌀${R(P.wD)} · 轴距 ${R(P.axR-P.axF)}（axF ${R(P.axF)} / axR ${R(P.axR)}）`,
+      '#8fb3cc', 11);
+  }
+
+  /* 顶棚（v22，D70）：它是实心体，就得画出厚度来 —— 一条虚线让人以为"人不会碰"，
+     正是大床零红也等于没验的画面根因。升顶起来时开口那段不画（那是空的）。 */
+  {
+    const rg=d.roof||roofGeom(d.L), y1=P.y3+SEAT.roofT;
+    const segs = P.popUp>0.5 ? [[rg.x0,d.C.opening.x0],[d.C.opening.x1,d.L]] : [[rg.x0,d.L]];
+    for (const [a,b2] of segs) if (b2>a) rect(a,b2,P.y3,y1,'#1b2634','#4aa3ff');
+    txt(d.L-8, P.y3+SEAT.roofT/2+4, `顶棚（实心 ${R(SEAT.roofT)}，下表面 y3 ${R(P.y3)}）`, '#4aa3ff', 10, 'end');
+  }
+  /* 层A：全宽底盘件（前备箱、尾仓都是两段宽度：低段 + 在机能体之上的高段）*/
+  const ACOL={machF:'#3a1f22',batt:'#132434',machR:'#2e2412'};   // 每件一种颜色，各自单块
+  const ANAME={machF:'前机能体',batt:'电池',machR:'后机能体'};
+  const ATOP={machF:P.y1a,batt:P.y1,machR:P.y1b};
+  /* 前备箱：低段 0→x00（地板在地面），高段 0→x10（越过前机能体，地板 = 机能体顶）*/
+  const frLobe=ccw([[0,P.y0],[d.A.frunk.x1,P.y0],[d.A.frunk.x1,P.y1a],[P.x10,P.y1a],[P.x10,P.y1c],[0,P.y1c]]);
+  poly(frLobe,'#101c26','#e8d174','5 4');
+  txt(d.A.frunk.x1/2, P.y0+70, `前备箱 低段 ${R(d.A.frunk.len)}（车头竖段）`, '#e8d174', 11);
+  txt(P.x10/2, P.y1c-18, `前备箱 高段 ${R(P.x10)}（前机能体之上 = 前溃缩梁长）`, '#e8d174', 11);
+  /* 尾仓：低段 x04（地面→床面），高段 后机能体之上（机能体顶→床面）*/
+  for (const s of d.solids.filter(s=>s.nm==='尾仓低段'||s.nm==='尾仓高段')) poly(s.poly,'#0e2430','#e8d174','5 4');
+  txt((d.A.trunk.x0+d.A.trunk.x1)/2, P.y0+(P.y2-P.y0)*0.5, `尾仓 低段 ${R(d.A.trunk.len)}（顶 = 床面）`, '#e8d174', 11);
+  txt(d.A.trunk.x0-P.x15/2, P.y1b+(P.y2-P.bckT-P.y1b)*0.5, `尾仓 高段 ${R(P.x15)}`, '#e8d174', 10);
+  for (const id of ['machF','batt','machR']){
+    const s=d.A[id], top=ATOP[id];
+    /* 从底盘底 y0 一直画到它自己的顶（前机能体 y1a / 电池 y1 / 后机能体 y1b）：单块、无叠加 */
+    rect(s.x0,s.x1,P.y0,top,ACOL[id],'#5a6a7a');
+    txt((s.x0+s.x1)/2, P.y0+(top-P.y0)*0.5, `${ANAME[id]} ${R(s.len)}`, id==='batt'?'#56c8d8':'#e8d174', 11);
+    txt((s.x0+s.x1)/2, top+20, `顶 ${R(top)}`, '#8fb3cc', 10);
+  }
+  /* 溃缩结构（D64）：前 / 后各 **上下两排** —— 上排长（在 y1 一带的腔底：前 = 前备箱高段 x10，
+     后 = 从上段前缘一直拉到车尾），下排短（在 y0 一带：前 = x00，后 = x04）。
+     下排长度 / 上排长度 ≥ bmK（判据 C18）。 */
+  for (const [u0,u1,yu,l0,l1] of [[0,P.x10,P.y1a,0,d.A.frunk.x1],
+                                  [d.A.trunk.x0-P.x15,d.A.trunk.x1,P.y1b,d.A.trunk.x0,d.A.trunk.x1]]){
+    rect(u0+8, u1-8, yu+BEAM.t*0.7-BEAM.t/2, yu+BEAM.t*0.7+BEAM.t/2, '#2b3a4a','#7f9ab5');
+    rect(l0+8, l1-8, P.y0+BEAM.t*1.7-BEAM.t/2, P.y0+BEAM.t*1.7+BEAM.t/2, '#243040','#4a5a6a');
+  }
+  /* 前备箱就是上面那个整个腔体（专用长度 x00）；层B 首段与它同跨度，不再重复画 */
+
+  /* 层B：座舱各段 */
+  const BNAM={footF:'前脚空间',seatF:'前座空间',footR:'后脚空间',seatR:'后座空间'};
+  /* 段名压在 y3 下方 76：顶棚实心带占 y3…y3+60，靠它太近就会被带子吃掉。 */
+  for (const id of ['footF','seatF','footR','seatR']){
+    const s=d.B[id]; rect(s.x0,s.x1,P.y1,P.y3,'none','#33465a','5 4');
+    txt((s.x0+s.x1)/2, P.y3-76, `${BNAM[id]} ${R(s.len)}`, '#6b7a8c', 10);
+  }
+  rect(d.backZone.x0,d.backZone.x1,P.y1,P.y3,'none','#2f4a5a','3 6');
+  txt((d.backZone.x0+d.backZone.x1)/2, P.y3-76, `靠背放平预留 ${R(d.backZone.len)}（派生）`, '#4a6a86', 10);
+
+  /* 座椅：所有面都在 y2 之下，y2 就是坐/躺的面 */
+  const F=d.seat.front, Rs=d.seat.rear;
+  for (const s of d.solids.filter(s=>s.nm.endsWith('座垫')||s.nm.endsWith('靠背'))) poly(s.poly,'#22303e','#8fb3cc');
+  txt(F.hinge+(F.face<0?40:-40), P.y2-70, bedM()?'前排靠背立直（床头板）':`前排靠背 ${P.fBa}°`, '#8fb3cc', 10);
+  txt(Rs.hinge-40, P.y2, bedM()?`二排靠背放平（含头枕）`:`二排靠背 ${P.rBa}°`, '#8fb3cc', 9, 'middle', {dy:44});
+  /* 腿托（床模式：伸出必顶住前排） */
+  const leg=d.solids.find(s=>s.nm==='腿托');
+  if (leg) poly(leg.poly,'#2a3a4a','#8fb3cc');
+  const deck=d.solids.find(s=>s.nm==='可翻件');
+  poly(deck.poly,'#3a3320','#e8d174');
+  txt(d.deck.x0+20, P.y2, `可翻件 ${R(d.deck.len)} · ${R(P.pAng)}°（铰在靠背放平尾端）`, '#e8d174', 9, 'start', {dy:70});
+  if (d.bed) txt((d.bed.x0+d.bed.x1)/2, P.y2, `床面 ${R(d.bed.len)} · ${d.bedSeg.length} 段首尾相接`,
+    '#8fb3cc', 10, 'middle', {dy:-96});
+  /* 床位账（v22，D70）：头顶余量画成一条竖线；身体压得住的那几段在床面下沿涂一条绿带。
+     这两个量就是 C3·躺姿 与 C24 的读数 —— 图不是第二份真值，它是同一份数据的画法。
+     标签分四层摆（床面段名 / 占用带 / 躺姿账 / 最先卡住），任何一层都不与别的层共用 y。 */
+  if (d.bedFit){
+    const bf=d.bedFit, R2=Math.round, xm=bf.topX;
+    if (bf.roofUnder){
+      line(xm, bf.env.top, xm, bf.ceiling, '#5fd08a', '3 3');
+      txt(xm+8, (bf.env.top+bf.ceiling)/2, `头顶余量 ${R2(bf.headroom)} mm`, '#5fd08a', 10, 'start');
+    }
+    for (const s of bf.seg) if (s.used>1) rect(s.x0, s.x1, P.y2-22, P.y2-12, '#5fd08a', '#5fd08a');
+    /* 行距按**屏幕像素**给（字号就是屏幕 px）。三行放在「床面以上、顶棚以下」那条空带里：
+       那里既没有座位标签也没有人（躺姿最高点 1040 / 观影 1630，顶棚 1900）。 */
+    const jam=bf.jam, jamOk=jam.slack>=-0.5;
+    /* 账目块放在车头左侧那块空白里（世界 x≈0、y3 往下）：座位标签、车壳件、人都不到那儿。
+       行距用屏幕像素（字号就是屏幕 px），世界 mm 的行距会随缩放并成一行。 */
+    const row=(i,s,fill,size)=>txt(0, P.y3, s, fill, size, 'start', {dy:34+i*15});
+    row(0, `躺姿：身体 ${R2(bf.used)} mm 躺在 ${R2(d.bed.x0)}–${R2(d.bed.x1)} 的床面上（占 ${R2(bf.usedPct*100)}%），空 ${R2(bf.spare)} mm`, '#5fd08a', 10);
+    row(1, bf.roofUnder
+      ? `头顶到顶棚 ${R2(bf.headroom)} mm（${bf.topNm}顶部 → 顶棚实体下表面 ${R2(bf.ceiling)}）· 绿带 = 身体压住的床面段`
+      : `身体上方没有顶棚实体 —— 车厢没封住`, bf.roofUnder?'#5fd08a':'#e57373', 10);
+    row(2, `最先卡住：${jam.what} · 余量 ${R2(jam.slack)} mm（${jam.what} ${R2(jam.mm)}，要求 ≥${R2(jam.need)}）`,
+      jamOk?'#5fd08a':'#e57373', 10);
+  }
+
+  /* 假人（放在最后画，否则会被升顶腔体盖住） */
+
+  /* 层C：升顶 */
+  if (P.popUp>0.5){
+    rect(d.C.roofF.x0,d.C.roofF.x1,P.y3,P.y4,'none','#33465a','5 4');
+    rect(d.C.opening.x0,d.C.opening.x1,P.y3,P.y4,'#12324a','#4aa3ff','6 4');
+    rect(d.C.roofR.x0,d.C.roofR.x1,P.y3,P.y4,'none','#33465a','5 4');
+    txt((d.C.opening.x0+d.C.opening.x1)/2, P.y4-18, `升顶开口 ${R(d.C.opening.len)} · 顶棚 ${P.y4}`, '#4aa3ff', 11);
+  } else {
+    line(d.C.opening.x0,P.y3,d.C.opening.x1,P.y3,'#4aa3ff','2 4');
+    txt((d.C.opening.x0+d.C.opening.x1)/2, P.y3+22, `升顶：降（常规）· 开口 ${R(d.C.opening.len)}（升起来才画）`, '#4a6a86', 10);
+  }
+  /* 上铺板：升顶 + 未做床时真的画出来（全宽件）。几何直接读 d.solids —— 与碰撞体同一份，不是两套。 */
+  const bunkS=d.solids.find(s=>s.nm==='上铺板');
+  if (bunkS){ poly(bunkS.poly,'#243044','#9fb6d6');
+    txt((d.C.opening.x0+d.C.opening.x1)/2, P.y3-18, `上铺板 ${R(d.C.opening.len)}×40（铺面 y3）`, '#9fb6d6', 10); }
+  /* 顶中间横梁：小截面、全宽，画在梁顶 = y3（短标签放在梁身上，避免遮挡上面铺位的人） */
+  const beamS=d.solids.find(s=>s.nm==='顶横梁');
+  if (beamS){ poly(beamS.poly,'#3a2f4a','#c0a0ff');
+    txt(P.xBeam, P.y3-22, '顶横梁', '#c0a0ff', 9); }
+  if (d.standRef?.ok){
+    const sx=d.standRef.ref.headC[0]+340;
+    line(sx,P.y2,sx,P.y4,'#8fb3cc','4 4');
+    line(sx-25,P.y2,sx+25,P.y2,'#8fb3cc'); line(sx-25,P.y4,sx+25,P.y4,'#8fb3cc');
+    txt(sx+35,(P.y2+P.y4)/2,`${R(d.standClear)} mm 净空`,'#a4c8e2',16,'start');
+  }
+  /* 假人（最后画）。过渡动画中不画（中间姿态没有物理意义，v13 的规矩）；无解的不画。 */
+  const faceMode = P.rot>90 && !bedM() && d.dolls.length>1;
+  for (const j of (ANIM.active ? [] : d.dolls)){
+    if (j.ok===false || !j.knee || !j.ankle || !j.toe){
+      txt(j.hip?j.hip[0]:d.L-300, P.y2+46, `${j.who}：姿态无解（${j.why||'身材与实体冲突'}）—— 不画穿模的人`, '#e57373', 11);
+      continue;
+    }
+    /* 绳子的可视化（只有升顶站立那具有）：细线 + 锚点标记，从锚点连到「头」粒子 */
+    if (j.rope && j.headC){
+      el('line',{x1:SX(j.rope.ax),y1:SY(j.rope.ay),x2:SX(j.headC[0]),y2:SY(j.headC[1]),
+        stroke:'#e8d174','stroke-width':1.2});
+      el('circle',{cx:SX(j.rope.ax),cy:SY(j.rope.ay),r:3.5,fill:'#e8d174'});
+      el('circle',{cx:SX(j.rope.ax),cy:SY(j.rope.ay),r:7,fill:'none',stroke:'#e8d174','stroke-width':1});
+      txt(j.rope.ax, j.rope.ay+24, '绳锚点（升顶顶棚 y4）', '#e8d174', 9);
+    }
+    /* v21：两人各在自己的横位（z）上落定。侧剖是中剖投影，所以正对着的两人在这里
+       仍会形影相叠 —— 这不是模型共面，而是投影本身。为了让远近看得出来：
+       · 颜色区分两人（蓝=前排、暖色=二排）；
+        · 按照离中剖线的距离给一点屏幕位移（近中剖线的那个画在上面并加一层暗轮廓）。
+       真正的横向位置看图上方的横剖（同一份落定），那里的间距是量出来的。 */
+    const inkOf = j.who==='前排' ? '#8fb3cc' : '#d69a86';
+    const dshift = j.zc ? Math.max(-7, Math.min(7, (j.zc.髋||0)/32)) : 0;
+    const SXd = x => SX(x)+dshift;
+    const seg=(p1,p2,w)=>el('line',{x1:SXd(p1[0]),y1:SY(p1[1]),x2:SXd(p2[0]),y2:SY(p2[1]),
+      stroke:inkOf,'stroke-width':Math.max(2,w*k),'stroke-linecap':'round'});
+    /* 暗轮廓先铺一层，使两条相叠的肢体有前后层次 */
+    const halo=(p1,p2,w)=>el('line',{x1:SXd(p1[0]),y1:SY(p1[1]),x2:SXd(p2[0]),y2:SY(p2[1]),
+      stroke:'#0d1117','stroke-width':Math.max(2,w*k)+3,'stroke-linecap':'round','stroke-opacity':.9});
+    for (const [,g,r] of DRAW_CAPS.slice(0,-1)) halo(...g(j),2*r);
+    for (const [,g,r] of DRAW_CAPS.slice(0,-1)) seg(...g(j),2*r);
+    el('circle',{cx:SXd(j.headC[0]),cy:SY(j.headC[1]),r:AN.headR*k+1.5,fill:'#0d1117'});
+    el('circle',{cx:SXd(j.headC[0]),cy:SY(j.headC[1]),r:AN.headR*k,fill:inkOf,'fill-opacity':.8,
+      stroke:inkOf,'stroke-width':1});
+    /* 两人的横位不在侧剖里标（那一行字会压到顶棚文案上，也正是读者看不出差别的
+       原因之一）：改由横剖的轴向标签和下面那行投影说明来讲。颜色是唯一的对应键，
+       所以两边必须同色同序（蓝=前排、暖=二排），不要单独改一处。 */
+  }
+  /* 鼠标抓取的粒子：画个圈做反馈 */
+  if (DRAG.p && !ANIM.active){
+    el('circle',{cx:SX(DRAG.p.x),cy:SY(DRAG.p.y),r:Math.max(7,DRAG.p.r*k*0.7),fill:'none',
+      stroke:'#e8d174','stroke-width':2});
+    el('circle',{cx:SX(DRAG.p.x),cy:SY(DRAG.p.y),r:2.5,fill:'#e8d174'});
+  }
+  /* 对坐横剖（v21，D69）：从**落定后的身体**直接切一刀（俯视），不是示意带。
+     每人一个真实 z 走廊（座垫中线 ±FACE_LAT、可在 ±LANE_SLIP 内滑移），带宽 = 实宽；
+     身体色带按落定后的各关节 z 画，间距读数与 C3·人人 同一份。没有横向自由度这件事已经不存在了。 */
+  if (faceMode){
+    const W=P.W, sq=k, x0=Math.max(PADL,(VW-W*sq)/2), mid=x0+W*sq/2;
+    const Z=z=>mid+z*sq;
+    const F=d.dolls.find(j=>j.who==='前排'), Bk=d.dolls.find(j=>j.who==='二排');
+    const g3=d.people;
+    const body=(z,w,c,cy,h)=>el('rect',{x:Z(z)-w/2*sq,y:cy,width:w*sq,height:h,
+      fill:c,'fill-opacity':.75,stroke:c,'stroke-width':1});
+    /* 行高固定：标题 / 轴向 / 两条色带 / 读数 / 说明各占一行，互不压字。
+       以前轴向标签直接浮在色带上，与标题撞成一团。 */
+    el('text',{x:x0,y:18,fill:'#a4c8e2','font-size':11,'text-anchor':'start'},
+      `对坐横剖（俯视，从落定后的身体切）：内宽 ${R(W)} · 座垫中线偏 ${R(FACE_LAT)} · 座宽 ${R(SEAT_W)} · 可滑移 ±${R(LANE_SLIP)} · 虚线=舱中线 z=0`);
+    for (const [cy,h,short,dim] of [[42,24,'腿（膝高）',''],
+                                   [68,24,'躯干（肩高）','']]){
+      el('rect',{x:x0,y:cy,width:W*sq,height:h,fill:'#0f1620',stroke:'#33465a','stroke-width':1});
+      /* 每人自己的座垫带（可滑移范围），是真约束而非装饰 */
+      for (const [c,dir] of [['#8fb3cc',-1],['#d69a86',1]]){
+        const zc=dir*FACE_LAT, bw=(SEAT_W)*sq;
+        el('rect',{x:Z(zc)-bw/2,y:cy+1,width:bw,height:h-2,fill:c,'fill-opacity':.10,
+          stroke:c,'stroke-width':1,'stroke-dasharray':'3 3'});
+      }
+      el('text',{x:x0+4,y:cy+h-8,fill:'#9fb4c8','font-size':9},short);
+      if (dim) el('text',{x:x0+W*sq-3,y:cy+h-6,fill:'#9fb4c8','font-size':9,'text-anchor':'end'},dim);
+    }
+    if (F) body(F.zc.膝,AN.legW,'#8fb3cc',43,22);
+    if (Bk) body(Bk.zc.膝,AN.legW,'#d69a86',43,22);
+    if (F) body(F.zc.肩,AN.torsoW,'#8fb3cc',69,22);
+    if (Bk) body(Bk.zc.肩,AN.torsoW,'#d69a86',69,22);
+    el('line',{x1:mid,y1:38,x2:mid,y2:94,stroke:'#4a5d70','stroke-dasharray':'4 4','stroke-width':1});
+    /* 轴向文字标签：光靠颜色区分不够（色弱读不出，逐字对应也麻烦）。放在色带上方一行。 */
+    el('text',{x:x0+2,y:38,fill:'#8fb3cc','font-size':9,'text-anchor':'start'},'← −z 前排侧');
+    el('text',{x:x0+W*sq-2,y:38,fill:'#d69a86','font-size':9,'text-anchor':'end'},'+z 二排侧 →');
+    el('text',{x:mid+4,y:38,fill:'#7d95a8','font-size':8,'text-anchor':'start'},'z=0');
+    const gapOk=g3 && g3.gap>=P.knG;
+    el('text',{x:x0,y:110,fill:gapOk?'#5fd08a':'#e57373','font-size':10,'text-anchor':'start'},
+      (g3?`实测（同一份落定）：两人三维净距 ${R(g3.gap)} mm（最近 ${g3.pair}），门槛 ${R(P.knG)} mm —— ${gapOk?'合格':'不合格'}`:'（无两人读数）')+
+      (F&&Bk?` · 横位（髋）${R(F.zc.髋)} / ${R(Bk.zc.髋)} mm（座位中线 ±${R(FACE_LAT)}，碰撞位移 0）`:''));
+    if (!gapOk) el('text',{x:x0,y:124,fill:'#e57373','font-size':9,'text-anchor':'start'},
+      '两人挤在同一条中线上就会落到这里 —— 把「两人横位」拨回「各自让开」可恢复。');
+    /* 侧剖读者的主要困惑就在这：画面里两人的腿确实前后重叠，但那是中剖投影，
+       不是模型让他们共面。这行说明把两幅图对应起来（同色 + 同一份落定）。 */
+    el('text',{x:x0,y:138,fill:'#7d95a8','font-size':9,'text-anchor':'start'},
+      '下面侧剖是中剖投影：蓝=前排、暖=二排各在 z 一侧，所以主视图里两具身体前后相叠；真实横位与净距只看上面这一条（同一份落定）。');
+  }
+  /* 转身两侧（v24）：同一张俯视图里把**两个转向**并排画出来。
+     需求：一眼看出「哪条路值得继续研究」，而不是只看到一个整项红灯。
+     左边面板 = 朝舱内（身体折向舱中线），右边 = 朝外。每侧四行：
+       ① 扇形（0→180°）与最紧的那一瞬的位置
+       ② 全程最小 + 门槛比较
+       ③ 与车内件：本轮检查走 hitsAny（实心件），结果写在状态栏/判据里
+       ④ 仍未检验：软垫压缩、机构怎么实现、安全带
+     选定的方向用粗边高亮；判据口径也写在这里，不让人猜。 */
+  if (d.swivel){
+    const sw=d.swivel;
+    /* 放在**主视图下方**的空白带：topY 向上是车体，VH-PADB 向下还有 PADB 的余量。
+       早先写成 topY+22（图上方），而 VH-PADT 才是顶点 —— 那是一块不存在的区域，
+       面板就画到 viewBox 外面去了。 */
+    const H2=112;
+    /* 固定在预留带里：PADB 已为它加高，所以这里就是 VH-PADB 下面那一条。 */
+    const boxY=VH-PADB+8;
+    const half=(VW-PADL-PADR)/2-14;
+    /* val 传进来的是原始浮点；图上一律过 R()，否则会显示 7.132285296283868 mm。 */
+    /* hit = 本帧这一方向的逐角车内件接触结果（来自 derive 的实测，不是常量）。 */
+    const side=(x0,tag,valRaw,pair,degRaw,ok,sel,color,dirTxt,hit)=>{
+      const val=R(valRaw), deg=R(degRaw);
+      const W2=half, cx=x0, cy=boxY;
+      el('rect',{x:cx,y:cy,width:W2,height:H2,fill:'#0d131b',
+        stroke:sel?'#e8d174':'#33465a','stroke-width':sel?2:1,'rx':4});
+      el('text',{x:cx+10,y:cy+17,fill:sel?'#e8d174':'#c8d8e8','font-size':11,'text-anchor':'start'},
+        `${tag}${sel?'（本次判定口径）':''} · ${dirTxt}`);
+      /* 扇形：俯视，从 0° 扫到 180° 的半圆示意；越靠“最紧角度”越深 */
+      const r=30, mx=cx+44, my=cy+74;
+      const a0=-Math.PI/2, a1=Math.PI/2;
+      const px=a=>mx+r*Math.cos(a), py=a=>my+r*Math.sin(a);
+      el('path',{d:`M ${mx} ${my} L ${px(a0)} ${py(a0)} A ${r} ${r} 0 0 1 ${px(a1)} ${py(a1)} Z`,
+        fill:color,'fill-opacity':.10,stroke:color,'stroke-width':1,'stroke-opacity':.5});
+      for (let a=0; a<=180; a+=15){
+        const th=-Math.PI/2+(a*Math.PI/180);
+        el('line',{x1:mx,y1:my,x2:mx+r*Math.cos(th),y2:my+r*Math.sin(th),
+          stroke:color,'stroke-width':.6,'stroke-opacity':.35});
+      }
+      /* 最紧的角度：从 0° 位置顺时针量 */
+      { const th=-Math.PI/2+(deg*Math.PI/180);
+        el('line',{x1:mx,y1:my,x2:mx+r*Math.cos(th),y2:my+r*Math.sin(th),
+          stroke:ok?'#5fd08a':'#e57373','stroke-width':2});
+        el('circle',{cx:mx+r*Math.cos(th),cy:my+r*Math.sin(th),r:2.6,
+          fill:ok?'#5fd08a':'#e57373'});
+        el('text',{x:mx,y:cy+H2-6,fill:'#7d95a8','font-size':8,'text-anchor':'middle'},`0° → 180°（最紧 @${deg}°）`);
+      }
+      el('text',{x:cx+88,y:cy+40,fill:ok?'#5fd08a':'#e57373','font-size':15,'text-anchor':'start'},
+        `${val} mm`);
+      el('text',{x:cx+88,y:cy+58,fill:'#9fb4c8','font-size':9,'text-anchor':'start'},
+        `门槛 ${R(sw.need)} · ${ok?'合格':'不合格'}（差 ${R(Math.abs(val-sw.need))}）`);
+      el('text',{x:cx+88,y:cy+74,fill:'#7d95a8','font-size':9,'text-anchor':'start'},
+        `先蹭到的：${pair}`);
+      /* 这句以前是固定写的「本轮已查实心件」——但那是取样布局上的结论，
+         套到任意参数帧上就成了谎言（监督者指出）。现在只报**这一帧现算**的结果，
+         并明确说它只覆盖实心件。 */
+      el('text',{x:cx+88,y:cy+90,fill:hit&&hit.first?'#e57373':'#7d95a8','font-size':9,'text-anchor':'start'},
+        hit&&hit.first
+          ? `与车内件：撞了（${hit.first} @${hit.deg}°）`
+          : '与车内件：本帧 0 次（只算实心件）');
+    };
+    /* 概念方向：朝舱内 = 身体折向舱中线（−z 一侧那一半） */
+    /* 高亮的是“本次判定取的那一侧”。 */
+    side(PADL,'朝舱内',sw.inner,sw.innerPair,sw.innerDeg,sw.inner>=sw.need,
+      sw.judgeWhich==='inner','#8fb3cc','身体折向舱中线那半边',
+      sw.hitInner);
+    side(PADL+half+28,'朝外',sw.outer,sw.outerPair,sw.outerDeg,sw.outer>=sw.need,
+      sw.judgeWhich==='outer','#d69a86','只往自己那侧舱壁去',
+      sw.hitOuter);
+    /* 口径说明 —— 这是“为什么整项红/绿”的答案，不能省 */
+    el('text',{x:PADL,y:boxY+104,fill:'#7d95a8','font-size':9,'text-anchor':'start'},
+      sw.outerOnly
+        ? `本次口径：已选定朝外（只看这一侧）；朝舱内那侧 ${R(sw.inner)} mm 仅供参考。`
+        : `本次口径：两侧都要能转（取较差）；若可只朝外转，那侧 ${R(sw.outer)} mm、${sw.outer>=sw.need?'是过的':'仍不过'}。`);
+  }
+
+  /* 图上方文字 */
+  line(0,topY-170,d.L,topY-170,'#7d95a8');
+  txt(d.L/2, topY-140, `车长 L ${R(d.L)} = x00 ${P.x00} + x01 ${P.x01} + x02 ${P.x02} + x03 ${P.x03} + x04 ${P.x04}`, '#8fb3cc', 12);
+  txt(d.L/2, topY-100, `座面 = 床面 ${R(P.y2)} · 前备箱：低段 ${R(d.A.frunk.len)}（层A x00）+ 高段 ${R(d.B.upper.len)}（层B x10，在机能体之上）· 可翻件 ${R(d.deck.len)}（派生）`, '#8fb3cc', 11);
+  txt(d.L/2, topY-64, P.popUp>0.5?`站立净空 ${R(d.standClear)}（升顶已升）`:`升顶降：常规态`, '#4a6a86', 11);
+
+  for (const t of texts) svg.appendChild(t);
+}
+
+/* =========================================================================
+   切换说明（v23，D71）：两个停稳态之间，读者最需要知道的是「人与判据怎么变」
+   ========================================================================= */
+/* 从当前机构状态出发去 target，途中会发生什么？只读机构参数（不看物理），
+   因此动画开始时就能算，不必等落定 —— 这正是它能在「切换中」那一帧说话的原因。 */
+/* `from` 默认取 P（已停稳的那一帧）。切换途中改主意时必须传**当前帧**：
+   那时 P 还是上一段动画的起点，拿它算差集会得到一套已经过时的“谁离开/谁就位”。
+   复核（2026-11-29）实测：常规→大床→（120ms 内）升顶，面板说“前排、二排 离开；
+   躺在床上的乘客 就位”，而目的地名单是 前排/二排/上铺 —— 三个名字全错。 */
+function transitionAccount(target, fromState){ /* fromState 可省：省略时用 P */
+  const from=rosterOf(fromState||P), to=rosterOf(target);
+  const gone=from.filter(w=>!to.includes(w));
+  const came=to.filter(w=>!from.includes(w));
+  const kept=to.filter(w=>from.includes(w));
+  /* 机构哪几项真的在动（不只是数值四舍五入）。按「读者能认得的名字」列，不列 P 的键名。 */
+  /* lanes 不在「机构在动」里：它不是机构，是把布置拨到退化工况的演示开关；
+     把它列成「正在动：两人横位 → 同一中线」会让读者以为车在变形。 */
+  const base=fromState||P;
+  const moving=STATES.filter(s=>s.k!=='lanes'&&Math.abs((target[s.k]??base[s.k])-base[s.k])>1e-6)
+    .map(s=>{
+      /* 目的地取值**不一定是开关两端的 a/b**：预设里就有 pAng=45（大床观影）。
+         早先写成「不是 b 就报 a」，于是大床 → 大床观影 会报「可翻件 → 立 90°（常规）」——
+         两者都不对（起点 0°、终点 45°）。这不是措辞问题：它把机构的目的地报错了。 */
+      const to=target[s.k]??base[s.k], atB=Math.abs(to-s.b)<1e-6, atA=Math.abs(to-s.a)<1e-6;
+      const lab = atB ? s.lab[1] : atA ? s.lab[0]
+        : (s.k==='pAng'||s.k==='rot') ? `${Math.round(to)}°` : (to>0.5?'是':'否');
+      return `${s.n} → ${lab}`;
+    });
+  /* 判据怎么移交：判据是按人命名产生的（C3·前排、C19·二排…），人一走那条就不存在。
+     这里只点名 C3·<谁> —— 它在每个坐姿乘员身上都存在，是名单与判据之间真正的接口；
+     其余同一人的判据（C15/C19 之类）同理，但不在这里逐条数：具体有哪些由 checks() 决定，
+     再说一遍就成了第二份清单。 */
+  /* 说人话（D71 修订）：名单里的名字是**槽位**（床面/站立/上铺），判据 ID 靠它们命名。
+     直接拿到句子里就变成了硬件：「床面 留在车上，姿势在变」读起来像床板在翻。
+     屏幕上说人，判据里说槽位，两者分开。 */
+  /* 除了机构，**参数**也会在切换中变（点「紧凑 4460」、拨横位开关）。
+     早先只看 STATES，于是车长从 5000 变到 4460 时面板说「机构没变（这一帧已经是目的地）」——
+     一句假话（复核必修二）。这里把“在动的东西”分成两组，各自用自己的名字。 */
+  const lenOf=s=>['x00','x01','x02','x03','x04'].reduce((a,k)=>a+(s[k]??0),0);
+  const layoutMoving=Math.abs(lenOf(target)-lenOf(base))>0.5
+    ? `车长 ${R(lenOf(base))} → ${R(lenOf(target))}`
+    : (Object.keys(DEF).filter(k=>k!=='turnDir'&&Math.abs((target[k]??base[k])-base[k])>0.5).length
+        ? `几何参数 ${Object.keys(DEF).filter(k=>k!=='turnDir'&&Math.abs((target[k]??base[k])-base[k])>0.5).length} 项在变`
+        : null);
+  const disp=w=>({前排:'前排乘客', 二排:'二排乘客', 床面:'躺在床上的乘客',
+                  站立:'站着的乘客', 上铺:'上铺的乘客'}[w]||w);
+  const named=w=>`C3·${w}`;
+  return {
+    from, to, gone, came, kept, moving,
+    /* 一句话结论：谁下车、谁上车；没人上下车就说清是同一批人换了姿势。 */
+    text: (!moving.length && !layoutMoving) ? '机构和尺寸都没变（这一帧已经是目的地）'
+      : (!moving.length && layoutMoving) ? layoutMoving
+      : (gone.length||came.length)
+        ? [gone.length?`${gone.map(disp).join('、')} 离开`:'',
+           came.length?`${came.map(disp).join('、')} 就位`:''].filter(Boolean).join('；')
+        : `${kept.map(disp).join('、')} 仍在车上，身体重新落定`,
+    /* 只在真的有人上下车时才说，避免每一帧都唠叨 */
+    criteria: gone.length
+      ? `${gone.map(named).join('、')} 随${gone.map(disp).join('、')}一起收起：那几条不再有人可评`
+      : null,
+    /* 停稳后要留得住的那一句（监督者：动画一结束就读不到了）。
+       完整保留机构去往哪里 + 人员怎么变，不依赖那段会消失的「正在动」。 */
+    layoutMoving,
+    /* 全部的“在动”：机构 + 尺寸。停稳后留得住的就是这一串。 */
+    allMoving: layoutMoving ? [...moving, layoutMoving] : moving,
+    record: (!moving.length && !layoutMoving) ? null
+      : `本次切换：${[...moving, ...(layoutMoving?[layoutMoving]:[])].join(' · ')}`
+        + ((gone.length||came.length)
+            ? `；${[gone.length?`${gone.map(disp).join('、')} 离开`:'',
+                 came.length?`${came.map(disp).join('、')} 就位`:''].filter(Boolean).join('，')}`
+            : `；${kept.map(disp).join('、')} 仍在车上`),
+  };
+}
+
+/* =========================================================================
+   动画
+   ========================================================================= */
+const PARAM_DEFAULT=Object.fromEntries(Object.entries(DEF).map(([k,v])=>[k,v.v]));
+const D0={...PARAM_DEFAULT,...PRESETS[0][1]};
+const LAYOUT_TARGETS=LAYOUTS.map(([,patch])=>({...PARAM_DEFAULT,...patch}));
+const matches=(target, keys=target)=>Object.keys(keys).every(k=>P[k]===target[k]);
+let poseEdited=false;
+function layoutLabel(name,target){
+  const len=chainFrom(['x00','x01','x02','x03','x04'].map(k=>[k,target[k]])).total;
+  return name+' '+len;
+}
+function syncSelection(){
+  for (const b of document.querySelectorAll('[data-preset], [data-layout]')){
+    const on=!ANIM.active && (b.hasAttribute('data-preset')
+      ? matches(PRESETS[+b.dataset.preset][1]) : matches(LAYOUT_TARGETS[+b.dataset.layout], DEF));
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed',String(on));
+  }
+  for (const el of document.querySelectorAll('#ctrl input')) el.disabled=ANIM.active;
+}
+const VAL={skel:true, demoZ:false};              // 视图开关（不是参数）：骨架 + 轮；demoZ = 两人从同一横位落下（看碰撞推开）
+const ANIM={active:false,t0:0,dur:760,gone:null};
+/* 上一次停稳前算好的「从哪个端点来」（v23，D71）。只在真发生了切换时写，
+   改参数/拖人或落定对都不算切换 —— 否则读数里会一直挂着一句与当下无关的话。 */
+let LAST=null;
+const easeIO=t=>t<0.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function animateTo(patch,dur){
+  const wasActive=ANIM.active;
+  ANIM.from={...P}; ANIM.to={...(wasActive?ANIM.to:P),...patch};
+  /* 差集要从**当前这一帧**算：停在途中时 P 还是上一段的起点，
+     拿它算会把已经过时的“谁离开”再报一次（复核指出的必修一）。 */
+  ANIM.gone=transitionAccount(ANIM.to, P);
+  ANIM.dur=dur??(matchMedia('(prefers-reduced-motion: reduce)').matches?0:760);
+  ANIM.t0=performance.now();
+  if (DRAG.p){ DRAG.p.pin=false; DRAG.p=null; cancelAnimationFrame(DRAG.raf); DRAG.raf=0; }
+  /* 中途改主意：说明已经换新，必须重画这一帧，否则 DOM 上还是上一句。
+     早先这里只是 `return` —— 算对了但不画，屏幕上就留着一句假话。 */
+  if (wasActive){ report(); return; }
+  ANIM.active=true;
+  report(); syncSelection(); requestAnimationFrame(step);
+}
+function step(now){
+  const t=ANIM.dur ? Math.max(0,Math.min(1,(now-ANIM.t0)/ANIM.dur)) : 1, e=easeIO(t);
+  for (const kk in ANIM.to) P[kk]=ANIM.from[kk]+(ANIM.to[kk]-ANIM.from[kk])*e;
+  if (t<1){ syncUI(); draw(); requestAnimationFrame(step); return; }
+  ANIM.active=false;
+  LAST=ANIM.gone||null;                       // 停稳后才引用：此刻名单已是目的地那一份
+  Object.assign(P,ANIM.to);
+  poseEdited=false; SIM.sig=null;
+  syncUI(); render();
+}
+
+/* =========================================================================
+   UI：预设（上）· 参数（右栏）· 机构状态（右栏，独立一段）
+   ========================================================================= */
+/* 布局快照按钮条（缩小实验的结果；套用整套参数，机构状态不动） */
+function buildLayouts(){
+  const bar=document.getElementById('lays'); bar.replaceChildren();
+  const cap=document.createElement('span'); cap.className='cap'; cap.textContent='布局'; bar.appendChild(cap);
+  LAYOUTS.forEach(([name],i)=>{
+    const target=LAYOUT_TARGETS[i];
+    const bn=document.createElement('button'); bn.textContent=layoutLabel(name,target);
+    bn.dataset.layout=i; bn.title='还原这套布局的参数，保留机构状态';
+    if (i===4) bn.title+='；历史快照，C18 未满足';
+    bn.addEventListener('click',()=>animateTo(target));
+    bar.appendChild(bn);
+  });
+}
+function buildPresets(){
+  const bar=document.getElementById('modes'); bar.replaceChildren();
+  const cap=document.createElement('span'); cap.className='cap'; cap.textContent='预设'; bar.appendChild(cap);
+  PRESETS.concat([['复位',D0]]).forEach(([name,patch],i)=>{
+    const bn=document.createElement('button'); bn.textContent=name;
+    if (i<PRESETS.length) bn.dataset.preset=i;
+    bn.title=i<PRESETS.length ? STATES.map(s=>`${s.n}=${patch[s.k]}`).join(' · ') : '还原默认布局与常规机构状态';
+    bn.addEventListener('click',()=>animateTo(patch));
+    bar.appendChild(bn);
+  });
+  /* 「落下 / 稳定」：把所有粒子抬到 y+800 再演进 2.5 秒（从天上丢下来） */
+  const bd=document.createElement('button'); bd.id='dropBtn'; bd.textContent='落下 / 稳定';
+  bd.title='把所有粒子抬到 y+800，再演进 2.5 秒让重力自己找姿势';
+  bd.addEventListener('click',()=>dropAll());
+  bar.appendChild(bd);
+  /* 骨架 + 轮：视图开关（不随机构状态变） */
+  const bs=document.createElement('button'); bs.id='skelBtn'; bs.textContent='骨架 + 轮';
+  bs.title='显示/隐藏车壳骨架与轮子（D64：只读参数、不随机构状态变）';
+  bs.classList.toggle('on', VAL.skel);
+  bs.addEventListener('click',()=>{ VAL.skel=!VAL.skel; bs.classList.toggle('on',VAL.skel); draw(); });
+  bar.appendChild(bs);
+  /* 碰撞自证（v21）：两人从中线上几乎重合处（±10 mm）落下，看碰撞自己把他们推开。
+     拨开/拨回都重算落定；读数与判据读同一份结果，所以推开多少当场看得见。 */
+  const bz=document.createElement('button'); bz.id='demoZBtn'; bz.textContent='碰撞自证（两人从重叠落下）';
+  bz.title='让两个人从同一条中线（重叠）开始落定；如果「人与人」碰撞真的存在，他们会自己分开。再点一次恢复各自座位';
+  bz.classList.toggle('on', VAL.demoZ);
+  bz.addEventListener('click',()=>{ VAL.demoZ=!VAL.demoZ; bz.classList.toggle('on',VAL.demoZ); SIM.sig=null; render(); });
+  bar.appendChild(bz);
+}
+function dropAll(){
+  if (ANIM.active || !SIM.rags.length) return;
+  for (const rag of SIM.rags) for (const p of rag.p){ p.y+=800; p.vx=0; p.vy=0; p.pin=false; }
+  poseEdited=true; LAST=null; settle(2.5, SIM.rags, SIM.hard, SIM.soft);
+  render();
+}
+function togAtA(s){ return Math.abs(P[s.k]-s.a)<=Math.abs(P[s.k]-s.b); }
+function stateRow(s){
+  const row=document.createElement('div'); row.className='ctl';
+  const lab=document.createElement('label');
+  const nm=document.createElement('span'); nm.textContent=s.n;
+  const bn=document.createElement('button'); bn.className='tog'; bn.id='t_'+s.k;
+  bn.textContent=togAtA(s)?s.lab[0]:s.lab[1];
+  bn.addEventListener('click',()=>animateTo({ [s.k]: (ANIM.active ? ANIM.to[s.k]===s.a : togAtA(s))?s.b:s.a }));
+  lab.append(nm,bn); row.appendChild(lab); return row;
+}
+function paramRow(key){
+  const D=DEF[key];
+  const row=document.createElement('div'); row.className='ctl';
+  const lab=document.createElement('label');
+  const nm=document.createElement('span'); nm.textContent=D.n;
+  const num=document.createElement('input'); num.type='number'; num.value=P[key]; num.id='n_'+key;
+  num.min=D.min; num.max=D.max; num.step=D.st;
+  const val=document.createElement('b'); val.id='v_'+key;
+  lab.append(nm,num,val);
+  const rng=document.createElement('input'); rng.type='range'; rng.id=key;
+  rng.min=D.min; rng.max=D.max; rng.step=D.st; rng.value=P[key];
+  row.append(lab,rng);
+  /* 改参数不是切换：上一句话说的「从哪儿来」在改完参数后已经不对应任何一次移动，
+     继续挂在那里就变成一句旧话。 */
+  const upd=()=>{ poseEdited=false; LAST=null; syncOne(key); render(); };
+  rng.addEventListener('input',()=>{ P[key]=+rng.value; upd(); });
+  num.addEventListener('change',()=>{ let v=parseFloat(num.value); if(isNaN(v)) v=P[key];
+    v=Math.min(D.max,Math.max(D.min,v)); P[key]=v; rng.value=v; upd(); });
+  return row;
+}
+function buildUI(){
+  const c=document.getElementById('ctrl'); c.replaceChildren();
+  let g0='';
+  for (const key in DEF){
+    const D=DEF[key];
+    if (D.g!==g0){ g0=D.g; const s=document.createElement('div'); s.className='sec'; s.textContent=D.g; c.appendChild(s); }
+    c.appendChild(paramRow(key));
+  }
+  const s1=document.createElement('div'); s1.className='sec'; s1.textContent='机构状态（不是参数）'; c.appendChild(s1);
+  for (const s of STATES) c.appendChild(stateRow(s));
+
+}
+function syncOne(key){
+  const v=document.getElementById('v_'+key), n=document.getElementById('n_'+key), r=document.getElementById(key);
+  if (v) v.textContent=DEF[key].deg?Math.round(P[key])+'°':(DEF[key].dec?P[key].toFixed(DEF[key].dec):Math.round(P[key]));
+  if (n && document.activeElement!==n) n.value=Math.round(P[key]*100)/100;
+  if (r && document.activeElement!==r) r.value=P[key];
+}
+function syncUI(){ for (const k in DEF) syncOne(k);
+  for (const s of STATES){ const tb=document.getElementById('t_'+s.k);
+    if (tb) tb.textContent=togAtA(s)?s.lab[0]:s.lab[1]; } }
+function table(d=derive()){
+  const rows=[
+    ['车长 L（层A 链，派生）', R(d.L)],
+    ['靠背到尾仓余量（mm）', R(d.backClear)],
+    ['可翻件长度（派生）', R(d.deck.len)],
+    ['腿托（派生，顶住前排）', d.legRest?R(d.legRest.len):'（未伸出）'],
+    ['靠背放平预留（派生）', R(d.backZone.len)],
+    ['升顶开口长（派生）', R(d.C.opening.len)],
+    ['床面（连续）', d.bed?`${R(d.bed.x0)} → ${R(d.bed.x1)} = ${R(d.bed.len)}`:'（二排未放平）'],
+    ['座面 = 床面（派生）', R(P.y2)],
+    ['床面段数', d.bed?d.bedSeg.length:'—'],
+  ];
+  const tb=document.getElementById('tbl'); tb.replaceChildren();
+  const tab=document.createElement('table');
+  for (const [a,b] of rows){ const tr=document.createElement('tr');
+    const th=document.createElement('th'); th.textContent=a;
+    const td=document.createElement('td'); td.className='n'; td.textContent=b;
+    tr.append(th,td); tab.appendChild(tr); }
+  tb.appendChild(tab);
+}
+function report(d){
+  const box=document.getElementById('chk'); box.replaceChildren();
+  const review=document.getElementById('review'); review.replaceChildren();
+  const title=document.createElement('b'); review.appendChild(title);
+  const detail=document.createElement('p'); review.appendChild(detail);
+  if (ANIM.active){
+    /* v23（D71）：切换途中不再是黑障。判据确实要等落定才有意义（姿势在动），
+       但「车上是哪些人」由机构参数唯一决定，所以途中就能说真话：
+       谁下车、谁就位、哪些判据会跟着收起。读完这段再等落定。 */
+    const t=ANIM.gone;
+    title.textContent=t ? `切换中 · ${t.text}` : '切换中 · 暂不判定端点';
+    /* 用 allMoving（机构 + 尺寸），否则布局切换时这里只剩一个空串，
+       句子就以「。」开头（复核必修二实测）。 */
+    const parts=[(t.allMoving&&t.allMoving.length)?`正在动：${t.allMoving.join(' · ')}`:'', t.criteria].filter(Boolean);
+    detail.textContent=t
+      ? (parts.length?parts.join('。')+'。':'')+`到位才判：姿势在动时量到的余量不是这一帧的数。`
+      : '等待机构停止；此时隐藏假人和判据。';
+    document.getElementById('tbl').replaceChildren();
+    return;
+  }
+  const results=checks(d), failed=results.filter(c=>c.lv==='hard'&&!c.ok);
+  /* 布局匹配只问**几何/尺寸**：转向（turnDir）是“验哪条转向”的概念选择，
+     不是几何。早先它被算进 matches()，于是刚切到朝外、什么尺寸都没动，
+     状态栏却说「几何已改」——把两个完全不同的原因说成了一件事（监督者指出）。 */
+  const GEO_KEYS=Object.keys(DEF).filter(k=>k!=='turnDir');
+  const compact=GEO_KEYS.every(k=>P[k]===LAYOUT_TARGETS[1][k]);
+  /* 只改了“验哪条转向”，几何本身仍等于验收布局。 */
+  const onlyTurn = compact && P.turnDir>0.5;
+  /* 姿态身份只看机构状态；lanes 是演示开关（同一中线 / 自证），不是另一个姿势。
+     否则拨到退化输入时 face 变 false，读数整段消失 —— 那会让读者看不到为什么红。 */
+  const pose = o => { const c={...o}; delete c.lanes; return c; };
+  const regular=matches(pose(PRESETS[0][1])), stand=matches(pose(PRESETS[7][1])), face=matches(pose(PRESETS[1][1]));
+  /* 对坐现在是有横向自由度的：布偶带 z、人与人真的有碰撞（v21），所以它可以作为端点候选。
+     但端点资格不靠「我做了这个功能」—— 要看 C3·人人 是否真的通过（它在同中线时会红）。
+     演示态（同一中线 / 碰撞自证）不算端点：它们是给人看碰撞在起作用的反例，不是使用姿势。 */
+  const demo = P.lanes>0.5 || VAL.demoZ;
+  /* 大床/小床也是可以判的端点（v22）：它们靠 C3·躺姿 说话，不靠「没有红条」。
+     **但资格要看这一帧真有床**：`bedM()` 只看 fold，而「二排放平 + 升顶」在页面里
+     建的是**站立**假人（吊绳定位），`bedFit` 为 null —— 躺姿那一整组判据根本不存在。
+     复核 #4068 实测：大床下拨「升顶顶棚」，状态栏仍说「本路径端点：大床 · 检查通过」，
+     而 C3·躺姿/C11/C12 全消失。拿 bedM() 当端点资格，等于让端点名比判据活得久。 */
+  const hasBed = bedM() && !!d.bedFit;
+  /* 有件被参数压成 0 长（x10=0 / x15=0）时，这一帧不仅“没通过”，而是“算的东西少了一块”。
+     这句话必须自己占一个状态：它现在几乎总是伴随 C17/C18 报红，但那是巧合 ——
+     例如只把 x15=0、再把 bmR 调小，除了 C18 就没有别的判据会提它。 */
+  const degenerate=(d.degenerateSolids&&d.degenerateSolids.length)?d.degenerateSolids:null;
+  const scoped=compact && (regular || stand || hasBed) && !poseEdited && !degenerate;
+  const scopedFace = compact && face && !poseEdited && !demo && d.people && d.people.gap>=P.knG;
+  /* v22（D70）：大床也是端点。之前 endpoint 的三元表达式里没有床，于是「停稳 · 未纳入本轮验收」
+     成了大床唯一可能的状态 —— 判据全绿也这么说，因为它确实没被算作端点。 */
+  const bedName = hasBed ? (P.rot>90 ? (P.pAng>1?'大床观影':'大床') : (P.pAng>1?'小床观影':'小床')) : null;
+  const endpoint=regular?'常规':stand?'升顶站立':bedName||'对坐';
+  /* 二排放平 + 升顶 = 站立态：床面被站立的人占着，躺姿判据不适用。
+     这句要说明「为什么不算床」，否则读者只看到端点名悄悄变回「未纳入验收」。 */
+  const bedStand = bedM() && P.popUp>0.5 && !stand;
+
+  /* 标题的几种情形必须互斥且都说真话。旧写法把「对坐 + 非紧凑布局」落到
+     `几何约束未满足（）` 上：括号是空的，reds 也是空的 —— 一句假话。
+     非紧凑布局是「没验」，不是「没通过」。 */
+  /* 「未纳入验收」有两个完全不同的原因，旧写法却用同一句说完：
+       ① 布局尺寸不同 —— 这一帧不是本轮验收的那组布局；
+       ② 尺寸一样、但其他参数被改过 —— 这是编辑后的几何，不对应任何验收端点。
+     旧句在 ② 上自己打自己（L 量出来就是 4460，却说「本布局（4460）未纳入：只验紧凑 4460」）。
+     另外旧句把端点数写死成「三个」—— 页面实际接受 7 个具名端点，而那个数字不在任何门禁里，
+     是典型的第二份真值。计数删掉：想说范围就说「哪一组布局尺寸」，不数端点。 */
+  const sameLayoutL = LAYOUT_TARGETS.some(t=>Math.abs(
+    chainFrom(['x00','x01','x02','x03','x04'].map(k=>[k,t[k]])).total-d.L)<0.5);
+  title.textContent=degenerate
+    /* 先于「几何约束未满足」：这一帧的特别之处不是哪条红了，而是有一件东西被参数压成 0 长。 */
+    ? `停稳 · 有件长成 0（${degenerate.join('、')}）：参数把它们压没了，这一帧不能当通过`
+    : failed.length ? `停稳 · 几何约束未满足（${failed.map(c=>c.id).join('、')}）`
+    /* ① 布局尺寸本身就不是验收那组：说范围，不数端点。 */
+    : !compact && !sameLayoutL
+      ? `停稳 · 本布局（${R(d.L)}）未纳入本轮验收：本轮只验紧凑 4460 这一组布局尺寸`
+    /* ② 车长还是 4460，但其他参数被拖过：这是编辑过的几何，不是另一个布局。 */
+    : !compact ? `停稳 · 几何已改（车长仍是 ${R(d.L)}，但有参数偏离了验收布局）—— 这一帧不对应任何验收端点`
+    : poseEdited ? `停稳 · 几何已改（拖过布偶位置）—— 这一帧不对应任何验收端点`
+    /* 几何就是验收布局，只是把“验哪条转向”改成了朝外：
+       这不是几何改动，也不是另一个布局。说清是哪件事。 */
+    : scoped && onlyTurn ? `本路径端点：${endpoint} · 已验证朝外转向（几何未改）`
+    : scoped ? `本路径端点：${endpoint} · 侧剖几何检查通过`
+    : scopedFace ? `本路径端点：对坐 · 两人三维净距 ${R(d.people.gap)} mm（${d.people.pair}）≥ ${R(P.knG)} mm`
+    : face ? (demo ? '停稳 · 对坐（演示态：不是使用姿势，不参与端点）'
+                   : `停稳 · 对坐：未通过 ${failed.map(c=>c.id).join('、')}`)
+    : bedStand ? '停稳 · 未纳入本轮验收（二排放平 + 升顶：这是站立态，没有躺姿可判）'
+    : '停稳 · 未纳入本轮验收';
+  const two=d.dolls.filter(j=>j.who==='前排'||j.who==='二排');
+  const fg=(face && two.length===2) ? faceGap(two[0],two[1],d.foot.lat) : null;
+  detail.textContent=`车长 ${R(d.L)} mm · 靠背到尾仓余量 ${R(d.backClear)} mm`+
+    /* 件被压成 0 长时，下面的读数看着仍然“正常”（车长还是 4460），必须自己说一句，
+       否则读者会把「余量 1240」当成一次可接受的设计，而它其实少了一整段箱体。 */
+    (degenerate ? ` · 注意：${degenerate.join('、')} 的长度为 0（参数把它们压没了），`+
+      `这些件不参与碰撞、侵占与躺姿；图上也不会画出它们。下面的数字请当作「缺了一块的车」来读` : '')+
+    (fg&&d.people ? ` · 对坐两人：落定后横位 ${R(d.dolls.find(j=>j.who==='前排').zc.髋)} / ${R(d.dolls.find(j=>j.who==='二排').zc.髋)} mm，三维净距 ${R(d.people.gap)} mm（${d.people.pair}），门槛 ${R(P.knG)} mm。`+
+      (d.people.gap>=0
+        ? `横向让开之后两人不再重叠（若强行共面，同一对部位只会剩 ${R(fg.inPlane)} mm —— 那就是侧剖里腿叠住的样子）。`
+        : `两人如今就在同一条中线上，最近 ${R(d.people.gap)} mm（${d.people.pair}）：这正是“未让开”的样子。`)+
+      `判据 C3·人人 读同一份落定；横剖见图上方。` +
+      /* v24：转身读数。用户点名的是「转身分析要服务于这次选择」——
+         所以不只要有判据，还要说清楚「差多少、哪两个杠杆各能换回多少」。
+         两个杠杆是**不同的量**，不能混（swivel.mjs 实测：收窄每席 8 mm，内滑每人 16 mm）。 */
+      (()=>{ const sw=d.swivel; if (!sw) return '';
+        return ` 转身：朝舱内 ${R(sw.inner)} mm（${sw.innerPair} @${sw.innerDeg}°）`+
+          `／朝外 ${R(sw.outer)} mm（${sw.outerPair} @${sw.outerDeg}°），门槛 ${R(sw.need)}。`+
+          (sw.ok
+            ? `两侧都过，较紧的一侧余 ${R(sw.inner-sw.need)} mm。`
+            : `朝舱内那侧过不去，差 ${R(sw.need-sw.inner)} mm；`+
+              (sw.still>=sw.need ? `停着坐够（${R(sw.still)} mm），卡的是转。` : '')+
+              `两侧都要过需再加宽 ${sw.widenNeed===null?'>380':R(sw.widenNeed)} mm（实测），本帧可让 ${R(sw.seatClear)} mm（`+
+              (sw.widenNeed!==null && sw.seatClear>=sw.widenNeed ? '够，缩座垫或加内宽即可' : '不够，得同时改内宽或座席布置') + '）。');
+      })() : '')+
+    /* 停稳后把刚才那次切换**留下来**（监督者：动画一结束，“正在动”那段就消失了，
+       760 ms 根本读不完）。这里用 record，不用途中那句 text：后者是“正在变”，
+       现在是“已经变完”，时态不同不能混用。 */
+    (LAST && LAST.record ? ` · ${LAST.record}` : '')+
+    (P.popUp>0.5 && bedM() ? ` · 站立净空 ${R(d.standClear)} mm（较 1810 mm 要求${d.standClear>=1810?'多':'少'} ${R(Math.abs(d.standClear-1810))} mm）。${d.standRef?.ok?'1750 mm 直立参考头顶余量 '+R(d.standRef.headClear)+' mm。':''}假人由吊绳定位，不证明自由站稳。` : fg ? '' : '。');
+  for (const c of results){
+    const el=document.createElement('div'); el.dataset.check=c.id;
+    el.className=c.lv==='info'?'dim2':(c.ok?'ok':'bad');
+    el.textContent=`${c.lv==='info'?'·':c.ok?'✓':'✗'} ${c.id} ${c.t}`; box.appendChild(el);
+  }
+  table(d);
+}
+function render(){
+  const d=derive(); draw(d); report(d); syncSelection();
+}
+
+/* =========================================================================
+   鼠标拖动：拾取最近的粒子 → pin 住并跟随 → 松开释放；拖动期间持续 physStep
+   ========================================================================= */
+function viewFromEvent(e){
+  const svg=document.getElementById('sv'), r=svg.getBoundingClientRect();
+  const gx=(e.clientX-r.left)/r.width*VW, gy=(e.clientY-r.top)/r.height*VH;
+  return {gx,gy, wx:(gx-PADL)/VIEW.k, wy:(VH-PADB-gy)/VIEW.k};
+}
+function pickParticle(gx,gy){                // 屏幕距离阈值 ~25px
+  let best=null,bd=1e9;
+  for (const rag of SIM.rags) for (const p of rag.p){
+    const dx=VIEW.SX(p.x)-gx, dy=VIEW.SY(p.y)-gy, dd=dx*dx+dy*dy;
+    if (dd<bd){ bd=dd; best=p; }
+  }
+  return (best && bd<=25*25) ? best : null;
+}
+function dragLoop(){
+  if (!DRAG.p){ DRAG.raf=0; return; }
+  for (let i=0;i<4;i++) physStep(SIM.rags,SIM.hard,SIM.soft,DTD);   // 一帧 4 子步
+  render();
+  DRAG.raf=requestAnimationFrame(dragLoop);
+}
+function bindDrag(){
+  const svg=document.getElementById('sv');
+  svg.style.touchAction='none';
+  svg.addEventListener('pointerdown',e=>{
+    if (ANIM.active) return;
+    const {gx,gy,wx,wy}=viewFromEvent(e);
+    const p=pickParticle(gx,gy); if (!p) return;
+    poseEdited=true; p.pin=true; p.tx=wx; p.ty=wy; DRAG.p=p;
+    try { svg.setPointerCapture(e.pointerId); } catch(_){}
+    if (!DRAG.raf) DRAG.raf=requestAnimationFrame(dragLoop);
+    e.preventDefault();
+  });
+  svg.addEventListener('pointermove',e=>{
+    if (!DRAG.p) return;
+    const {wx,wy}=viewFromEvent(e); DRAG.p.tx=wx; DRAG.p.ty=wy; e.preventDefault();
+  });
+  const up=()=>{
+    if (!DRAG.p) return;
+    DRAG.p.pin=false; DRAG.p=null;
+    if (DRAG.raf){ cancelAnimationFrame(DRAG.raf); DRAG.raf=0; }
+    LAST=null;                                  // 拖人不是切换：那句话不再对应任何一次移动
+    settle(0.6,SIM.rags,SIM.hard,SIM.soft); render();
+  };
+  svg.addEventListener('pointerup',up);
+  svg.addEventListener('pointercancel',up);
+}
+
+buildUI(); buildPresets(); buildLayouts(); bindDrag(); syncUI(); render();
+window.MY={P,DEF,STATES,PRESETS,LAYOUTS,derive,checks,draw,render,animateTo,settle,dropAll,SIM,VIEW,VAL,
+  AN,SEAT,CAPS,faceGap,segSegDist,caps3,minGap3,segDist3,swivelFan,
+  /* v24：碰撞内核也暴露。探针要问「转身另一个方向会不会撞车内件」，
+     必须用与物理推离/判据同一个函数，不能各写一套。 */
+  hitsAny,capsuleHits,segBox3Push,bodySolids,polyOverlap,polyArea2,inflate,
+  /* v24 #4090：退化件（零宽/零高）不进碰撞。门禁要拿同一个函数问「这一帧有没有件被压没」。 */
+  /* v23（D71）：名单与切换说明也是产品的一部分 —— 判据/屏幕/探针都读同一份 */
+  rosterOf,transitionAccount,ANIM};
+</script>
+</body>
+</html>

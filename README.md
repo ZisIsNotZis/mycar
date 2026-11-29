@@ -6,8 +6,8 @@
 
 **Small outside, big inside** — a camper concept that makes different uses of the same cabin when parked.
 
-**Current status:** the 4460 mm layout includes verified settled geometry for regular seating, pop-top standing, face-to-face seating, and the big bed. Face-to-face is now a real lateral model: each person's depth coordinate takes part in the settle, person-vs-person collision is enforced, and the hard check `C3·人人` reads the settled 3-D gap (325 mm) and can turn red on a degenerate input. Big bed is an endpoint as of v22: the roof slab is a real solid, and `C3·躺姿` reads the lying head-to-roof headroom 860 mm
-from it and can turn red. Note what the offset *is*: ±225 mm is the seating layout (a 450 mm seat each), not something collision produced — the collision displacement in the endpoint pose is 0. Collision's job is to forbid overlap and to go red when the two are forced together. The two bodies still overlap in the side view because it is a mid-plane projection; the 3-D pair check has no overlaps. Other presets remain exploratory. This is not a vehicle prototype, motion-clearance test, road-safety assessment or manufacturing validation. [Project status](docs/project-status.md) · [Screenshots and reproduction](docs/plan/4460-端点复验.md)
+**Verified so far.** the 4460 mm layout passed the side-section checks for three settled configurations: regular seating, pop-top standing, and face-to-face seating. Face-to-face is now a real lateral model: each person's depth coordinate takes part in the settle, person-vs-person collision is enforced, and the hard check `C3·人人` reads the settled 3-D gap (325 mm) and can turn red on a degenerate input. Big bed is an endpoint as of v22: the roof slab is a real solid, and `C3·躺姿` reads the lying head-to-roof headroom 860 mm
+from it and can turn red. Note what the offset *is*: ±225 mm is the seating layout (a 450 mm seat each), not something collision produced — the collision displacement in the endpoint pose is 0. Collision's job is to forbid overlap and to go red when the two are forced together. The two bodies still overlap in the side view because it is a mid-plane projection; the 3-D pair check has no overlaps. **One more state exists and is not a pass:** a parameter can squeeze a body to zero length (e.g. `x10` = 0 leaves no high frunk section). That frame used to keep the previous "passed" title and throw inside the physics step; it now says which body vanished and why the numbers below are missing a part, and the page recovers when the number goes back. Other presets remain exploratory. This is not a vehicle prototype, motion-clearance test, road-safety assessment or manufacturing validation. [Project status](docs/project-status.md) · [Screenshots and reproduction](docs/plan/4460-端点复验.md)
 
 ## Quick start
 
@@ -16,14 +16,15 @@ No install, no dependencies, no build step — the whole tool is one HTML file:
 ```bash
 git clone https://github.com/ZisIsNotZis/mycar.git
 cd mycar
-xdg-open 蓝图-v23.html        # macOS: open 蓝图-v23.html
+xdg-open 蓝图-v24.html        # macOS: open 蓝图-v24.html
 ```
 
-[v23](蓝图-v23.html) describes who gets in or out and which parts move. The summary stays visible after the animation, including with reduced motion. The geometry verdict covers the settled configuration.
+> **Which version a clone gives you:** open **`蓝图-v24.html`** — it is the newest page: the three settled endpoints, the big bed, readable transitions, and the seated-turn check `C25·转身`.
+> `蓝图-v23.html` and `蓝图-v22.html` are kept beside it so the older evidence stays reproducible; each gate names the page it runs against.
 
 That is the whole product; nothing to install. The headless verification gates in **Develop** additionally need Node and Playwright.
 
-Select `紧凑 4460` → `常规` (regular seating) → `升顶站立` (pop-top standing) → `常规` → `对坐` (face-to-face). Wait until `切换中` (transitioning) disappears. The status below the buttons distinguishes a verified endpoint, a failed check, and an out-of-scope configuration. Expand `查看各项几何判据` to see the measurements behind the result.
+Select `紧凑 4460` → `常规` (regular seating) → `升顶站立` (pop-top standing) → `常规` → `对坐` (face-to-face). Wait until `切换中` (transitioning) disappears. The status below the buttons distinguishes a verified endpoint, a failed check, an out-of-scope configuration, and a configuration where a part has been reduced to zero length. Expand `查看各项几何判据` to see the measurements behind the result.
 
 ## What it can do now
 
@@ -39,7 +40,9 @@ Select `紧凑 4460` → `常规` (regular seating) → `升顶站立` (pop-top 
 ## Architecture
 
 ```
-蓝图-v22.html            current verification entry: single file, no dependencies (side section + physics + lateral positions + roof solid + big bed)
+蓝图-v24.html            newest entry: seated-turn check C25·转身 on top of v23; zero-length bodies cannot crash the page
+蓝图-v23.html            readable transitions (D71), kept so its evidence stays reproducible
+蓝图-v22.html            big bed becomes an endpoint; C3·躺姿 can go red
 蓝图-v21.html            published baseline: the three endpoints are frozen here (do not edit; gates compare against it)
 蓝图-v18.html            previous entry, kept for comparison (no lateral freedom; face-to-face was out of scope)
 蓝图-*.html              archived v1–v17 iterations, kept for archaeology, never edited
@@ -69,6 +72,9 @@ npm run env                     # prints what was found, without launching a bro
 npm run verify                  # the face-to-face gate: exit 0 = pass, 1 = check failed, 2 = no environment
 npm run verify:bed              # big-bed endpoint + two interface-reachable reds
 npm run neg:bed                 # five negative controls: break the check, each must exit 1
+npm run verify:swivel           # seated turn C25·转身: both directions, and it goes red on x13=380
+npm run verify:degenerate       # a parameter that squeezes a body to zero length gets its own state, and recovers
+npm run neg:degenerate          # five negative controls for that gate
 node scripts/neg-runner-selftest.mjs   # classifier self-test: red / crash / killed / env
 npm run render                  # the three endpoints: 13 states, 7 assertion groups
 npm run check:docs              # every relative link in the shipped docs resolves

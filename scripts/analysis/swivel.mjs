@@ -172,19 +172,26 @@ function rotFn(model, axisZ) {
 }
 
 /* 转身 0–180°：绕 (pivotX, axisZ) 的竖直轴扫前排 */
-function sweepFixedAxis(L, { liftFeet = false, step = 1, model = 'ok', ...opts } = {}) {
+/* sign = +1 是**朝舱内**那一侧（页面 C25 的 `sweep(+1)`），−1 是朝外那一侧。
+   默认保持 +1，既有输出与所有防线逐位不变。
+   为什么要这个参数：本脚本早先只扫 +1，于是读者复跑时只看到「63 mm」——
+   而另一侧在同一帧上是 325 mm。一个方向不能回答「这个布置行不行」。 */
+function sweepFixedAxis(L, { liftFeet = false, step = 1, model = 'ok', sign = +1, ...opts } = {}) {
   const lo = layout(L, opts);
   const rot = rotFn(model, lo.axisZ);
   const mv = lo.mov.filter(c => !(liftFeet && c.nm === '足'));
   let worst = { gap: Infinity };
   const curve = [];
-  for (let deg = 0; deg <= 180; deg += step) {
-    const posed = mv.map(k => ({ ...k, a: rot(k.a, deg), b: rot(k.b, deg) }));
+  for (let k = 0; k <= 180; k += step) {
+    const deg = sign * k;
+    const posed = mv.map(c => ({ ...c, a: rot(c.a, deg), b: rot(c.b, deg) }));
     const q = gapOf(posed, lo.fix);
     curve.push({ deg, gap: R(q.gap), pair: q.pair });
     if (q.gap < worst.gap) {
       const d = nearestDetail(posed, lo.fix);
-      worst = { gap: R(q.gap), pair: q.pair, deg,
+      /* deg 报**绝对转角**（0–180），不报带符号值：读者问的是「转到多少度最紧」，
+         方向由 sweep 的 sign 决定，已写在 summary 里。 */
+      worst = { gap: R(q.gap), pair: q.pair, deg: k,
                 detail: { r1: d.r1, r2: d.r2, centre: R(d.centre) } };
     }
   }
@@ -474,6 +481,14 @@ else {
                 `  轴 ${String(v.axisZ).padStart(6)}  间隔 ${String(v.sep).padStart(4)}  ${v.ok ? 'ok' : '不变量失败'}`);
   console.log(`② 现状（间隔 ${sep}）坐着转 180°：全程最小 ${out.atDesign.gap} mm @ ${out.atDesign.deg}°（${out.atDesign.pair}），门槛 ${face.knG}`);
   console.log(`   余量 ${R(out.atDesign.gap - face.knG)} mm —— 这就是「转身」的全部富余。`);
+  /* 复核（2026-11-29）：只报一侧会把「一侧过不去」读成「转身过不去」。
+     朝另一侧转是另一条路径，必须同框报出 —— 页面 C25 也已按两侧量。 */
+  {
+    const other = sweepFixedAxis(face.faceL, { sign: -1 });
+    console.log(`   朝另一侧转（同轴反向）：全程最小 ${other.gap} mm @ ${other.deg}°（${other.pair}）` +
+      ` —— 两侧差 ${R(other.gap - out.atDesign.gap)} mm。`);
+    console.log('   两侧都要 ≥ 门槛才算这一次「能转」；只报一侧会让结论偏乐观或偏悲观。');
+  }
   if (need) {
     console.log(`③ 干净转身：首个过线点 ${out.need.sep} mm 间隔（每人 ±${out.need.L}，全程最小 ${out.need.gap} ≥ ${face.knG}）`);
     console.log(`   最后一个过不去的点：${need.prev.sep} mm（全程最小 ${need.prev.gap} < ${face.knG}）`);

@@ -153,13 +153,32 @@ await runGuarded(async () => {
     await V.p.close();
     return r;
   };
+  /* v24 有意给**对坐**加了一条 `C25·转身`（页面首次判一段运动）。
+     所以「与 v21 集合完全相同」不再成立 —— 但不能因噎废食把这条断言删掉：
+     换成两边都得查的「集合关系」：
+       · 一条都不许少（丢了判据 = 端点靠少检查变绿）
+       · 多出来的只允许是 C25·转身（多出别的 = 有人静默改了这个端点） */
+  const ALLOWED_EXTRA = ['C25·转身'];
   for (const preset of ['常规', '升顶站立', '对坐']) {
-    const before = await grab(BASE.file, preset);
-    const after = await grab(PAGE, preset);
-    check(`${preset} 的硬判据集合不变`, () => assert.deepEqual(after.ids, before.ids));
-    check(`${preset} 的关节逐位不变`, () => assert.deepEqual(after.dolls, before.dolls));
-    check(`${preset} 的两人读数不变`, () => assert.deepEqual(after.people, before.people));
-    check(`${preset} 状态栏不变`, () => assert.equal(after.status, before.status));
+    /* grab() 返回的是整个读取对象；集合要从 .ids 取，状态栏要从 .status 取 ——
+       早先直接把对象当数组用，报 `before.filter is not a function`。 */
+    const B = await grab(BASE.file, preset);
+    const A = await grab(PAGE, preset);
+    const before = B.ids, after = A.ids;
+    check(`${preset} 的硬判据一条不少`, () =>
+      assert.deepEqual(before.filter(x => !after.includes(x)), [], `${preset} 丢了判据`));
+    check(`${preset} 多出来的判据仅限已声明的增量`, () =>
+      assert.deepEqual(after.filter(x => !before.includes(x)).filter(x => !ALLOWED_EXTRA.includes(x)), [],
+        `${preset} 多出了未声明的判据`));
+    check(`${preset} 的关节逐位不变`, () => assert.deepEqual(A.dolls, B.dolls));
+    check(`${preset} 的两人读数不变`, () => assert.deepEqual(A.people, B.people));
+    /* 状态栏在 v24 变了：① 对坐多了转身读数；② 去掉了写死的端点数。
+       所以不再逐字相等，改成比「端点名 + 结论」这两件本轮没有改进的事。 */
+    const head = s => String(s || '').split(/车长/)[0].replace(/\s+/g, ' ').trim();
+    check(`${preset} 状态栏仍宣告同一端点与同一结论`, () =>
+      assert.equal(head(A.status), head(B.status), `实际：「${A.status}」 基线：「${B.status}」`));
+    check(`${preset} 状态栏不再数端点`, () =>
+      assert.ok(!/三个端点|两个端点/.test(A.status)));
   }
 
   await b.close();
