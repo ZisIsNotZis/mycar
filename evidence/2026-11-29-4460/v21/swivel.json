@@ -1,0 +1,415 @@
+{
+ "page": "蓝图-v21.html",
+ "sha256": "db54b4b2cd5ed2b58c11522995e197e3ab31e50065115d09572de6a8e74f1565",
+ "knG": 50,
+ "faceL": 225,
+ "pivotX": 1870,
+ "selfCheck": {
+  "computed": {
+   "deg": 0,
+   "gap": 325.27,
+   "pair": "大腿×大腿"
+  },
+  "published": {
+   "gap": 325.27,
+   "pair": "大腿×大腿"
+  },
+  "ok": true
+ },
+ "closure": {
+  "maxAbsErr": 5.68e-14,
+  "at": "θ=180° 大腿.b",
+  "ok": true
+ },
+ "invariants": [
+  {
+   "L": 225,
+   "frontHipZ": -225,
+   "backHipZ": 225,
+   "axisZ": -225,
+   "sep": 450,
+   "ok": true
+  },
+  {
+   "L": 220,
+   "frontHipZ": -220,
+   "backHipZ": 220,
+   "axisZ": -220,
+   "sep": 440,
+   "ok": true
+  },
+  {
+   "L": 217,
+   "frontHipZ": -217,
+   "backHipZ": 217,
+   "axisZ": -217,
+   "sep": 434,
+   "ok": true
+  },
+  {
+   "L": 215,
+   "frontHipZ": -215,
+   "backHipZ": 215,
+   "axisZ": -215,
+   "sep": 430,
+   "ok": true
+  },
+  {
+   "L": 210,
+   "frontHipZ": -210,
+   "backHipZ": 210,
+   "axisZ": -210,
+   "sep": 420,
+   "ok": true
+  },
+  {
+   "L": 195,
+   "frontHipZ": -195,
+   "backHipZ": 195,
+   "axisZ": -195,
+   "sep": 390,
+   "ok": true
+  },
+  {
+   "L": 180,
+   "frontHipZ": -180,
+   "backHipZ": 180,
+   "axisZ": -180,
+   "sep": 360,
+   "ok": true
+  },
+  {
+   "L": 120,
+   "frontHipZ": -120,
+   "backHipZ": 120,
+   "axisZ": -120,
+   "sep": 240,
+   "ok": true
+  },
+  {
+   "L": 60,
+   "frontHipZ": -60,
+   "backHipZ": 60,
+   "axisZ": -60,
+   "sep": 120,
+   "ok": true
+  },
+  {
+   "L": 0,
+   "frontHipZ": 0,
+   "backHipZ": 0,
+   "axisZ": 0,
+   "sep": 0,
+   "ok": true
+  }
+ ],
+ "atDesign": {
+  "L": 225,
+  "sep": 450,
+  "gap": 63,
+  "pair": "足×足",
+  "deg": 52,
+  "detail": {
+   "r1": 40,
+   "r2": 40,
+   "centre": 143
+  },
+  "invariant": {
+   "L": 225,
+   "frontHipZ": -225,
+   "backHipZ": 225,
+   "axisZ": -225,
+   "sep": 450,
+   "ok": true
+  }
+ },
+ "need": {
+  "L": 217,
+  "sep": 434,
+  "gap": 50.44,
+  "deg": 51,
+  "pair": "足×足",
+  "detail": {
+   "r1": 40,
+   "r2": 40,
+   "centre": 130.44
+  },
+  "prevFailing": {
+   "L": 216.5,
+   "gap": 49.65,
+   "deg": 51,
+   "pair": "足×足",
+   "sep": 433,
+   "detail": {
+    "r1": 40,
+    "r2": 40,
+    "centre": 129.65
+   }
+  },
+  "perSeatInward": 8,
+  "totalInward": 16,
+  "exactBoundary": "1 mm 间隔网格：真实边界在 433（49.65，过不去） 与 434（50.44，过）之间"
+ },
+ "demandCurve": [
+  {
+   "L": 225,
+   "sep": 450,
+   "sweepGap": 63,
+   "deg": 52,
+   "pair": "足×足"
+  },
+  {
+   "L": 220,
+   "sep": 440,
+   "sweepGap": 55.15,
+   "deg": 52,
+   "pair": "足×足"
+  },
+  {
+   "L": 215,
+   "sep": 430,
+   "sweepGap": 47.31,
+   "deg": 51,
+   "pair": "足×足"
+  },
+  {
+   "L": 210,
+   "sep": 420,
+   "sweepGap": 39.61,
+   "deg": 50,
+   "pair": "足×足"
+  },
+  {
+   "L": 195,
+   "sep": 390,
+   "sweepGap": 16.86,
+   "deg": 48,
+   "pair": "足×足"
+  },
+  {
+   "L": 180,
+   "sep": 360,
+   "sweepGap": -5.12,
+   "deg": 46,
+   "pair": "足×足"
+  },
+  {
+   "L": 160,
+   "sep": 320,
+   "sweepGap": -32.91,
+   "deg": 43,
+   "pair": "足×足"
+  },
+  {
+   "L": 120,
+   "sep": 240,
+   "sweepGap": -78.25,
+   "deg": 34,
+   "pair": "足×足"
+  }
+ ],
+ "levers": {
+  "liftFeet": {
+   "L": 170,
+   "sep": 340,
+   "gap": 50.44,
+   "deg": 44,
+   "pair": "小腿×足",
+   "detail": {
+    "r1": 50,
+    "r2": 40,
+    "centre": 140.44
+   },
+   "prevFailing": {
+    "L": 169.5,
+    "gap": 49.74,
+    "deg": 44,
+    "pair": "小腿×足",
+    "sep": 339,
+    "detail": {
+     "r1": 50,
+     "r2": 40,
+     "centre": 139.74
+    }
+   },
+   "exactBoundary": "1 mm 间隔网格：真实边界在 339（49.74） 与 340（50.44）之间"
+  }
+ },
+ "splitCheck": [
+  {
+   "how": "各偏 ±217.5",
+   "zFront": -217.5,
+   "zBack": 217.5,
+   "sep": 435,
+   "gap": 51.23,
+   "deg": 51,
+   "pair": "足×足"
+  },
+  {
+   "how": "只有前排内移（后排不动）",
+   "zFront": -210,
+   "zBack": 225,
+   "sep": 435,
+   "gap": 51.23,
+   "deg": 51,
+   "pair": "足×足"
+  },
+  {
+   "how": "只有后排内移（前排不动）",
+   "zFront": -225,
+   "zBack": 210,
+   "sep": 435,
+   "gap": 51.23,
+   "deg": 51,
+   "pair": "足×足"
+  }
+ ],
+ "splitIsOnlyVariable": true,
+ "slip": {
+  "pageAllows": 80,
+  "defence": {
+   "rows": [
+    {
+     "s": 0,
+     "axisZ": -225,
+     "bodySep": 450,
+     "wantSep": 450,
+     "ok": true
+    },
+    {
+     "s": 16,
+     "axisZ": -225,
+     "bodySep": 418,
+     "wantSep": 418,
+     "ok": true
+    },
+    {
+     "s": 80,
+     "axisZ": -225,
+     "bodySep": 290,
+     "wantSep": 290,
+     "ok": true
+    }
+   ],
+   "ok": true
+  },
+  "maxSlipEach": {
+   "lastPass": {
+    "slip": 16,
+    "gap": 50.12,
+    "bodySep": 418
+   },
+   "firstFail": {
+    "slip": 17,
+    "gap": 49.31,
+    "bodySep": 416,
+    "deg": 49,
+    "pair": "足×足",
+    "detail": {
+     "r1": 40,
+     "r2": 40,
+     "centre": 129.31
+    }
+   }
+  },
+  "curve": [
+   {
+    "slipEach": 0,
+    "bodySep": 450,
+    "gap": 63,
+    "deg": 52,
+    "pair": "足×足"
+   },
+   {
+    "slipEach": 2,
+    "bodySep": 446,
+    "gap": 61.41,
+    "deg": 52,
+    "pair": "足×足"
+   },
+   {
+    "slipEach": 4,
+    "bodySep": 442,
+    "gap": 59.86,
+    "deg": 51,
+    "pair": "足×足"
+   },
+   {
+    "slipEach": 6,
+    "bodySep": 438,
+    "gap": 58.21,
+    "deg": 51,
+    "pair": "足×足"
+   },
+   {
+    "slipEach": 8,
+    "bodySep": 434,
+    "gap": 56.64,
+    "deg": 51,
+    "pair": "足×足"
+   },
+   {
+    "slipEach": 10,
+    "bodySep": 430,
+    "gap": 55.02,
+    "deg": 50,
+    "pair": "足×足"
+   },
+   {
+    "slipEach": 12,
+    "bodySep": 426,
+    "gap": 53.38,
+    "deg": 50,
+    "pair": "足×足"
+   },
+   {
+    "slipEach": 14,
+    "bodySep": 422,
+    "gap": 51.82,
+    "deg": 49,
+    "pair": "足×足"
+   },
+   {
+    "slipEach": 16,
+    "bodySep": 418,
+    "gap": 50.12,
+    "deg": 49,
+    "pair": "足×足"
+   },
+   {
+    "slipEach": 18,
+    "bodySep": 414,
+    "gap": 48.51,
+    "deg": 49,
+    "pair": "足×足"
+   },
+   {
+    "slipEach": 20,
+    "bodySep": 410,
+    "gap": 46.86,
+    "deg": 48,
+    "pair": "足×足"
+   },
+   {
+    "slipEach": 40,
+    "bodySep": 370,
+    "gap": 30.07,
+    "deg": 44,
+    "pair": "足×足"
+   },
+   {
+    "slipEach": 80,
+    "bodySep": 290,
+    "gap": -5.33,
+    "deg": 36,
+    "pair": "足×足"
+   }
+  ]
+ },
+ "negativeControl": {
+  "L0": {
+   "gap": -80,
+   "static": -80
+  }
+ }
+}

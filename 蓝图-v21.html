@@ -590,11 +590,17 @@ function buildSim(d){
      丢失之所以没被发现，是因为当时拿工作区里已被我自己漂移成 v20 的
      蓝图-v18.html 当基线；现已恢复成发布版（c7ac29dd）。别再改这条规则。 */
   const faceOn = P.rot>90 && !bed;
+  /* 同中线态（lanes=1）的种子必须错开一点，否则座位带永远没被拷问过：
+     种子 0/0 + 零宽带 [0,0] 时，带夹不夹结果都一样，门禁里「带必须真在夹人」
+     那条断言就永远不可达红（独立复验实测：把 clampLane 掏空，verify 仍 PASS）。
+     错开 10 mm 不是人为构造：两人本来就不可能精确重合（同下面 demoZ 的理由），
+     而这样落定时带必须把人拉回中线、没有带则碰撞把他们推开 —— 两种结果天差地别。 */
+  const bandSeed = lanes ? 10 : 0;
   if (!bed || P.rot<=90){
     /* 对坐（rot>90）时前排坐 −FACE_LAT 那座；其余态沿用 v18 的 z=0。
        横位是**布置**（一人一座 450 → 各偏 225），不是碰撞算出来的：
        实测端点态碰撞位移为 0。碰撞与座位带的作用是「不许叠、挤了就报红」。 */
-    const fz = !faceOn ? 0 : (VAL.demoZ ? -10 : seatLane(-FACE_LAT,lanes).z0);
+    const fz = !faceOn ? 0 : (VAL.demoZ ? -10 : seatLane(-FACE_LAT,lanes).z0 - bandSeed);
     const f=makeRag('前排', seedSeat(d.seat.front,d), null, fz);
     if (faceOn && !VAL.demoZ) f.lane=seatLane(-FACE_LAT,lanes);
     rags.push(f);
@@ -604,7 +610,7 @@ function buildSim(d){
        为什么不是完全重合（0/0）：完全重合时最近点法向是纯 x/y，没有 z 分量，
        碰撞就只能沿前后把人推开而停在相切 —— 对称输入不破对称是一个真实性质，
        不是碰撞不存在。±10 mm 是人体本来就不会精确重合的份额。 */
-    const rz = P.rot>90 ? (VAL.demoZ ?  10 : seatLane( FACE_LAT,lanes).z0) : 0;
+    const rz = P.rot>90 ? (VAL.demoZ ?  10 : seatLane( FACE_LAT,lanes).z0 + bandSeed) : 0;
     const r=makeRag('二排', seedSeat(d.seat.rear,d),  null, rz);
     /* 碰撞自证时把座位带整个拿掉：分开多少完全由碰撞决定，不被 ±LANE_SLIP 截断。 */
     if (P.rot>90 && !VAL.demoZ) r.lane=seatLane(FACE_LAT,lanes);

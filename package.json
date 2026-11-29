@@ -9,7 +9,10 @@
     "render": "node scripts/render.mjs 蓝图-v21.html /var/tmp/mycar-4460-v21",
     "env": "node scripts/lib/playwright.mjs",
     "check:docs": "node scripts/check-doc-links.mjs",
-    "check:analysis": "node scripts/analysis/coplanar-face.mjs > /dev/null && node scripts/analysis/need-lat.mjs > /dev/null"
+    "analyse:swivel": "node scripts/analysis/swivel.mjs",
+    "analyse:bed": "node scripts/analysis/bed.mjs",
+    "analyse:swivel:figure": "node scripts/analysis/swivel-figure.mjs",
+    "check:analysis": "node scripts/analysis/coplanar-face.mjs > /dev/null && node scripts/analysis/need-lat.mjs > /dev/null && node scripts/analysis/swivel.mjs > /dev/null && node scripts/analysis/swivel.mjs --self-test > /dev/null && node scripts/analysis/swivel-figure.mjs > /dev/null && node scripts/analysis/swivel-figure-check.mjs > /dev/null && node scripts/analysis/docs-numbers.mjs > /dev/null && node scripts/analysis/bed.mjs > /dev/null"
   },
   "devDependencies": {
     "playwright": "1.65.1"

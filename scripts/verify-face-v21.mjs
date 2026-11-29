@@ -1,5 +1,5 @@
 // v21 判定：C3·人人 必须能因「人」报红。
-//   1) 对坐（各自让开） → 绿，且读数来自落定
+//   1) 对坐（各自让开） → 绿，读数来自落定，且硬判据集合 = v18 对坐 16 条 + C3·人人
 //   2) 两人横位 → 同一中线（退化输入） → 必须红，且红在 C3·人人 上
 //   3) 碰撞自证（从重叠落下） → 落定后的 z 必须被推离 0（证明碰撞真的在推）
 //   4) 常规 / 升顶站立 的硬判据与 v18 一致（不许回归）
@@ -40,6 +40,21 @@ await runGuarded(async () => {
       `${BASE.file} 不是已发布的 v18。无回归必须拿发布版当基线，否则比对对象会悄悄变成上一版自己。\n`+
       `  期望 ${BASE.sha256}\n  实得 ${got}\n`+
       `  修法：从干净检出取回该文件，或同步更新 BASE.sha256 并说明为什么换了基线。`);
+  }
+
+  /* bandSeed 是「座位带断言可达红」的唯一支点：它把退化态种子错开 10 mm，带在 → 人被
+     拉回中线；带坏 → 碰撞把人推开。若有人把种子改回对称 0/0，下面那条运行时断言会**永远
+     绿**（`.review-final` 的 `band-hollow-symseed` 实测 exit 0）—— 可达红会静默消失，而
+     门禁看不出来。种子在页面内部、运行时无法从外部观测，所以这条只能查源码。 */
+  {
+    const src = fs.readFileSync(path.resolve(ROOT, '蓝图-v21.html'), 'utf8');
+    const m = src.match(/const bandSeed = lanes \? ([0-9.]+) : 0;/);
+    assert.ok(m, '蓝图-v21.html 里找不到 `const bandSeed = lanes ? … : 0;`。它是「座位带必须真在\n'+
+      '  夹人」那条断言的可达红支点，不许改名或删除；若确实重构了，请同步改这条断言，\n'+
+      '  并补一条能证明到达红的负控（见 .review-final 的 band-hollow-symseed）。');
+    assert.ok(Number(m[1]) > 0,
+      `bandSeed = ${m[1]}：退化态种子必须错开。改成 0 时座位带断言恒绿（带夹不夹都一样），\n`+
+      '  上一轮的「断言不可达红」就是这样回来的。改回非零值，或拿出新的可达红证明。');
   }
 
   const { browser: b } = await launchChromium();
@@ -112,6 +127,23 @@ await runGuarded(async () => {
     assert.equal(out.face.personCheck.ok, true, '对坐（各偏 225）应绿');
     assert.deepEqual(out.face.reds, [], '对坐不应有硬判据报红');
     assert.ok(out.face.zHip[0] < -100 && out.face.zHip[1] > 100, '两人应落在各自一侧');
+    /* 对坐端点的**硬判据集合**也要钉住，不能只查几条关键词：本轮之前这里是空的 ——
+       把 C19 在 rot>90 时整条拿掉，硬判据 17→15，verify 仍 exit 0（`.review-final` 的
+       `face-loses-judgement`）。这与当年「升顶站立少了三条」是同一种失效，只是换了态。
+       基线取**已发布 v18 的对坐集合**，断言唯一增量是 C3·人人：这一版的端点依据就是它。 */
+    {
+      const v18f = await open('蓝图-v18.html'); await v18f.go('对坐');
+      const f18 = await v18f.read(); await v18f.p.close();
+      const ids21 = out.face.hard.map(([id]) => id), ids18 = f18.hard.map(([id]) => id);
+      const miss = ids18.filter(id => !ids21.includes(id));
+      const extra = ids21.filter(id => !ids18.includes(id));
+      out.faceIds = { v18: ids18.length, v21: ids21.length, miss, extra };
+      assert.deepEqual(miss, [],
+        `对坐的硬判据比已发布 v18 少 ${JSON.stringify(miss)} —— 端点会在少检查的情况下照样绿。`);
+      assert.deepEqual(extra, ['C3·人人'],
+        `对坐的硬判据相对 v18 应只多 C3·人人，实得多 ${JSON.stringify(extra)}。\n`+
+        '  多出的若是新判据，在这里显式登记；若是重构改了 ID，改 ID 而不是放松断言。');
+    }
     // 2) 退化输入：同一中线（状态钮 #t_lanes，点一下从「各自让开」拨到「同一中线」）
     await s.p.locator('#t_lanes').click();
     await s.p.waitForFunction(() => !ANIM.active); await s.p.waitForTimeout(300);
@@ -119,15 +151,17 @@ await runGuarded(async () => {
     out.sameZ.state = await s.p.evaluate(() => ({ lanes: MY.P.lanes, toggle: document.getElementById('t_lanes').textContent,
       ragLanes: MY.SIM.rags.map(r => r.lane ? [r.who, r.lane.z0, r.lane.l] : [r.who, null, null]),
       zOf: MY.SIM.rags.map(r => [r.who, Math.round(r.p.find(q => q.nm === '髋').z)]) }));
+    /* 座位带必须真的在夹人 —— 否则「撤掉带」这一格没有任何读数会变。
+       退化态现在是「种子各偏 10 mm、带 [0,0]」：带在 → 人被拉回中线；带坏 → 碰撞把人推开。
+       **这条必须放在 C3 判定之前**：带一坏，两人被推开，C3 反而变绿，
+       如果先判 C3，报出来的会是「同中线未报红」——那是在描述后果，不是在指名病根。
+       没有它，把 clampLane 完全搞掉，门禁也照样 PASS（已实测）。 */
+    for (const [who, z] of out.sameZ.state.zOf) {
+      assert.ok(Math.abs(z) <= 15,
+        `座位带应把 ${who} 留在中线（|z|≤15），实得 ${z} mm —— 座位带已失效（clampLane 没在执行）`);
+    }
     if (!out.sameZ.reds.includes('C3·人人')) { console.log(JSON.stringify(out, null, 1)); console.log('\n判定：FAIL —— 同中线未报红'); await b.close(); process.exit(EXIT.fail); }
     assert.ok(out.sameZ.people.gap < 0, `同中线净距应为负，实得 ${out.sameZ.people.gap}`);
-    /* 座位带必须真的在夹人 —— 否则「撤掉带」这一格没有任何读数会变。
-       复验者实测：同中线种子 ±10、带 [0,0] → 落定 0/0；撤带 → 碰撞把人推开 275 mm。
-       所以退化态下两人髋的 z 必须还停在 0 附近；若 clampLane 失效或 LANE_SLIP=0，
-       碰撞会把他们推开，下面这条就会红。没有它，带坏了门禁也照样 PASS。 */
-    for (const [who, z] of out.sameZ.state.zOf) {
-      assert.ok(Math.abs(z) <= 15, `座位带应把 ${who} 留在中线（|z|≤15），实得 ${z} mm —— 带可能已失效`);
-    }
     // 3) 碰撞自证：拨回各自让开，再从重叠落下
     await s.p.locator('#t_lanes').click();
     await s.p.waitForFunction(() => !ANIM.active); await s.p.waitForTimeout(300);
