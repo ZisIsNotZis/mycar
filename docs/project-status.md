@@ -3,13 +3,14 @@
 > 读这一页只需要知道三件事：**现在验过什么**、**哪些曾经宣称过又撤回了、为什么**、**哪些能自己复跑**。
 > 每一节的「证据」只指向随仓库交付的文件。本轮用于推导数值的离线搜索已收进 [scripts/analysis/](../scripts/analysis/)，可以直接复跑；其余历史工作记录留在 `.scratch/`（v11/v13 时代的部分已入库，本轮临时的探针没有）。
 
-## 0. 版本线：v24 是现在的入口页
+## 0. 版本线：v25 是现在的入口页
 
-从 [蓝图-v24.html](../蓝图-v24.html) 打开当前版本。旧页面保留原证据与独立复跑入口。文件校验值与复跑结果见 [v24 发布清单](release-v24.md)。
+从 [蓝图-v25.html](../蓝图-v25.html) 打开当前版本，查看[两层露营的读图和复验](plan/两层露营.md)。旧页面保留原证据与独立复跑入口。
 
 | 页面 | 内容 | 门禁 |
 | --- | --- | --- |
-| `蓝图-v24.html` | 最新入口：三个停稳端点 + 大床 + 状态之间 + `C25·转身`；被参数压成 0 长的件不再弄崩页面 | `verify:swivel`、`verify:transition-fixes`、`verify:degenerate`、`verify:bed`、`verify` |
+| `蓝图-v25.html` | 当前入口：辨认上铺躺姿与板下坐姿，显示两层净空及冲突 | `verify:decks`、`neg:decks`、`evidence:v25` |
+| `蓝图-v24.html` | 三个停稳端点 + 大床 + 状态之间 + `C25·转身`；被参数压成 0 长的件有独立提示 | `verify:swivel`、`verify:transition-fixes`、`verify:degenerate`、`verify:bed`、`verify` |
 | `蓝图-v23.html` | 状态之间（D71），判据与读数与 v22 逐位相同 | `verify:transition`、`neg:transition` |
 | `蓝图-v22.html` | 大床成为端点（D70） | `verify:bed`、`neg:bed` |
 | `蓝图-v21.html` | 冻结基线：三个端点（不要编辑；门禁拿它当对照） | `verify` |

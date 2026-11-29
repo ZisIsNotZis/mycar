@@ -22,7 +22,10 @@
     "neg:degenerate": "node scripts/neg-degenerate-v24.mjs",
     "evidence:v24": "node scripts/evidence-v24.mjs",
     "verify:transition": "node scripts/verify-transition-v23.mjs",
-    "neg:transition": "node scripts/neg-transition-v23.mjs"
+    "neg:transition": "node scripts/neg-transition-v23.mjs",
+    "verify:decks": "node scripts/verify-two-decks-v25.mjs",
+    "neg:decks": "node scripts/neg-two-decks-v25.mjs",
+    "evidence:v25": "node scripts/evidence-v25.mjs"
   },
   "devDependencies": {
     "playwright": "1.65.1"
