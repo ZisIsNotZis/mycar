@@ -1,0 +1,36 @@
+{
+ "file": "蓝图-v22.html",
+ "sha256": "f369a7dd60674275601db32e975f275eb8aefe5fa897b5fea3837a672c3dbe73",
+ "viewport": {
+  "width": 1600,
+  "height": 1150
+ },
+ "deviceScaleFactor": 2,
+ "states": {
+  "大床": "本路径端点：大床 · 侧剖几何检查通过",
+  "大床观影": "本路径端点：大床观影 · 侧剖几何检查通过",
+  "小床": "本路径端点：小床 · 侧剖几何检查通过"
+ },
+ "negativeRoofLow": {
+  "status": "停稳 · 几何约束未满足（C3·躺姿、C17、C20）",
+  "reds": [
+   "C3·躺姿",
+   "C17",
+   "C20"
+  ]
+ },
+ "negativeShortBed": {
+  "status": "停稳 · 几何约束未满足（C6、C7、C17、C18、C20、C16、C13）",
+  "reds": [
+   "C6",
+   "C7",
+   "C17",
+   "C18",
+   "C20",
+   "C16",
+   "C13"
+  ],
+  "bedLen": 1260
+ },
+ "errs": []
+}

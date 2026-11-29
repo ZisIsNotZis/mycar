@@ -47,6 +47,19 @@ await runGuarded(async () => {
         knG_footRadius: R(MY.AN.footW / 2),
         faceL: R(d.foot.lat),
         people: d.people ? { gap: R(d.people.gap), pair: d.people.pair } : null,
+        /* v22（D70）床位账：与 C3·躺姿 / I13 / 画面同一份 d.bedFit。缺这一段，
+           离线分析就只能自己再算一遍 —— 那就是第二份数学。 */
+        bedFit: d.bedFit ? {
+          headroom: R(d.bedFit.headroom), ceiling: R(d.bedFit.ceiling),
+          roofUnder: d.bedFit.roofUnder, topNm: d.bedFit.topNm, topX: R(d.bedFit.topX),
+          env: { top: R(d.bedFit.env.top), lo: R(d.bedFit.env.lo), hi: R(d.bedFit.env.hi),
+                 span: R(d.bedFit.env.span) },
+          footMargin: R(d.bedFit.footMargin), headMargin: R(d.bedFit.headMargin),
+          used: R(d.bedFit.used), spare: R(d.bedFit.spare),
+          seg: d.bedFit.seg.map(s => ({ nm: s.nm, x0: R(s.x0), x1: R(s.x1), used: R(s.used), len: R(s.len) })),
+          jam: { what: d.bedFit.jam.what, mm: R(d.bedFit.jam.mm), need: R(d.bedFit.jam.need),
+                 slack: R(d.bedFit.jam.slack), part: d.bedFit.jam.part },
+        } : null,
         dolls: d.dolls.map(j => ({
           who: j.who,
           J: { 髋: [R(j.hip[0]), R(j.hip[1])], 膝: [R(j.knee[0]), R(j.knee[1])],
@@ -78,12 +91,17 @@ await runGuarded(async () => {
       console.error('判定：FAIL —— 对坐态没有两人读数（people 为空），证据不完整。');
       process.exit(1);
     }
+    if (!data.states['大床'].bedFit) {
+      console.error('判定：FAIL —— 大床态没有床位账（bedFit 为空），证据不完整。');
+      process.exit(1);
+    }
 
     writeFileSync(path.resolve(root, outPath), JSON.stringify(data, null, 1) + '\n');
     console.log('已导出', outPath);
     console.log('  页面 SHA-256', data.sha256);
     console.log('  对坐 people', JSON.stringify(data.states['对坐'].people));
     console.log('  大床 status', data.states['大床'].status);
+    console.log('  大床 bedFit', JSON.stringify(data.states['大床'].bedFit.jam));
     console.log('  页面报错', errs.length ? errs : '无');
   } finally {
     await b.close();

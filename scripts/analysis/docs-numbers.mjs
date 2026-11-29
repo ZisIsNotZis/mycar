@@ -44,6 +44,21 @@ const lift = out.levers.liftFeet.sep;
 const minGap = N(out.atDesign.gap), slack = N(out.atDesign.gap - K);
 
 /* 期望段落：由运行结果**拼出来**，文档必须逐字等于它。 */
+/* v22（D70）大床读数：先把证据读进来，GATE:status-bed 这一块要由它**拼出来**，
+   不是手写（手写就又成了第二份真值）。 */
+let BED;
+try { BED = JSON.parse(readFileSync(path.join(root, 'evidence/2026-11-29-4460/v22/pose.json'), 'utf8')); }
+catch (e) { console.error('ENV_UNAVAILABLE：读不到 v22 的 pose.json。'); process.exit(2); }
+const bedBig = BED.states['大床'], bedMov = BED.states['大床观影'];
+const bedRow = (nm, st, bf) => {
+  const pct = Math.round(bf.used / st.bedLen * 100);
+  return `| ${nm} | ${Math.round(st.bedLen)} | **${Math.round(bf.env.span)} mm** | ` +
+    `**${Math.round(bf.used)} mm**（${pct}%） | **${Math.round(bf.headroom)} mm** | ` +
+    `${bf.jam.what}（余 ${Math.round(bf.jam.slack)}） |`;
+};
+const BED_BLOCK = bedRow('大床（可翻件放平）', bedBig, bedBig.bedFit) + '\n' +
+                  bedRow('大床观影（45°）', bedMov, bedMov.bedFit);
+
 const blocks = [
   ['docs/plan/转身运动空间.md', 'plan-boundary',
     `边界必须说清口径：1 mm 间隔网格上，**${lastFail} mm 是最后一个过不去的点，${firstPass} mm 是首个过线点** —— ` +
@@ -52,6 +67,7 @@ const blocks = [
   ['docs/project-status.md', 'status-boundary',
     `| 干净转身的边界 | **${lastFail} mm 过不去、${firstPass} mm 首个过线**（1 mm 间隔网格）；` +
     `对称时每席只容许向内 **${perSeat} mm**，两侧合计 ${total} mm |`],
+  ['docs/project-status.md', 'status-bed', BED_BLOCK],
   ['docs/project-status.md', 'status-bottomline',
     `**最具体的一条结论**：布置 ${sep} 本身是对的；冲突在 \`LANE_SLIP = ±80\` 这个自由度上 —— ` +
     `人可以在座垫上随便挪，但转身只容得下**每人** ${slip} mm。`],
@@ -103,6 +119,33 @@ for (const [rel, re, want, what] of READOUT) {
   const m = readFileSync(file, 'utf8').match(re);
   if (!m) { note(file, `找不到读数字串「${what}」—— 标签被改写则这条检查形同不存在，先修标签`); continue; }
   if (Number(m[1]) !== want) note(file, `${what}写的是 ${m[1]}，实际跑出来是 ${want}`);
+}
+
+/* v22（D70）大床读数：与上面同一套做法 —— 文档里写下的数必须等于证据里跑出来的数。
+   为什么大床也要这一条：它这一轮才第一次有判据，正是最容易「文档说 860、页面量的是别的」的时候。 */
+{
+  const big = bedBig, mov = bedMov;
+  const BED_READOUT = [
+    ['docs/project-status.md', /大床头顶到顶棚 \*\*(\d+(?:\.\d+)?) mm\*\*/, Math.round(big.bedFit.headroom), '大床头顶余量'],
+    ['docs/project-status.md', /观影态头顶到顶棚 \*\*(\d+(?:\.\d+)?) mm\*\*/, Math.round(mov.bedFit.headroom), '观影态头顶余量'],
+    ['docs/project-status.md', /躺姿身体包络 \*\*(\d+(?:\.\d+)?) mm\*\*/, Math.round(big.bedFit.env.span), '躺姿包络'],
+    ['docs/project-status.md', /床面用掉 \*\*(\d+(?:\.\d+)?) mm\*\*/, Math.round(big.bedFit.used), '床位占用'],
+    ['README.zh-CN.md', /头顶余量 (\d+(?:\.\d+)?) mm/, Math.round(big.bedFit.headroom), '大床头顶余量'],
+    ['README.md', /headroom (\d+(?:\.\d+)?) mm/, Math.round(big.bedFit.headroom), '大床头顶余量'],
+  ];
+  for (const [rel, re, want, what] of BED_READOUT) {
+    const file = path.join(root, rel);
+    if (!existsSync(file)) continue;
+    const m = readFileSync(file, 'utf8').match(re);
+    if (!m) { note(file, `找不到读数字串「${what}」—— 标签被改写则这条检查形同不存在，先修标签`); continue; }
+    if (Number(m[1]) !== want) note(file, `${what}写的是 ${m[1]}，证据里是 ${want}`);
+  }
+  /* 图注/正文里若写死这两个关键量，必须与证据一致；写成别的数说明图成了第二份真值。 */
+  if (mov.bedFit.headroom >= big.bedFit.headroom) {
+    note(path.join(root, 'evidence/2026-11-29-4460/v22/pose.json'),
+      `观影态头顶余量 ${Math.round(mov.bedFit.headroom)} 不小于平躺 ${Math.round(big.bedFit.headroom)} —— ` +
+      `按设计抬起可翻件应该更紧，怀疑躺姿种子或顶棚实体没生效`);
+  }
 }
 
 /* 引用的文件指纹：`xxxxxxxx…xxxxxx` 形式的短 SHA 必须真的是**那个文件**当前的前 8 / 后 6。

@@ -6,7 +6,8 @@
 
 **Small outside, big inside** — a camper concept that makes different uses of the same cabin when parked.
 
-**Local status:** the 4460 mm layout passed the side-section checks for three settled configurations: regular seating, pop-top standing, and face-to-face seating. Face-to-face is now a real lateral model: each person's depth coordinate takes part in the settle, person-vs-person collision is enforced, and the hard check `C3·人人` reads the settled 3-D gap (325 mm) and can turn red on a degenerate input. Note what the offset *is*: ±225 mm is the seating layout (a 450 mm seat each), not something collision produced — the collision displacement in the endpoint pose is 0. Collision's job is to forbid overlap and to go red when the two are forced together. The two bodies still overlap in the side view because it is a mid-plane projection; the 3-D pair check has no overlaps. Other presets remain exploratory. This is not a vehicle prototype, motion-clearance test, road-safety assessment or manufacturing validation. [Project status](docs/project-status.md) · [Screenshots and reproduction](docs/plan/4460-端点复验.md)
+**Current status:** the 4460 mm layout includes verified settled geometry for regular seating, pop-top standing, face-to-face seating, and the big bed. Face-to-face is now a real lateral model: each person's depth coordinate takes part in the settle, person-vs-person collision is enforced, and the hard check `C3·人人` reads the settled 3-D gap (325 mm) and can turn red on a degenerate input. Big bed is an endpoint as of v22: the roof slab is a real solid, and `C3·躺姿` reads the lying head-to-roof headroom 860 mm
+from it and can turn red. Note what the offset *is*: ±225 mm is the seating layout (a 450 mm seat each), not something collision produced — the collision displacement in the endpoint pose is 0. Collision's job is to forbid overlap and to go red when the two are forced together. The two bodies still overlap in the side view because it is a mid-plane projection; the 3-D pair check has no overlaps. Other presets remain exploratory. This is not a vehicle prototype, motion-clearance test, road-safety assessment or manufacturing validation. [Project status](docs/project-status.md) · [Screenshots and reproduction](docs/plan/4460-端点复验.md)
 
 ## Quick start
 
@@ -15,12 +16,14 @@ No install, no dependencies, no build step — the whole tool is one HTML file:
 ```bash
 git clone https://github.com/ZisIsNotZis/mycar.git
 cd mycar
-xdg-open 蓝图-v21.html        # macOS: open 蓝图-v21.html
+xdg-open 蓝图-v22.html        # macOS: open 蓝图-v22.html
 ```
+
+The current checkout includes v22, its checks and the recorded evidence. The v21 page is kept as the baseline for the first three configurations.
 
 That is the whole product; nothing to install. The headless verification gates in **Develop** additionally need Node and Playwright.
 
-Select `紧凑 4460` → `常规` (regular seating) → `升顶站立` (pop-top standing) → `常规` → `对坐` (face-to-face). Wait until `切换中` (transitioning) disappears. The status below the buttons distinguishes a verified endpoint, a failed check, and an out-of-scope configuration. Expand `查看各项几何判据` to see the measurements behind the result.
+Select `紧凑 4460` → `大床` (big bed) to see the lying pose and the measured roof clearance. To try the earlier configurations, select `常规` (regular seating) → `升顶站立` (pop-top standing) → `常规` → `对坐` (face-to-face). Wait until `切换中` (transitioning) disappears. The status below the buttons distinguishes a verified endpoint, a failed check, and an out-of-scope configuration. Expand `查看各项几何判据` to see the measurements behind the result.
 
 ## What it can do now
 
@@ -36,7 +39,8 @@ Select `紧凑 4460` → `常规` (regular seating) → `升顶站立` (pop-top 
 ## Architecture
 
 ```
-蓝图-v21.html            current verification entry: single file, no dependencies (side section + physics + lateral positions)
+蓝图-v22.html            current verification entry: single file, no dependencies (side section + physics + lateral positions + roof solid + big bed)
+蓝图-v21.html            published baseline: the three endpoints are frozen here (do not edit; gates compare against it)
 蓝图-v18.html            previous entry, kept for comparison (no lateral freedom; face-to-face was out of scope)
 蓝图-*.html              archived v1–v17 iterations, kept for archaeology, never edited
 scripts/                 headless verification, optimizer, GLB export, Blender stills and film
@@ -63,6 +67,9 @@ npm ci                          # installs the exact pinned Playwright (1.65.1, 
 npx playwright install chromium # downloads the matching Chromium build (skip if you have one)
 npm run env                     # prints what was found, without launching a browser
 npm run verify                  # the face-to-face gate: exit 0 = pass, 1 = check failed, 2 = no environment
+npm run verify:bed              # big-bed endpoint + two interface-reachable reds
+npm run neg:bed                 # five negative controls: each must fail with the expected diagnostic
+node scripts/neg-runner-selftest.mjs   # classifier self-test: red / crash / killed / env
 npm run render                  # the three endpoints: 13 states, 7 assertion groups
 npm run check:docs              # every relative link in the shipped docs resolves
 npm run check:analysis          # offline geometry: coplanar feasibility, needed lateral offset
@@ -84,7 +91,7 @@ The optimizer, export and Blender commands below are historical v17 tooling, not
 
 ```bash
 # Verify the endpoints through the UI; write screenshots and measurements.json
-node scripts/render.mjs 蓝图-v21.html /var/tmp/mycar-4460-v21
+node scripts/render.mjs 蓝图-v22.html /var/tmp/mycar-4460-v22
 
 # Face-to-face: one command, exit code is the verdict (green, degenerate-red, collision self-proof, no regression)
 node scripts/verify-face-v21.mjs

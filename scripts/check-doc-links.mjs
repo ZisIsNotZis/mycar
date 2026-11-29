@@ -15,6 +15,7 @@ const DEFAULTS = [
   'docs/project-status.md',
   'docs/plan/4460-端点复验.md',
   'docs/plan/对坐-横向实证.md',
+  'docs/plan/大床-端点.md',
   'docs/design/整车设计.md', 'docs/design/结构决策.md', 'docs/design/蓝图工具.md',
 ];
 
