@@ -15,12 +15,12 @@
 ```bash
 git clone https://github.com/ZisIsNotZis/mycar.git
 cd mycar
-xdg-open 蓝图-v22.html        # macOS 用：open 蓝图-v22.html
+xdg-open 蓝图-v23.html        # macOS 用：open 蓝图-v23.html
 ```
 
-当前检出包含 v22 页面、验证脚本和证据。前三种状态继续以 v21 页面为复验基线。
+[蓝图 v23](蓝图-v23.html) 会说明谁上下车、哪些部件改变位置。停稳后仍可回看这次切换，开启减少动态效果也能看到。几何结论限于停稳状态。
 
-选「紧凑 4460」→「大床」，可查看躺姿和顶棚净空。前几个状态可按「常规」→「升顶站立」→「常规」→「对坐」。按钮下写着「切换中」时先不要读判据；停稳后会明确区分端点通过、约束失败或本轮未验收。展开「查看各项几何判据」可核对尺寸。右栏仍可修改参数和机构状态。
+选「紧凑 4460」→「常规」→「升顶站立」→「常规」→「对坐」。按钮下写着「切换中」时先不要读判据；停稳后会明确区分端点通过、约束失败或本轮未验收。展开「查看各项几何判据」可核对尺寸。右栏仍可修改参数和机构状态。
 
 ## 现在能做什么
 
@@ -65,7 +65,7 @@ npx playwright install chromium # 下载配套的 Chromium（已有可跳过）
 npm run env                     # 打印发现了什么，不启动浏览器
 npm run verify                  # 对坐门禁：退出 0 通过 / 1 判据失败 / 2 环境不可用
 npm run verify:bed              # 大床端点 + 两条界面可达红（压低顶棚、压短床面）
-npm run neg:bed                 # 五条负控：每条都须命中预期失败断言
+npm run neg:bed                 # 五条负控：把判据弄坏，每条都必须退 1
 node scripts/neg-runner-selftest.mjs   # 负控分类器自测（判据红 / 异常退出 / 被杀 / 环境）
 npm run render                  # 三个端点：13 个状态、7 组断言
 npm run check:docs              # 交付文档里的相对链接都存在

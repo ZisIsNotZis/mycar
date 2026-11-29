@@ -16,14 +16,14 @@ No install, no dependencies, no build step — the whole tool is one HTML file:
 ```bash
 git clone https://github.com/ZisIsNotZis/mycar.git
 cd mycar
-xdg-open 蓝图-v22.html        # macOS: open 蓝图-v22.html
+xdg-open 蓝图-v23.html        # macOS: open 蓝图-v23.html
 ```
 
-The current checkout includes v22, its checks and the recorded evidence. The v21 page is kept as the baseline for the first three configurations.
+[v23](蓝图-v23.html) describes who gets in or out and which parts move. The summary stays visible after the animation, including with reduced motion. The geometry verdict covers the settled configuration.
 
 That is the whole product; nothing to install. The headless verification gates in **Develop** additionally need Node and Playwright.
 
-Select `紧凑 4460` → `大床` (big bed) to see the lying pose and the measured roof clearance. To try the earlier configurations, select `常规` (regular seating) → `升顶站立` (pop-top standing) → `常规` → `对坐` (face-to-face). Wait until `切换中` (transitioning) disappears. The status below the buttons distinguishes a verified endpoint, a failed check, and an out-of-scope configuration. Expand `查看各项几何判据` to see the measurements behind the result.
+Select `紧凑 4460` → `常规` (regular seating) → `升顶站立` (pop-top standing) → `常规` → `对坐` (face-to-face). Wait until `切换中` (transitioning) disappears. The status below the buttons distinguishes a verified endpoint, a failed check, and an out-of-scope configuration. Expand `查看各项几何判据` to see the measurements behind the result.
 
 ## What it can do now
 
@@ -68,7 +68,7 @@ npx playwright install chromium # downloads the matching Chromium build (skip if
 npm run env                     # prints what was found, without launching a browser
 npm run verify                  # the face-to-face gate: exit 0 = pass, 1 = check failed, 2 = no environment
 npm run verify:bed              # big-bed endpoint + two interface-reachable reds
-npm run neg:bed                 # five negative controls: each must fail with the expected diagnostic
+npm run neg:bed                 # five negative controls: break the check, each must exit 1
 node scripts/neg-runner-selftest.mjs   # classifier self-test: red / crash / killed / env
 npm run render                  # the three endpoints: 13 states, 7 assertion groups
 npm run check:docs              # every relative link in the shipped docs resolves

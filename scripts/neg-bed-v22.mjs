@@ -29,7 +29,8 @@ const CEIL_Y3 = 'const ceilUnder=P.y3;';
 const cases = [
   /* 顶棚仍在 [0,L] 内、只是不在人上方。其余判据照旧绿 → 这条红只可能来自 C3·躺姿 真读了实体。 */
   { name: 'roof-elsewhere', desc: '顶棚挪到车头段（人上方没有顶棚实体）', patches: [[ROOF, ROOF_ELSE]], want: /C3·躺姿/ },
-  /* 恒绿的老坑：把信息项改回硬判据。它恒绿，所以门禁必须专门拦它。 */
+  /* 把信息项改回硬判据。它不是「恒绿」而是「永不先红」（红线总跟着 C16 一起出现），
+     两种都不改变任何结论 —— 所以门禁必须专门拦它。 */
   { name: 'c24-hard', desc: '把 I13 改回硬判据 C24', patches: [["I('I13', `躺姿余量", "H('C24', true, `躺姿余量"]] },
   /* 硬判据消失：端点还会绿，但已经没有东西在测躺姿了。 */
   { name: 'no-lie', desc: '把 C3·躺姿 降为信息项', patches: [["H('C3·躺姿', bf.roofUnder", "I('C3·躺姿', "]] },
@@ -37,7 +38,7 @@ const cases = [
      若判据真读实体，这样改就必须红；若它读 P.y3，就会假绿。 */
   { name: 'lie-uses-y3', desc: '把头顶余量算回 P.y3 + 顶棚挪走（第二份数学）',
     patches: [[ROOF, ROOF_ELSE], [CEIL_SOLID, CEIL_Y3]], want: /C3·躺姿/ },
-  /* 端点资格比判据活得久（独立复核 #4068 的阻塞项）：把 hasBed 改回 bedM()，
+  /* 第 5 条。端点资格比判据活得久（独立复核 #4068 的阻塞项）：把 hasBed 改回 bedM()，
      「大床 + 升顶」就又会顶着端点名、而躺姿判据已经不在了。 */
   { name: 'endpoint-scope', desc: '把端点资格改回 bedM()（不看这一帧有没有床）',
     patches: [['const hasBed = bedM() && !!d.bedFit;', 'const hasBed = bedM();']],
