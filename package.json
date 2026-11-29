@@ -1,0 +1,20 @@
+{
+  "name": "mycar-blueprint",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Single-file camper layout engine with headless verification gates",
+  "type": "module",
+  "scripts": {
+    "verify": "node scripts/verify-face-v21.mjs",
+    "render": "node scripts/render.mjs 蓝图-v21.html /var/tmp/mycar-4460-v21",
+    "env": "node scripts/lib/playwright.mjs",
+    "check:docs": "node scripts/check-doc-links.mjs",
+    "check:analysis": "node scripts/analysis/coplanar-face.mjs > /dev/null && node scripts/analysis/need-lat.mjs > /dev/null"
+  },
+  "devDependencies": {
+    "playwright": "1.65.1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

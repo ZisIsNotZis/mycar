@@ -1,6 +1,6 @@
 // 批量导出：把蓝图的各个预设导出成 .glb 文件，供 Blender 等外部工具使用。
 // 用法: node scripts/export-glb.mjs [outdir=/tmp/mycar-glb] [蓝图-参数化-v13.html]
-import { chromium } from "/home/z/vibe/vibeos/node_modules/playwright/index.mjs";
+import { chromium } from "./lib/playwright.mjs";
 import fs from "node:fs";
 import path from "node:path";
 

@@ -6,7 +6,7 @@
 
 **Small outside, big inside** — a camper concept that makes different uses of the same cabin when parked.
 
-**Local status:** the 4460 mm layout passed the side-section checks for two settled configurations: regular seating and pop-top standing. Other presets remain exploratory. This is not a vehicle prototype, motion-clearance test, road-safety assessment or manufacturing validation. [Project status](docs/project-status.md) · [Screenshots and reproduction](docs/plan/4460-端点复验.md)
+**Local status:** the 4460 mm layout passed the side-section checks for three settled configurations: regular seating, pop-top standing, and face-to-face seating. Face-to-face is now a real lateral model: each person's depth coordinate takes part in the settle, person-vs-person collision is enforced, and the hard check `C3·人人` reads the settled 3-D gap (325 mm) and can turn red on a degenerate input. Note what the offset *is*: ±225 mm is the seating layout (a 450 mm seat each), not something collision produced — the collision displacement in the endpoint pose is 0. Collision's job is to forbid overlap and to go red when the two are forced together. The two bodies still overlap in the side view because it is a mid-plane projection; the 3-D pair check has no overlaps. Other presets remain exploratory. This is not a vehicle prototype, motion-clearance test, road-safety assessment or manufacturing validation. [Project status](docs/project-status.md) · [Screenshots and reproduction](docs/plan/4460-端点复验.md)
 
 ## Quick start
 
@@ -15,10 +15,12 @@ No install, no dependencies, no build step — the whole tool is one HTML file:
 ```bash
 git clone https://github.com/ZisIsNotZis/mycar.git
 cd mycar
-xdg-open 蓝图-v18.html        # macOS: open 蓝图-v18.html
+xdg-open 蓝图-v21.html        # macOS: open 蓝图-v21.html
 ```
 
-Select `紧凑 4460` → `常规` (regular seating) → `升顶站立` (pop-top standing) → `常规`. Wait until `切换中` (transitioning) disappears. The status below the buttons distinguishes a verified endpoint, a failed check, and an out-of-scope configuration. Expand `查看各项几何判据` to see the measurements behind the result.
+That is the whole product; nothing to install. The headless verification gates in **Develop** additionally need Node and Playwright.
+
+Select `紧凑 4460` → `常规` (regular seating) → `升顶站立` (pop-top standing) → `常规` → `对坐` (face-to-face). Wait until `切换中` (transitioning) disappears. The status below the buttons distinguishes a verified endpoint, a failed check, and an out-of-scope configuration. Expand `查看各项几何判据` to see the measurements behind the result.
 
 ## What it can do now
 
@@ -27,19 +29,21 @@ Select `紧凑 4460` → `常规` (regular seating) → `升顶站立` (pop-top 
 - **Mechanism states are switches, not parameters.** Front-seat rotation, rear-bench fold, flip-panel angle and pop-top height combine into 8 presets with 760 ms eased transitions.
 - **5 layout snapshots** load the full parameter set without changing the mechanism state. The default length is derived from the chassis chain; 4350 and 4080 are experimental.
 - **Physical people, not drawn poses.** A 6-particle PBD ragdoll (ankle, knee, hip, shoulder, head, toe) settles under gravity against hard bodies and soft cushions; joints can be dragged. Checks and physics share one collision kernel.
-- **C1–C22 hard checks**, covering chain integrity, height stacking, bed continuity, leg-rest contact, bed length, standing headroom, crash-structure rows, knee clearance, skeleton consistency and battery volume.
+- **C1–C22 hard checks plus `C3·人人`**, covering chain integrity, height stacking, bed continuity, leg-rest contact, bed length, standing headroom, crash-structure rows, knee clearance, skeleton consistency and battery volume; `C3·人人` is the person-vs-person 3-D gap in face-to-face seating and can fail on a degenerate input.
 - **Size-reduction optimizer.** `scripts/shrink.mjs` searches the parameter domain for the shortest car that passes all eight presets, and reports which check blocks each further 10 mm.
 - **3D out.** `scripts/export-glb17.mjs` extrudes the derived geometry to glTF; Blender scripts render stills and a 99.5 s narrated film with bilingual burned-in subtitles.
 
 ## Architecture
 
 ```
-蓝图-v18.html            current verification entry: single file, no dependencies (side section + physics)
+蓝图-v21.html            current verification entry: single file, no dependencies (side section + physics + lateral positions)
+蓝图-v18.html            previous entry, kept for comparison (no lateral freedom; face-to-face was out of scope)
 蓝图-*.html              archived v1–v17 iterations, kept for archaeology, never edited
 scripts/                 headless verification, optimizer, GLB export, Blender stills and film
 docs/design/             design SSOT (Chinese): vehicle design, decisions, tool spec, film script
 docs/plan/               open verification work
-.scratch/                work records and evidence: renders, film frames, subtitles, audio
+scripts/analysis/        offline geometry analysis (coplanar feasibility, needed lateral offset)
+.scratch/                historical work records; part is tracked, this round's probes are not
 assets/logo.svg
 ```
 
@@ -52,11 +56,38 @@ The HTML page implements the blueprint; the vehicle design source of truth is un
 
 ## Develop
 
-Rendering requires Node and local Playwright with Chromium. Set `PLAYWRIGHT_MODULE` and `CHROME` to use existing installations. The optimizer, export and Blender commands below are historical v17 tooling, not v18 verification gates.
+The HTML pages need nothing at all — open the file. Headless scripts need Node 20+ and Playwright with a Chromium build.
 
 ```bash
-# Verify v18 through the UI; write screenshots and measurements.json
-node scripts/render.mjs 蓝图-v18.html /var/tmp/mycar-4460-v18
+npm ci                          # installs the exact pinned Playwright (1.65.1, from package-lock.json)
+npx playwright install chromium # downloads the matching Chromium build (skip if you have one)
+npm run env                     # prints what was found, without launching a browser
+npm run verify                  # the face-to-face gate: exit 0 = pass, 1 = check failed, 2 = no environment
+npm run render                  # the three endpoints: 13 states, 7 assertion groups
+npm run check:docs              # every relative link in the shipped docs resolves
+npm run check:analysis          # offline geometry: coplanar feasibility, needed lateral offset
+```
+
+`package.json` pins `playwright` to an exact version and the lockfile resolves it to a specific tarball, so a fresh clone installs the same build that produced the recorded evidence. `npm install` also works but may update the lockfile; `npm ci` fails loudly instead of silently drifting.
+
+Nothing is hardcoded to one machine. `scripts/lib/playwright.mjs` looks for Playwright as `PLAYWRIGHT_MODULE` → `playwright` → `playwright-core`, and for a browser as `CHROME` → Playwright's own download → `~/.cache/ms-playwright` / `~/.cache/puppeteer` → `chrome`/`chromium` on `PATH`. To reuse an install elsewhere, point at it:
+
+```bash
+PLAYWRIGHT_MODULE=/abs/path/node_modules/playwright \
+CHROME=/abs/path/chrome \
+  npm run verify
+```
+
+**Exit codes are part of the contract:** `0` every check passed, `1` a check failed (or the page threw), `2` the environment is unusable — no Playwright, no browser, or the browser died (at launch, or mid-run: `Target closed`, `browser has crashed`, SIGABRT). `2` is never a geometry verdict and never means a measurement was taken: on a loaded host Chromium gets killed at startup or during a run, and retrying is the right response. A failed assertion stays `1` — the classifier matches browser-death messages only, and `node --test`-style failures are not swallowed.
+
+The optimizer, export and Blender commands below are historical v17 tooling, not v18/v21 verification gates.
+
+```bash
+# Verify the endpoints through the UI; write screenshots and measurements.json
+node scripts/render.mjs 蓝图-v21.html /var/tmp/mycar-4460-v21
+
+# Face-to-face: one command, exit code is the verdict (green, degenerate-red, collision self-proof, no regression)
+node scripts/verify-face-v21.mjs
 
 # Historical v17 shortest-car search (deterministic; all eight presets must stay green)
 node scripts/shrink.mjs

@@ -2,7 +2,7 @@
 """把一批渲染图拼成对照表（每行一个模型，A/B 视角并排）。
 
 用法: python3 scripts/contact-sheet.py <png目录> <输出png> [每行视角数=2] [标题]
-依赖: Pillow（本机在 /home/z/.venv/bin/python3）
+依赖: Pillow（pip install Pillow；或在任何装了它的 python3 里跑）
 """
 import sys, os, glob
 from PIL import Image, ImageDraw, ImageFont

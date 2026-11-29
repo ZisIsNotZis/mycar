@@ -21,7 +21,7 @@
        --rounds=6                二分轮数（默认 6）
        --shot=outdir             把每个场景的最优解画出来存图（必须自己看图）
    ========================================================================= */
-import { chromium } from "/home/z/vibe/vibeos/node_modules/playwright/index.mjs";
+import { chromium } from "./lib/playwright.mjs";
 import fs from "node:fs";
 import path from "node:path";
 

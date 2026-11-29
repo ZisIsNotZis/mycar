@@ -2,7 +2,7 @@
 // 用法: node scripts/export-glb17.mjs <out.glb> [--layout=紧凑|无下限|现状] [--mode=大床|常规|升顶站立]
 // 3D 约定：模型 x = 车长 → glTF x；模型 y = 离地高 → glTF y（向上）；模型 z = 车宽（±W/2）。
 // 只吃页面里 derive() 的那一份几何（实心体 / 骨架 / 溃缩结构 / 假人），不重算第二份数学。
-import { chromium } from "/home/z/vibe/vibeos/node_modules/playwright/index.mjs";
+import { chromium } from "./lib/playwright.mjs";
 import fs from "node:fs";
 import path from "node:path";
 

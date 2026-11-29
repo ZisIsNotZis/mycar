@@ -11,7 +11,7 @@
 //      quad  → [px,py,dx,dy,len,th,z0,z1]（铰点 + 方向 + 长 + 厚）
 //      prism → [z0,z1,...pts]，pts = [x,y] 序列
 //   人   → {k, hip,knee,ankle,foot,shd,neck,headC,elbow,hand}
-import { chromium } from "/home/z/vibe/vibeos/node_modules/playwright/index.mjs";
+import { chromium } from "./lib/playwright.mjs";
 import fs from "node:fs";
 import path from "node:path";
 

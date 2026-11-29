@@ -1,6 +1,6 @@
 // v12 验收脚本：按 .scratch/01-blueprint-parametric/issues/01-fix-v11-geometry.md 的 1–11 条自动判定
 // 用法: node scripts/check.mjs [蓝图-参数化-v12.html]
-import { chromium } from "/home/z/vibe/vibeos/node_modules/playwright/index.mjs";
+import { chromium } from "./lib/playwright.mjs";
 import path from "node:path";
 
 const file = path.resolve(process.argv[2] || "蓝图-参数化-v12.html");

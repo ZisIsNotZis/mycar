@@ -1,0 +1,578 @@
+{
+ "file": "蓝图-v21.html",
+ "viewport": {
+  "width": 1500,
+  "height": 1000
+ },
+ "errs": [],
+ "states": {
+  "face": {
+   "layout": "紧凑 4460",
+   "status": "本路径端点：对坐 · 两人三维净距 325 mm（大腿×大腿）≥ 50 mm",
+   "detail": "车长 4460 mm · 靠背到尾仓余量 0 mm · 对坐两人：落定后横位 -225 / 225 mm，三维净距 325 mm（大腿×大腿），门槛 50 mm。横向让开之后两人不再重叠（若强行共面，同一对部位只会剩 -80 mm —— 那就是侧剖里腿叠住的样子）。判据 C3·人人 读同一份落定；横剖见图上方。",
+   "lanes": 0,
+   "demoZ": false,
+   "people": {
+    "gap": 325.3,
+    "pair": "大腿×大腿"
+   },
+   "z": [
+    {
+     "who": "前排",
+     "hip": -225,
+     "knee": -225,
+     "shoulder": -225
+    },
+    {
+     "who": "二排",
+     "hip": 225,
+     "knee": 225,
+     "shoulder": 225
+    }
+   ],
+   "hard": [
+    {
+     "id": "C1",
+     "ok": true
+    },
+    {
+     "id": "C2",
+     "ok": true
+    },
+    {
+     "id": "C3·前排",
+     "ok": true
+    },
+    {
+     "id": "C3·二排",
+     "ok": true
+    },
+    {
+     "id": "C3·人人",
+     "ok": true
+    },
+    {
+     "id": "C7",
+     "ok": true
+    },
+    {
+     "id": "C8",
+     "ok": true
+    },
+    {
+     "id": "C17",
+     "ok": true
+    },
+    {
+     "id": "C18",
+     "ok": true
+    },
+    {
+     "id": "C19·前排",
+     "ok": true
+    },
+    {
+     "id": "C19·二排",
+     "ok": true
+    },
+    {
+     "id": "C21",
+     "ok": true
+    },
+    {
+     "id": "C20",
+     "ok": true
+    },
+    {
+     "id": "C16",
+     "ok": true
+    },
+    {
+     "id": "C15·前排",
+     "ok": true
+    },
+    {
+     "id": "C15·二排",
+     "ok": true
+    },
+    {
+     "id": "C13",
+     "ok": true
+    }
+   ],
+   "reds": []
+  },
+  "sameZ": {
+   "layout": "紧凑 4460",
+   "status": "停稳 · 几何约束未满足（C3·人人、C20）",
+   "detail": "车长 4460 mm · 靠背到尾仓余量 0 mm · 对坐两人：落定后横位 0 / 0 mm，三维净距 0 mm（小腿×足），门槛 50 mm。两人如今就在同一条中线上，最近 0 mm（小腿×足）：这正是“未让开”的样子。判据 C3·人人 读同一份落定；横剖见图上方。",
+   "lanes": 1,
+   "demoZ": false,
+   "people": {
+    "gap": -0.1,
+    "pair": "小腿×足"
+   },
+   "z": [
+    {
+     "who": "前排",
+     "hip": 0,
+     "knee": 0,
+     "shoulder": 0
+    },
+    {
+     "who": "二排",
+     "hip": 0,
+     "knee": 0,
+     "shoulder": 0
+    }
+   ],
+   "hard": [
+    {
+     "id": "C1",
+     "ok": true
+    },
+    {
+     "id": "C2",
+     "ok": true
+    },
+    {
+     "id": "C3·前排",
+     "ok": true
+    },
+    {
+     "id": "C3·二排",
+     "ok": true
+    },
+    {
+     "id": "C3·人人",
+     "ok": false
+    },
+    {
+     "id": "C7",
+     "ok": true
+    },
+    {
+     "id": "C8",
+     "ok": true
+    },
+    {
+     "id": "C17",
+     "ok": true
+    },
+    {
+     "id": "C18",
+     "ok": true
+    },
+    {
+     "id": "C19·前排",
+     "ok": true
+    },
+    {
+     "id": "C19·二排",
+     "ok": true
+    },
+    {
+     "id": "C21",
+     "ok": true
+    },
+    {
+     "id": "C20",
+     "ok": false
+    },
+    {
+     "id": "C16",
+     "ok": true
+    },
+    {
+     "id": "C15·前排",
+     "ok": true
+    },
+    {
+     "id": "C15·二排",
+     "ok": true
+    },
+    {
+     "id": "C13",
+     "ok": true
+    }
+   ],
+   "reds": [
+    "C3·人人",
+    "C20"
+   ]
+  },
+  "selfProof": {
+   "layout": "紧凑 4460",
+   "status": "停稳 · 对坐（演示态：不是使用姿势，不参与端点）",
+   "detail": "车长 4460 mm · 靠背到尾仓余量 0 mm · 对坐两人：落定后横位 338 / -232 mm，三维净距 135 mm（足×小腿），门槛 50 mm。横向让开之后两人不再重叠（若强行共面，同一对部位只会剩 132 mm —— 那就是侧剖里腿叠住的样子）。判据 C3·人人 读同一份落定；横剖见图上方。",
+   "lanes": 0,
+   "demoZ": true,
+   "people": {
+    "gap": 134.7,
+    "pair": "足×小腿"
+   },
+   "z": [
+    {
+     "who": "前排",
+     "hip": 338.1,
+     "knee": 12.8,
+     "shoulder": -147.6
+    },
+    {
+     "who": "二排",
+     "hip": -231.9,
+     "knee": 83.6,
+     "shoulder": 288
+    }
+   ],
+   "hard": [
+    {
+     "id": "C1",
+     "ok": true
+    },
+    {
+     "id": "C2",
+     "ok": true
+    },
+    {
+     "id": "C3·前排",
+     "ok": true
+    },
+    {
+     "id": "C3·二排",
+     "ok": true
+    },
+    {
+     "id": "C3·人人",
+     "ok": true
+    },
+    {
+     "id": "C7",
+     "ok": true
+    },
+    {
+     "id": "C8",
+     "ok": true
+    },
+    {
+     "id": "C17",
+     "ok": true
+    },
+    {
+     "id": "C18",
+     "ok": true
+    },
+    {
+     "id": "C19·前排",
+     "ok": true
+    },
+    {
+     "id": "C19·二排",
+     "ok": true
+    },
+    {
+     "id": "C21",
+     "ok": true
+    },
+    {
+     "id": "C20",
+     "ok": true
+    },
+    {
+     "id": "C16",
+     "ok": true
+    },
+    {
+     "id": "C15·前排",
+     "ok": true
+    },
+    {
+     "id": "C15·二排",
+     "ok": true
+    },
+    {
+     "id": "C13",
+     "ok": true
+    }
+   ],
+   "reds": []
+  },
+  "regular": {
+   "layout": "紧凑 4460",
+   "status": "本路径端点：常规 · 侧剖几何检查通过",
+   "detail": "车长 4460 mm · 靠背到尾仓余量 0 mm。",
+   "lanes": 0,
+   "demoZ": false,
+   "people": null,
+   "z": [
+    {
+     "who": "前排",
+     "hip": 0,
+     "knee": 0,
+     "shoulder": 0
+    },
+    {
+     "who": "二排",
+     "hip": 0,
+     "knee": 0,
+     "shoulder": 0
+    }
+   ],
+   "hard": [
+    {
+     "id": "C1",
+     "ok": true
+    },
+    {
+     "id": "C2",
+     "ok": true
+    },
+    {
+     "id": "C3·前排",
+     "ok": true
+    },
+    {
+     "id": "C3·二排",
+     "ok": true
+    },
+    {
+     "id": "C7",
+     "ok": true
+    },
+    {
+     "id": "C8",
+     "ok": true
+    },
+    {
+     "id": "C17",
+     "ok": true
+    },
+    {
+     "id": "C18",
+     "ok": true
+    },
+    {
+     "id": "C19·前排",
+     "ok": true
+    },
+    {
+     "id": "C19·二排",
+     "ok": true
+    },
+    {
+     "id": "C21",
+     "ok": true
+    },
+    {
+     "id": "C20",
+     "ok": true
+    },
+    {
+     "id": "C16",
+     "ok": true
+    },
+    {
+     "id": "C15·前排",
+     "ok": true
+    },
+    {
+     "id": "C15·二排",
+     "ok": true
+    },
+    {
+     "id": "C13",
+     "ok": true
+    }
+   ],
+   "reds": []
+  },
+  "stand": {
+   "layout": "紧凑 4460",
+   "status": "本路径端点：升顶站立 · 侧剖几何检查通过",
+   "detail": "车长 4460 mm · 靠背到尾仓余量 0 mm · 站立净空 1830 mm（较 1810 mm 要求多 20 mm）。1750 mm 直立参考头顶余量 80 mm。假人由吊绳定位，不证明自由站稳。",
+   "lanes": 0,
+   "demoZ": false,
+   "people": null,
+   "z": [
+    {
+     "who": "前排",
+     "hip": 0,
+     "knee": 0,
+     "shoulder": 0
+    }
+   ],
+   "hard": [
+    {
+     "id": "C1",
+     "ok": true
+    },
+    {
+     "id": "C2",
+     "ok": true
+    },
+    {
+     "id": "C3·前排",
+     "ok": true
+    },
+    {
+     "id": "C3·站立",
+     "ok": true
+    },
+    {
+     "id": "C4",
+     "ok": true
+    },
+    {
+     "id": "C5",
+     "ok": true
+    },
+    {
+     "id": "C6",
+     "ok": true
+    },
+    {
+     "id": "C12",
+     "ok": true
+    },
+    {
+     "id": "C7",
+     "ok": true
+    },
+    {
+     "id": "C8",
+     "ok": true
+    },
+    {
+     "id": "C9",
+     "ok": true
+    },
+    {
+     "id": "C22",
+     "ok": true
+    },
+    {
+     "id": "C17",
+     "ok": true
+    },
+    {
+     "id": "C18",
+     "ok": true
+    },
+    {
+     "id": "C19·前排",
+     "ok": true
+    },
+    {
+     "id": "C21",
+     "ok": true
+    },
+    {
+     "id": "C20",
+     "ok": true
+    },
+    {
+     "id": "C16",
+     "ok": true
+    },
+    {
+     "id": "C15·前排",
+     "ok": true
+    },
+    {
+     "id": "C13",
+     "ok": true
+    }
+   ],
+   "reds": []
+  },
+  "regularReturn": {
+   "layout": "紧凑 4460",
+   "status": "本路径端点：常规 · 侧剖几何检查通过",
+   "detail": "车长 4460 mm · 靠背到尾仓余量 0 mm。",
+   "lanes": 0,
+   "demoZ": false,
+   "people": null,
+   "z": [
+    {
+     "who": "前排",
+     "hip": 0,
+     "knee": 0,
+     "shoulder": 0
+    },
+    {
+     "who": "二排",
+     "hip": 0,
+     "knee": 0,
+     "shoulder": 0
+    }
+   ],
+   "hard": [
+    {
+     "id": "C1",
+     "ok": true
+    },
+    {
+     "id": "C2",
+     "ok": true
+    },
+    {
+     "id": "C3·前排",
+     "ok": true
+    },
+    {
+     "id": "C3·二排",
+     "ok": true
+    },
+    {
+     "id": "C7",
+     "ok": true
+    },
+    {
+     "id": "C8",
+     "ok": true
+    },
+    {
+     "id": "C17",
+     "ok": true
+    },
+    {
+     "id": "C18",
+     "ok": true
+    },
+    {
+     "id": "C19·前排",
+     "ok": true
+    },
+    {
+     "id": "C19·二排",
+     "ok": true
+    },
+    {
+     "id": "C21",
+     "ok": true
+    },
+    {
+     "id": "C20",
+     "ok": true
+    },
+    {
+     "id": "C16",
+     "ok": true
+    },
+    {
+     "id": "C15·前排",
+     "ok": true
+    },
+    {
+     "id": "C15·二排",
+     "ok": true
+    },
+    {
+     "id": "C13",
+     "ok": true
+    }
+   ],
+   "reds": []
+  }
+ }
+}

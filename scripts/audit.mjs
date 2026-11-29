@@ -1,7 +1,7 @@
 // 系统性审计：对一组（参数,状态）跑页面内的逐项几何体检 MY.probe()，输出窄表。
 // 体检的数学全部在蓝图 HTML 里（与绘制同源）；本脚本只负责摆放状态与打印。
 // 用法: node scripts/audit.mjs [file.html] [states.json]
-import { chromium } from "/home/z/vibe/vibeos/node_modules/playwright/index.mjs";
+import { chromium } from "./lib/playwright.mjs";
 import path from "node:path";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";

@@ -1,7 +1,12 @@
 # 临时产物
 .tmp/
 node_modules/
+**/node_modules/
 *.log
+# 本地工作区：委托给同伴的实证目录与个人草稿，不进发布树
+.proto-z/
+.review-*/
+.praxis2/
 
 # 会话/工具状态
 .pi-glla/
