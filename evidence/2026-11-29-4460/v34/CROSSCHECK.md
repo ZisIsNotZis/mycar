@@ -226,6 +226,9 @@ RC=1
 临时目录 `/var/tmp/v34-verify`、`/var/tmp/v34-data-head.mjs`、`/var/tmp/v27-wording.html`
 与工作树 `.tmp/v34-consistency` 都在跑完后删掉了；三个既有的 `.tmp/v28-path|v29-path|v30-path` 未动。
 
+这一版（§8）的临时目录 `/var/tmp/v34-passage`、`/var/tmp/v34-final` 与工作树 `.tmp/v34-fix`
+同样在跑完后删掉；三个既有 `.tmp/v28-path|v29-path|v30-path` 仍未动，主工作树的他人脏改动未碰。
+
 ## 8. 这一版的第二件交付：侧门那条的敏感性（`analyse:passage`）
 
 ### 8.1 为什么它属于同一片
@@ -306,3 +309,52 @@ RC=0
 36924d81f724237009de62be3ec3c61669d54f6b	refs/heads/cand-v34-night-exit
 36924d81f724237009de62be3ec3c61669d54f6b	refs/heads/master
 ```
+
+推送（`36924d8..ed70786`，快进，无 force。`36924d8` 是 `ed70786` 的唯一父提交）：
+
+```
+To ssh://github.com/ZisIsNotZis/mycar.git
+   36924d8..ed70786  HEAD -> cand-v34-night-exit
+   36924d8..ed70786  HEAD -> master
+```
+
+推后连读两次（这台机上 `ls-remote` 有「空输出 + rc=0」的假阴性，所以每次至少两读）：
+
+```
+=== READ A
+ed707868dc7cf1e8b735c8115f593a11f937efd9	refs/heads/cand-v34-night-exit
+ed707868dc7cf1e8b735c8115f593a11f937efd9	refs/heads/master
+
+=== READ B
+ed707868dc7cf1e8b735c8115f593a11f937efd9	refs/heads/cand-v34-night-exit
+ed707868dc7cf1e8b735c8115f593a11f937efd9	refs/heads/master
+```
+
+### 8.7 在**推送后的那个提交**上重跑（不是工作树）
+
+```
+$ git archive ed70786 | tar -x -C /var/tmp/v34-final
+$ cd /var/tmp/v34-final
+$ grep -c 'torsoW:230' 蓝图-v27.html          # 1（干净，没被变异过）
+$ node scripts/analysis/exit-passage.mjs       # RC=0
+$ node scripts/check-pose-anchor.mjs           # RC=0
+$ node scripts/analysis/docs-numbers.mjs       # RC=0
+$ node scripts/check-doc-links.mjs             # RC=0（147 条相对链接）
+
+$ sed -i 's/torsoW:230, armW/torsoW:116, armW/' 蓝图-v27.html
+$ node scripts/analysis/exit-passage.mjs; echo RC=$?
+  · 页面 AN.torsoW=116 与导出 V.an.torsoW=230 不一致
+  · 躯干半径 58 不比踝宽 58 大 —— 这一页的 772 就不再偏低
+  · 踝宽 58 不小于躯干半径 58 —— 「772 用的是比身体窄的量」这句话不成立
+RC=1
+
+$ git show ed70786:蓝图-v27.html > 蓝图-v27.html      # 复原（从提交取，不用备份）
+$ node scripts/analysis/exit-passage.mjs; echo RC=$?
+RC=0
+```
+
+第一次在这个导出里做负控时，我把复原用的备份**在变异之后才做**，于是「复原」把变异留住了，
+后面那条公式负控报出的 1564/166 就是这么来的。发现后删掉整个导出目录、用 `git archive` 重建、
+并改成从 `git show <提交>:<文件>` 复原 —— 上表那组读数才是重做后的。这条写在这里，
+因为「在污染过的副本上得出结论」正是这一季反复出现的那一类缺陷。
+
