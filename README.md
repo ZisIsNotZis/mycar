@@ -15,6 +15,8 @@ from it and can turn red. Note what the offset *is*: ±225 mm is the seating lay
 
 **One person, after parking:** Open [v33 · Solo overnight](一个人过夜-v33.html). Compare the small bed (keeps the forward-facing front seat, 2310 mm) with the big bed (2770 mm, front seat first turned aft), then the same small bed with the top raised but no upper deck. Two placements of one 300 × 200 × 120 mm bag are alternatives, not extra storage: one needs a foot moved, the other only fits beside the lying body. Door, threshold, night retrieval and bed-to-seat paths are still missing.
 
+**Leaving at night:** Open [v34 · Night exit](夜里出口-v34.html). In v27 the sleeper lies head-to-tailgate, so leaving through the tail means passing your own head; head to rear trim is only 430 mm. Then move the sliders: every door opening, sill height and wall thickness is marked as an assumption. Two more blocks cover placing objects (neither v33 trial fits in this geometry) and list exactly which numbers are still missing before the side-door question can be answered at all. Load-bearing, real-vehicle passage and handholds remain untested.
+
 **Compare access inside the vehicle:** Open [v31 · 上铺入口](上铺入口-v31.html) to compare the existing deck (`原布局`), side-folding steps (`靠边折踏`) and a freestanding lean-to ladder (`独立斜梯`). Change reference stature or position to inspect the first hold, first shoe placement and floor-space footprint. This is a parked envelope study, not a validated ascent or load assessment.
 
 **From floor to top tread (local study):** Open [v30 · 地板到顶踏](上铺通路-v30.html) and use `下一步` (next) to see each foot and hand contact. Choose `缺少中继抓点` (missing intermediate handhold) to see where the model stops. This is a parked concept study, not a real-vehicle climbing guide.
