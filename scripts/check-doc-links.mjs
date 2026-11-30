@@ -11,6 +11,7 @@ import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const DEFAULTS = [
+  'docs/plan/单人过夜.md',
   'README.md', 'README.zh-CN.md',
   'docs/project-status.md',
   'docs/plan/4460-端点复验.md',

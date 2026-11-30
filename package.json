@@ -27,7 +27,10 @@
     "neg:decks": "node scripts/neg-two-decks-v25.mjs",
     "evidence:v25": "node scripts/evidence-v25.mjs",
     "verify:upper-study": "node scripts/verify-upper-study.mjs",
-    "verify:upper-inset": "node scripts/verify-upper-inset.mjs"
+    "verify:upper-inset": "node scripts/verify-upper-inset.mjs",
+    "capture:solo": "node scripts/capture-solo-v33.mjs",
+    "check:solo": "node scripts/check-solo-v33.mjs .tmp/solo-check",
+    "evidence:solo": "node scripts/check-solo-v33.mjs .tmp/solo-check && node scripts/evidence-solo-v33.mjs .tmp/solo-check"
   },
   "devDependencies": {
     "playwright": "1.65.1"
