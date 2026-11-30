@@ -50,12 +50,16 @@
   #bunkClearance:not(:empty),#bunkAccess{margin-top:6px;color:#dbe8f5}
   #bunkAccess p{margin:4px 0 0;max-width:75ch}
   #bunkAccess summary{cursor:pointer}
+  #bunkInset{display:none;margin:8px 0}
+  #bunkInset figcaption{margin:0 0 4px;font-weight:600}
+  #bunkInset svg{background:#0d1219;border:1px solid var(--line);border-radius:4px}
+  #bunkInset small{display:block;margin-top:4px;color:#aebdcb;font-size:12px}
   .findings{padding:6px 10px 10px;border-top:1px solid var(--line)}
   .findings summary{cursor:pointer;color:#aebdcb;padding:4px 0}
   #chk{line-height:1.65} #chk .dim2{color:#aebdcb}
   button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
   @media(max-width:900px){.wrap{display:block}.right{width:auto;margin-top:10px}.ctrl{max-height:none}}
-  @media(max-width:560px){#sv{min-width:690px}.drawing{overflow:auto}.modes button{min-height:36px}}
+  @media(max-width:560px){#sv{min-width:690px}.drawing{overflow:auto}.modes button{min-height:36px} #bunkInset:not([hidden]){display:block}}
 </style>
 </head>
 <body>
@@ -71,7 +75,16 @@
       <select id="bunkSize" aria-describedby="bunkSizeNote"><option value="1550">1550 mm</option><option value="1750" selected>1750 mm</option><option value="1950">1950 mm</option></select>
       <span class="study-note" id="bunkSizeNote">仅等比缩放同一具上铺人体；不代表成人体型覆盖。</span>
       <p id="bunkClearance" role="status"></p>
-      <details id="bunkAccess"><summary>上下铺入口：为什么现在走不通？</summary><p id="bunkRoute"></p><p id="bunkNext" hidden></p></details>
+      <details id="bunkAccess">
+        <summary>上下铺入口：为什么现在走不通？</summary>
+        <p id="bunkRoute"></p>
+        <figure id="bunkInset" hidden>
+          <figcaption>升顶口局部</figcaption>
+          <svg id="bunkInsetSvg" role="img" aria-label="升顶口纵向投影" viewBox="0 0 304 134"></svg>
+          <small>各行共用纵尺；分行只为对照，不表示高度或通口净宽。</small>
+        </figure>
+        <p id="bunkNext" hidden></p>
+      </details>
     </section>
     <div class="drawing" role="region" aria-label="侧剖图（窄屏可横向滚动）" tabindex="0"><svg id="sv" role="img" aria-label="座舱侧剖" viewBox="0 0 1500 880" xmlns="http://www.w3.org/2000/svg"></svg></div>
     <details class="findings"><summary>查看各项几何判据</summary><div id="chk"></div><div id="tbl"></div></details>
@@ -905,7 +918,9 @@ function derive(){
   /* v24：转身读数只派生一次 —— 判据 C25·转身、状态栏、探针都读这一份。
      在动画中 d.dolls 为空，自然得到 null（不造假读数）。 */
   d.swivel = ANIM.active ? null : swivelFan(d);
-  d.standClear = P.y4 - P.y2;
+  // 只有升顶、收板后的站立帧，床面到升顶顶棚才是适用的站立净高。
+  d.standClear = !ANIM.active && P.popUp>0.5 && bedM() && !d.solids.some(s=>s.nm==='上铺板')
+    ? P.y4-P.y2 : null;
   /* 床位账（v22，D70）：躺着的人用了哪些空间、哪一段先卡。一份派生，判据/画面/读数都读它。
      · env    画出来那套胶囊的包络（最高点、两端 x）
      · seg    每一段床面被身体占了多少（没碰到的段也列出来，写 0）
@@ -1445,8 +1460,8 @@ function checks(d=derive()){
   const capY = overPop ? P.y4 : P.y3;
   const maxA = Math.asin(Math.min(1,Math.max(0,(capY-P.y2)/Math.max(1,d.deck.len))))*180/Math.PI;
   H('C8', tipY<=capY+0.5, `可翻件 ${P.pAng}° 尾端高 ${R(tipY)} ≤ ${overPop?'升顶顶棚':'顶棚'} ${R(capY)}（最多 ${R(maxA)}°）`);
-  if (P.popUp>0.5) H('C9', d.standClear>=1810, `站立：升顶顶棚 ${R(P.y4)} − 床面 ${R(P.y2)} = ${R(d.standClear)} ≥ 1810`);
-  else I('I2', `升顶降（常规）：顶棚 ${R(P.y3)}；升起后净空 ${R(d.standClear)}`);
+  if (d.standClear!==null) H('C9', d.standClear>=1810, `站立：升顶顶棚 ${R(P.y4)} − 床面 ${R(P.y2)} = ${R(d.standClear)} ≥ 1810`);
+  else if (P.popUp<=0.5) I('I2', `升顶降：顶棚 ${R(P.y3)}；站立净高见「升顶站立」。`);
   if (d.standRef){
     const {open,support,headClear,hit,ok,demoFootClear}=d.standRef;
     H('C22',ok,`脚落床面的 1750 mm 直立参考：${open?'在开口内':'超出开口'} · ${support?'足部在床面内':'足部无有效床面'} · 头顶余量 ${R(headClear)} mm · ${hit||'避开硬件'}。`);
@@ -2028,7 +2043,9 @@ function draw(d=derive()){
   line(0,topY-170,d.L,topY-170,'#7d95a8');
   txt(d.L/2, topY-140, `车长 L ${R(d.L)} = x00 ${P.x00} + x01 ${P.x01} + x02 ${P.x02} + x03 ${P.x03} + x04 ${P.x04}`, '#8fb3cc', 12);
   txt(d.L/2, topY-100, `座面 = 床面 ${R(P.y2)} · 前备箱：低段 ${R(d.A.frunk.len)}（层A x00）+ 高段 ${R(d.B.upper.len)}（层B x10，在机能体之上）· 可翻件 ${R(d.deck.len)}（派生）`, '#8fb3cc', 11);
-  txt(d.L/2, topY-64, P.popUp>0.5?`站立净空 ${R(d.standClear)}（升顶已升）`:`升顶降：常规态`, '#4a6a86', 11);
+  if (d.standClear!==null) txt(d.L/2, topY-64, `站立净空 ${R(d.standClear)} mm（升顶、板收起）`, '#4a6a86', 11);
+  else if (d.bunkAccess?.board) txt(d.L/2, topY-64, '铺板已就位：板下净高见铺板下方', '#4a6a86', 11);
+  else if (!ANIM.active && P.popUp<=0.5) txt(d.L/2, topY-64, '升顶降：常规顶棚', '#4a6a86', 11);
 
   for (const t of texts) svg.appendChild(t);
 }
@@ -2281,6 +2298,57 @@ function table(d=derive()){
     tr.append(th,td); tab.appendChild(tr); }
   tb.appendChild(tab);
 }
+// 窄屏局部读图：只投影现有读数，不另外计算留口或人体摆位。
+function drawBunkInset(d){
+  const figure=document.getElementById('bunkInset'), svg=document.getElementById('bunkInsetSvg');
+  const access=d?.bunkAccess;
+  figure.hidden=!(access?.roofLen>0);
+  svg.replaceChildren();
+  if (figure.hidden) return;
+  const {x0,x1}=d.C.opening;
+  const X=v=>84+207*(Math.max(x0,Math.min(x1,v))-x0)/access.roofLen;
+  const add=(tag,attrs,words)=>{
+    const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
+    for (const [key,value] of Object.entries(attrs)) node.setAttribute(key,value);
+    if (words) node.textContent=words;
+    svg.append(node);
+    return node;
+  };
+  const text=(x,y,words,fill='#dbe8f5',anchor='start',size=14)=>
+    add('text',{x,y,fill,'text-anchor':anchor,'font-size':size},words);
+  const {board,beam,reserve}=access, body=d.bunkFit?.env;
+  const span=item=>item?[item.x0,item.x1]:null;
+  const rows=[
+    ['候选留口',reserve,'#e8d174','未画候选'],
+    ['躺姿外缘',body?[body.lo,body.hi]:null,d.bunkFit?.ok?'#d69a86':'#ff8e8e','无上铺人'],
+    ['顶横梁',span(beam),'#c0a0ff','未显示'],
+    ['实体铺板',span(board),'#80bade','已收起']
+  ];
+  add('desc',{},board
+    ? '从车头到车尾。第一行虚线只是留口候选；第四行是现在的实体铺板。躺姿外缘左端是脚端，超出开口时截到边缘。'
+    : '从车头到车尾。铺板已收起，开口内仍有顶横梁，没有上铺落点。');
+  text(84,17,'车头侧','#aebdcb','start',13);
+  text(291,17,'车尾侧','#aebdcb','end',13);
+  for (const x of [84,291]) add('line',{x1:x,x2:x,y1:25,y2:125,stroke:'#42586b'});
+  rows.forEach(([name,interval,color,empty],i)=>{
+    const y=36+i*27;
+    text(9,y+5,name,color);
+    add('line',{x1:84,x2:291,y1:y,y2:y,stroke:'#344658'});
+    if (!interval){ text(93,y+5,empty,'#aebdcb','start',13); return; }
+    if (interval[1]<=x0 || interval[0]>=x1){ text(93,y+5,'不在图内','#aebdcb','start',13); return; }
+    const a=X(interval[0]), b=X(interval[1]);
+    if (i===0){
+      add('line',{x1:a,x2:b,y1:y,y2:y,stroke:color,'stroke-width':3,'stroke-dasharray':'6 4'});
+      for (const x of [a,b]) add('line',{x1:x,x2:x,y1:y-6,y2:y+6,stroke:color,'stroke-width':2});
+    } else {
+      add('rect',{x:a,y:y-6,width:b-a,height:12,fill:color});
+      if (i===1 && interval[0]>=x0){
+        add('line',{x1:a,x2:a,y1:y-8,y2:y+8,stroke:color,'stroke-width':2});
+        if (a>117) text(a-5,y+5,'脚端',color,'end',13);
+      }
+    }
+  });
+}
 function report(d){
   const box=document.getElementById('chk'); box.replaceChildren();
   const review=document.getElementById('review'); review.replaceChildren();
@@ -2313,6 +2381,7 @@ function report(d){
   document.getElementById('bunkRoute').textContent=route;
   const nextLine=document.getElementById('bunkNext');
   nextLine.hidden=!next; nextLine.textContent=next;
+  drawBunkInset(d);
   if (ANIM.active){
     /* v23（D71）：切换途中不再是黑障。判据确实要等落定才有意义（姿势在动），
        但「车上是哪些人」由机构参数唯一决定，所以途中就能说真话：
@@ -2443,7 +2512,7 @@ function report(d){
        760 ms 根本读不完）。这里用 record，不用途中那句 text：后者是“正在变”，
        现在是“已经变完”，时态不同不能混用。 */
     (LAST && LAST.record ? ` · ${LAST.record}` : '')+
-    (P.popUp>0.5 && bedM() ? ` · 站立净空 ${R(d.standClear)} mm（较 1810 mm 要求${d.standClear>=1810?'多':'少'} ${R(Math.abs(d.standClear-1810))} mm）。${d.standRef?.ok?'1750 mm 直立参考头顶余量 '+R(d.standRef.headClear)+' mm。':''}假人由吊绳定位，不证明自由站稳。` : fg ? '' : '。');
+    (d.standClear!==null ? ` · 站立净空 ${R(d.standClear)} mm（较 1810 mm 要求${d.standClear>=1810?'多':'少'} ${R(Math.abs(d.standClear-1810))} mm）。${d.standRef?.ok?'1750 mm 直立参考头顶余量 '+R(d.standRef.headClear)+' mm。':''}假人由吊绳定位，不证明自由站稳。` : fg ? '' : '。');
   for (const c of results){
     const el=document.createElement('div'); el.dataset.check=c.id;
     el.className=c.lv==='info'?'dim2':(c.ok?'ok':'bad');
