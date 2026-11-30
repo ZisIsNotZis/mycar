@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>夜里出口 · 整车布置（候选出口尺寸仍是假设）</title>
+<style>
+:root{color-scheme:dark;font:16px/1.62 system-ui,sans-serif;--bg:#102126;--surface:#172d33;--line:#3b575c;--ink:#eef5ef;--soft:#b8ccc8;--mint:#a7e8c0;--sky:#9dc9e0;--gold:#ffd59a;--red:#ffac9e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}
+main{width:min(960px,100% - 28px);margin:auto;padding:26px 0 44px}
+a{color:var(--mint);text-underline-offset:.22em}h1,h2,h3,p,figure,table,dl{margin:0}
+h1{font-size:clamp(2rem,5.2vw,3.2rem);line-height:1.12;margin:.16em 0 .22em;font-weight:760;text-wrap:balance}
+h2{font-size:1.28rem;line-height:1.34;margin:0 0 .35em}h3{font-size:1rem;margin:0 0 .2em}
+header{max-width:66ch}header p{color:var(--soft)}nav{font-size:.9rem;color:var(--soft);margin-bottom:10px;line-height:1.9}
+.tag{display:inline-block;font-size:.72rem;letter-spacing:.04em;color:var(--bg);background:var(--mint);border-radius:4px;padding:1px 6px;font-weight:700}
+.tag.assumed{background:var(--gold)}.tag.derived{background:var(--sky)}.tag.unknown{background:#6c8a8d;color:var(--ink)}
+.verdict{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0 4px}
+.verdict article{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:13px 14px}
+.verdict .blk{border-color:var(--red)}.verdict .unk{border-color:var(--gold)}
+.verdict p{color:var(--soft);font-size:.93rem;margin-top:6px}
+.verdict b{font-variant-numeric:tabular-nums}
+figure{margin:24px 0 8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+svg{width:100%;height:auto;display:block;background:#11262c;border-radius:8px}
+.scroller{margin-top:6px}
+/* 图按容器实测宽度 1:1 绘制：窄屏两块上下叠，不需要横滑，也就不需要「可滚动」提示。 */
+figcaption{font-size:.88rem;color:var(--soft);margin-top:9px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.84rem;color:var(--soft);margin-top:8px}
+.key::before{content:"";display:inline-block;vertical-align:.08em;width:.72em;height:.72em;margin-right:.45em;border-radius:2px;background:var(--c,var(--ink))}
+.dash::before{background:none;border:1px dashed var(--c,var(--ink))}
+.notes{margin:10px 0 0;padding-left:1.1em;font-size:.88rem;color:var(--soft);line-height:1.55}
+.notes li+li{margin-top:4px}.notes b{color:var(--ink)}
+.controls{margin:26px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.controls p.intro{color:var(--soft);font-size:.93rem;max-width:70ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 22px;margin-top:12px}
+.grid label{display:block;font-size:.9rem;color:var(--soft);padding:7px 0 3px;border-bottom:1px solid #24393f}
+.grid label .row{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.grid input[type=range]{width:100%;accent-color:var(--gold);margin-top:4px}
+.grid output{color:var(--ink);font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.grid small{display:block;color:#8fa6a3;font-size:.78rem}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--soft);font-weight:600;font-size:.8rem;letter-spacing:.02em}
+td:first-child{white-space:nowrap;color:var(--soft)}
+.tight{margin:28px 0 0}.tight p,.tight li{color:var(--soft)}
+.limit{margin-top:26px;border-top:1px solid var(--line);padding-top:14px}
+.limit ul{padding-left:1.15em;margin:.4em 0 0}.limit li+li{margin-top:5px}
+footer{margin-top:22px;font-size:.88rem;color:var(--soft)}
+@media(max-width:680px){main{padding-top:16px}.verdict{grid-template-columns:1fr}
+  /* 三列表格在 320 px 上每列只剩几十像素，读不成句：改成一行一张卡片，列名当小标题。 */
+  .tight table,.tight tbody,.tight tr,.tight td{display:block;width:auto}
+  .tight thead{display:none}
+  .tight tr{border-bottom:1px solid var(--line);padding:4px 0 10px}
+  .tight td{border:0;padding:3px 0;white-space:normal}
+  .tight td:first-child{font-weight:700;color:var(--ink);font-size:.95rem}
+  .tight td:nth-child(2)::before{content:"卡住它的：";color:var(--soft)}
+  .tight td:nth-child(3)::before{content:"翻过去需要：";color:var(--soft)}}
+@media print{body{background:#fff;color:#111}main{width:auto}svg{max-width:100%;height:auto}.controls{break-before:page}a{color:#0a5}}
+</style>
+<main>
+<header>
+<nav aria-label="上游页面"><a href="一个人过夜-v33.html">一个人过夜 v33</a> · <a href="蓝图-v27.html">紧凑 4460 整车蓝图</a> · <a href="夜间转场-v32.html">夜间转场 v32</a></nav>
+<h1>夜里醒来，往哪儿走出去？</h1>
+<p>v27 只回答了床够不够长。它没有画过一扇侧门，尾门也只是车长尽头的一条壳边。所以这一页把「候选出口」拆成两类东西：<b>v27 真有</b>的净空与阻塞，和<b>只能假设</b>的围板厚度、开口宽度、门槛高度。调下面的滑块可以看出每条阻塞到底被哪个假设卡住——<span style="color:var(--gold)">带斜线的每一块都不是已实现的出口</span>。</p>
+</header>
+
+<section class="verdict" id="verdict" aria-label="三条阻塞的现状">
+<article class="blk"><span class="tag">过不去</span><h2>坐起来</h2><p id="v-sit"></p></article>
+<article class="unk"><span class="tag assumed">未知</span><h2>走到侧门</h2><p id="v-side"></p></article>
+<article class="blk"><span class="tag">过不去</span><h2>从床尾出去</h2><p id="v-rear"></p></article>
+</section>
+
+<figure>
+<figcaption>
+<h3>两块投影，各自的 200 mm 格</h3>
+<p style="color:var(--soft);font-size:.9rem">左图从上往下看座舱前段，右图从侧面看车尾。<b>两图不是同一种投影，所以不共用一个比例</b>——各自画了 200 mm 方格，按格数比。绿线来自 v27「紧凑 4460 · 小床」停稳状态；蓝细线是只由真值算出的净距；<b style="color:var(--gold)">金色虚线加斜线</b>是页面上的假设，会随滑块变；<b style="color:#c9b6d6">点线</b>表示只知道一个方向、另一个方向在 v27 里没有。</p>
+</figcaption>
+<div class="scroller" role="group" aria-label="出口包络对照图"><svg id="draw" role="img" aria-labelledby="title desc"></svg></div>
+<ol id="drawNotes" class="notes"></ol>
+<div class="legend">
+<span class="key" style="--c:#a7e8c0">v27 真值（实线）</span>
+<span class="key" style="--c:#9dc9e0">由真值算出的净距（细线）</span>
+<span class="key dash" style="--c:#ffd59a">假设（虚线 + 斜线，可调）</span>
+<span class="key dash" style="--c:#c9b6d6">只知道一维（宽未知）</span>
+<span class="key" style="--c:#e9c4b5">落定足 / 躺姿脚端的真值中线</span>
+</div>
+</figure>
+
+<section class="controls" aria-labelledby="inputs">
+<h2 id="inputs">这些数都是假设</h2>
+<p class="intro">v27 里没有下面任何一个数。把它们写成滑块不是为了凑出一个「通过」，而是要看清：哪条阻塞换一个假设就能翻，哪条换多少次都翻不了。真值锚（车长 4460、内宽 1800、地板 460、床面 810、前脚坑 1240–1690、后脚坑 2050–2460、可翻件 3570–4460）不随滑块变，门禁会逐条比对。</p>
+<div class="grid">
+<label>假设 · 侧围厚 <b class="tag assumed">假设</b><small>腰线以下侧围总厚，含扶手/滑门机构内凸</small><div class="row"><input type="range" data-param="sideSkin" min="0" max="200" step="5" value="70"><output data-out="sideSkin"></output></div></label>
+<label>假设 · 尾壁厚 <b class="tag assumed">假设</b><small>内衬 + 尾门结构，不含外挂件</small><div class="row"><input type="range" data-param="rearSkin" min="0" max="300" step="5" value="80"><output data-out="rearSkin"></output></div></label>
+<label>假设 · 鞋长 <b class="tag assumed">假设</b><small>鞋跟到趾端</small><div class="row"><input type="range" data-param="heel" min="50" max="140" step="2" value="72"><output data-out="heel"></output></div></label>
+<label>假设 · 踝宽半宽 <b class="tag assumed">假设</b><small>踝心到足外缘的横向距离</small><div class="row"><input type="range" data-param="ankleLat" min="20" max="120" step="2" value="58"><output data-out="ankleLat"></output></div></label>
+<label>假设 · 侧门开口宽 <b class="tag assumed">未知</b><small>沿车长方向的净开口</small><div class="row"><input type="range" data-param="sideDoor" min="300" max="1200" step="10" value="720"><output data-out="sideDoor"></output></div></label>
+<label>假设 · 侧门槛高 <b class="tag assumed">未知</b><small>离地高度</small><div class="row"><input type="range" data-param="sideSill" min="0" max="600" step="10" value="380"><output data-out="sideSill"></output></div></label>
+<label>假设 · 尾门开口宽 <b class="tag assumed">未知</b><small>横向净开口</small><div class="row"><input type="range" data-param="tailDoor" min="300" max="1400" step="10" value="760"><output data-out="tailDoor"></output></div></label>
+<label>假设 · 尾门槛高 <b class="tag assumed">未知</b><small>离地高度</small><div class="row"><input type="range" data-param="tailSill" min="0" max="600" step="10" value="200"><output data-out="tailSill"></output></div></label>
+<label>假设 · 坐起前倾角 <b class="tag assumed">假设</b><small>小腿偏离垂线的角度</small><div class="row"><input type="range" data-param="turn" min="0" max="85" step="1" value="70"><output data-out="turn"></output></div></label>
+</div>
+</section>
+
+<section class="tight" aria-labelledby="table">
+<h2 id="table">每条阻塞要靠什么才翻得过去</h2>
+<table>
+<thead><tr><th>阻塞</th><th>卡住它的数（来源）</th><th>翻过去需要什么（仍未验）</th></tr></thead>
+<tbody>
+<tr><td>坐起来</td><td class="c-sit"></td><td>后排脚坑得先空出来：前排整体前移 100 mm 或让开直背，机构未定。</td></tr>
+<tr><td>走到侧门</td><td class="c-side"></td><td>一个真实的侧门开口位置与门槛高度；v27 完全没有侧门。</td></tr>
+<tr><td>从床尾出去</td><td class="c-rear"></td><td>尾仓低段能否当踏步（现在是实心件），以及尾门槛离地高度。</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="limit" aria-labelledby="boundary">
+<h2 id="boundary">这一页的边界</h2>
+<ul>
+<li><b>承载未验</b>：尾仓、可翻件、床面都没有承重数据，能不能踩上去这一页一个字都没说。</li>
+<li><b>实车通行未验</b>：所有门的尺寸都是假设；图上带斜线的块是空腔，不是门。</li>
+<li><b>抓稳未验</b>：没有任何扶手、拉手或抓握点的模型。</li>
+<li>没有碰撞求解：图上是平面投影与净距相减，不是三维碰撞。</li>
+<li>侧向只算「还剩多宽」，不算开门扫掠；尾向只算「还差多少」，不算跨步。</li>
+<li>v33 的六处收尾（注脚同帧说明、图例分开、去掉截断高度、页脚对齐、阈值 0.5 px、给 SVG 写固有高度）已并入本片；本片新增<b>打印不变形</b>判据：SVG 固有高宽比 = viewBox 比例。</li>
+</ul>
+</section>
+
+<footer>驻车概念，只比较静态几何。方法与复跑：<a href="docs/plan/夜间出口.md">夜间出口 · 紧凑 4460</a>，上游 <a href="docs/plan/单人过夜.md">单人过夜</a>。</footer>
+<noscript>请启用 JavaScript 查看包络图与滑块；下面的表格是同样的结论。</noscript>
+</main>
+<script src="assets/v34-exit-data.js"></script>
+<script src="assets/v34-exit-model.js"></script>
+<script src="assets/v34-exit.js"></script>
+<script>
+// 把模型里算出来的数写进卡片与表格：图和文字只有一份数学，不各算一遍。
+(() => {
+  const M = globalThis.V34M, R = M.R;
+  const paint = () => {
+    const p = M.readInputs(), lat = M.lateral(p), rear = M.rearApproach(p), sit = M.sitUp(p);
+    document.getElementById('v-sit').innerHTML = `膝越出座面前沿 <b>${R(sit.kneePastSeat)}</b> mm，直背挡在 x${sit.backX[0]}–${sit.backX[1]}；脚坑 410 mm 里有 <b>${sit.contradictoryMM}</b> mm 被直背占掉。`;
+    document.getElementById('v-side').innerHTML = `足外缘到壁只剩 <b>${R(lat.clearOne)}</b> mm 单向净空（壁内 ${R(lat.wallIn)} − 踝宽 ${lat.footEdge}）。侧门开口与门槛没有任何真值。`;
+    document.getElementById('v-rear').innerHTML = `趾端到内衬 <b>${R(rear.gapToRear)}</b> mm，之后是 ${R(rear.trunkX[1] - rear.trunkX[0])} mm 实心尾仓；尾门要在高度上让出 <b>${R(rear.needH)}</b> mm 才达地板。`;
+    document.querySelector('.c-sit').innerHTML = `小腿 ${M.V.an.shin} mm × sin ${p.turn}° = ${R(sit.kneePastSeat)} mm 前伸（推得）；直背 y810–${sit.backY[1]}（真值）`;
+    document.querySelector('.c-side').innerHTML = `内宽 1800（真值）− 2×${p.sideSkin}（假设）→ 壁内 ${R(lat.wallIn)}；踝宽 ${p.ankleLat}（假设）`;
+    document.querySelector('.c-rear').innerHTML = `趾端 x${R(rear.footEnd)}（真值）− 尾内衬 x${R(rear.skinIn)}（车长 − 尾壁 ${p.rearSkin}，推得）= ${R(rear.gapToRear)} mm`;
+  };
+  document.querySelectorAll('input[data-param]').forEach(el => el.addEventListener('input', paint));
+  paint();
+})();
+</script>
+</html>

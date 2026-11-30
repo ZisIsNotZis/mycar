@@ -11,6 +11,8 @@ from it and can turn red. Note what the offset *is*: ±225 mm is the seating lay
 
 ## Quick start
 
+**Getting out at night:** Open [v34 · Night exit](夜里出口-v34.html). See what the existing drawing can actually decide about standing up, reaching a side door, and leaving over the tailgate — then move the sliders. Every door width, threshold and wall thickness is a labelled assumption; nothing on the page is a built opening. Three blockers are separated: one is set by the picture (an 890 mm solid tail compartment), two move with the assumptions. Load capacity, real-vehicle passage and handholds are all unverified.
+
 **From floor to top tread:** Open [v30 · 地板到顶踏](上铺通路-v30.html) and use `下一步` (next) to see each foot and hand contact. Choose `缺少中继抓点` (missing intermediate handhold) to see where the model stops. This is a parked concept study, not a real-vehicle climbing guide.
 
 **From bunk edge to lying down:** Open [v29 · 铺边进躺位](上铺通路-v29.html) to inspect the hand changes, shoes passing the deck edge, and each heel landing in order. The flat-shoe comparison stops at the deck edge. This page starts at the v28 seated endpoint and does not establish real-vehicle safety.
