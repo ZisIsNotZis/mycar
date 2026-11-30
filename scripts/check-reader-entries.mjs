@@ -108,13 +108,27 @@ const INDEX = [
     expect: 0,
   },
   {
+    // 本片新加的：`docs/plan/4460-端点复验.md` 的 v18 入口。页面现在钉 3c95fcd 并写明了
+    // 「发布头会 rc=1」，所以这里就该在那个提交上验证「钉的那个命令能跑」。
+    id: '端点复验 §重跑 v18',
+    page: 'docs/plan/4460-端点复验.md',
+    begin: '## 重跑与取证',
+    end: '同伴用独立 Chromium',
+    commit: '3c95fcd',
+    cmd: 'node scripts/render.mjs 蓝图-v18.html /var/tmp/entries-render',
+    expect: 0,
+    gate: true,
+  },
+  {
     id: 'RELEASE §5',
     page: REL,
     begin: '## 5. 门禁原始输出',
     end: '## 6. ',
     commit: 'c888a29',
     cmd: `node scripts/check-exit-v34.mjs ${JSON.stringify(gateOut)}`,
-    expect: 0,
+    // 这一版带着 §10.1 撤掉的那条像素断言，所以它自己的 rc 时灵时不灵（页面已经这么写了）。
+    // 判定只能按「页面说的那个非 0 值也算数」，否则这一节会把一个已知不可复现的东西当成判据。
+    expect: [0, 1],
     gate: true,
   },
   {
@@ -122,7 +136,7 @@ const INDEX = [
     page: REL,
     begin: '## 8.5 A · 干净导出里的门禁与读者路径',
     end: '## 8.6',
-    commit: 'fa35066',
+    commit: '8708c74',
     cmd: `node scripts/check-exit-v34.mjs ${JSON.stringify(gateOut)}`,
     expect: 0,
     gate: true,
@@ -139,6 +153,12 @@ function isEnvFailure(text) {
 }
 
 // 该节正文里 `git archive <sha>` 钉的是哪个提交。多个就都返回，交给调用方判。
+// 该节正文里 `git archive <sha>` 钉的是哪个提交。
+// **只认第一条（可执行的那条）**：页面里通常还有很多历史读数（例如 §8.5 里保留的
+// `fa35066` 旧输出、§5 里的 `c888a29`），把那些也算进来，就等于承认「页面任意处
+// 出现过正确 sha 就算对」—— 而读者执行的是第一条。实测踩到过：把 §8.5 第一条改成
+// `c888a29` 后，旧段里的 `c888a29` 让这个函数仍然认为「钉对了」。
+// 返回的 `all` 只用于报错时展示。
 function pinnedShas(it) {
   const p = path.join(ROOT, it.page);
   if (!fs.existsSync(p)) return { error: `页面不存在：${it.page}` };
@@ -147,8 +167,8 @@ function pinnedShas(it) {
   if (a < 0) return { error: `页面里没有节标记「${it.begin}」` };
   const b = text.indexOf(it.end, a + it.begin.length);
   const body = b < 0 ? text.slice(a) : text.slice(a, b);
-  const shas = [...body.matchAll(/git archive\s+([0-9a-f]{7,40})/g)].map(m => m[1]);
-  return { body, shas, error: null };
+  const all = [...body.matchAll(/git archive\s+([0-9a-f]{7,40})/g)].map(m => m[1]);
+  return { body, shas: all.slice(0, 1), all, error: null };
 }
 
 function exportCommit(sha) {
@@ -243,7 +263,7 @@ for (const it of INDEX) {
   if (!pin.shas.includes(it.commit)) {
     rows.push({
       id: it.id, verdict: 'FAIL', rc: '-',
-      note: `页面钉 ${pin.shas.join(',')}，入口该在 ${it.commit} 上成立 —— 页面这节指错了提交`,
+      note: `页面这节第一条 \`git archive\` 钉的是 ${pin.shas[0]}（全节出现的提交：${pin.all.join(',')}），入口该在 ${it.commit} 上成立 —— 页面这节指错了提交`,
     });
     continue;
   }
@@ -266,7 +286,8 @@ for (const it of INDEX) {
     if (dep.verdict !== 'PASS') { rows.push({ id: it.id, verdict: 'UNKNOWN', rc: '-', note: dep.why }); continue; }
   }
   const r = sh(it.cmd, dir);
-  const verdict = r.rc === it.expect ? 'PASS' : isEnvFailure(r.out) ? 'UNKNOWN' : 'FAIL';
+  const wants = Array.isArray(it.expect) ? it.expect : [it.expect];
+  const verdict = wants.includes(r.rc) ? 'PASS' : isEnvFailure(r.out) ? 'UNKNOWN' : 'FAIL';
   const tail = r.out.trim().split('\n').slice(-1)[0]?.slice(0, 88) || '';
   rows.push({ id: it.id, verdict, rc: r.rc, note: tail, dep: dep?.why });
 }

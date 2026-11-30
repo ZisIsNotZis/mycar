@@ -46,6 +46,12 @@ npm run check:analysis && npm run check:docs
 
 以上都应 exit 0。退出码口径统一：**0 = 通过，1 = 判据失败，2 = 环境不可用**（浏览器起不来 ≠ 判据报红）。
 
+**跳过第一行（没跑 `npm ci`）就直接跑下面任何一条 `npm run`，得到的是 `rc=2`** —— 实测在
+干净检出、去掉 `CHROME` 与 `PLAYWRIGHT_MODULE` 后 `npm run verify` = **2**（`ENV_UNAVAILABLE`）：
+`Cannot find package 'playwright'`。它不是「门禁没跑过」也不是「判据红」，是环境没装。
+不想装依赖就给出路径：`PLAYWRIGHT_MODULE=/abs/…/playwright/index.mjs`（**必须指文件，指目录会
+`ERR_UNSUPPORTED_DIR_IMPORT`**）加 `CHROME=/abs/…/chrome-headless-shell`。
+
 三件事必须一起动，否则会得到「门禁不在」而不是「门禁红」：`蓝图-v21.html`（`db54b4b2…f1565`）、`scripts/`（验证器 + 离线分析 + 负控）、`evidence/2026-11-29-4460/v21/`（`pose.json` 记录的页面 SHA 必须与那张页面相等，不等时 `swivel.mjs` 会主动退出说「证据已过期」）。
 
 冻结时的实测（在 `git archive <该分支的提交> | tar -x` 导出的目录里跑，不依赖工作区的 `node_modules` 与任何 `.scratch/` 文件）：五条全 0；`faceIds` = v18 16 条 / v21 17 条、缺 `[]`、多 `["C3·人人"]`。
@@ -404,6 +410,8 @@ npm run render                    # 三个端点；13 个状态 / 7 组断言
 ```
 
 依赖不写死：`scripts/lib/playwright.mjs` 找模块 `PLAYWRIGHT_MODULE` → `playwright` → `playwright-core`，找浏览器 `CHROME` → Playwright 自带下载 → `~/.cache/{ms-playwright,puppeteer}` → `PATH`。
+
+**没跑 `npm ci` 也没给 `PLAYWRIGHT_MODULE` 时，上面那两条 `npm run` 退 `2`，不是 `1`**（实测：干净检出里`npm run verify` = 2，`Cannot find package 'playwright'`）。`PLAYWRIGHT_MODULE` **要指到文件** `…/playwright/index.mjs`，指目录会 `ERR_UNSUPPORTED_DIR_IMPORT`。
 
 **退出码是契约**，三类不能混：
 

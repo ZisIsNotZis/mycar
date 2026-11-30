@@ -112,7 +112,8 @@ GATE_RC=0
 ```sh
 cd "$(git rev-parse --show-toplevel)"     # 要能看见这个提交
 mkdir -p /var/tmp/v34clean2               # tar 不会替你建目标目录
-# 任选一个含这条门的提交；c888a29 是本轮（1–7 节）的收尾提交，实测 rc=0：
+# c888a29 是本轮（1–7 节）的收尾提交，但它带着 §10.1 撤掉的那条判据，
+# 所以它的 rc=0 **时灵时不灵**。要稳定复现，改用 §8.5 的 8708c74。
 git archive c888a29 | tar -x -C /var/tmp/v34clean2
 cd /var/tmp/v34clean2
 TMPDIR=/var/tmp \
@@ -123,8 +124,10 @@ node scripts/check-exit-v34.mjs /var/tmp/v34-pub-check
 
 两个已知坑（都是这一片亲跑的）：
 
-- **换了 Chromium 就可能红**。`CHROME` 指哪一份，像素就按那一份算；用 `~/.cache/puppeteer/...` 那份跑 §8.5，会让「六张 PNG 必须等于现渲」这条报 `FAIL` —— 错的不是图，是浏览器不一样。要复现本页的绿，用本页写的这份 headless-shell。
+- **`c888a29` 那一版的门禁还带着一条不可复现的断言**：「六张已提交 PNG 必须等于现渲」（理由与实测见 §10.1）。所以上面这条 `rc=0` **依赖巧合**：同一份导出连跑多次，py 合上时绿、合不上时红。要**稳定复现**，用 §8.5 那个已改指的 `8708c74`。
+- **换了 Chromium 就可能红**。`CHROME` 指哪一份，像素与部分排版断言就按那一份算；用 `~/.cache/puppeteer/...` 那份跑，可能把不可复现的差异当成 FAIL —— 错的不是图，是浏览器不一样。
 - 没有 `CHROME` / `PLAYWRIGHT_MODULE` 时脚本退 **2**（`ENV_UNAVAILABLE`），不是判据红，也不是绿。
+- `PLAYWRIGHT_MODULE` **必须指到文件**（`…/playwright/index.mjs`）。指目录会 `ERR_UNSUPPORTED_DIR_IMPORT`。
 
 ## 6. 新增三组判据都做过负控
 
@@ -216,12 +219,21 @@ node scripts/check-exit-v34.mjs /var/tmp/v34-pub-check
 第一行是**自然的**负控：我没造错误，旧提交本身就该红。其余四条跑完都复原了源文件。
 
 ## 8.5 A · 干净导出里的门禁与读者路径
+## 8.5 A · 干净导出里的门禁与读者路径
+
+> **入口已改指 `8708c74`（2026-12-01）。** 本节原先钉 `fa35066`，而在 `fa35066` 上
+> 跑这条门禁得到的是 **rc=1** —— 不是因为它写错了，而是因为**那一版里的门禁还带着
+> 「已提交 PNG 必须等于现渲」这条不可复现的断言**（理由见 §8.8）。入口留在那里，
+> 读者照抄就会撞上一堵本来就该拆的墙。
+> 下面两段代码块里的提交号都已改成 `8708c74`；`fa35066` 那一版的读数留在原处作历史，
+> 但**不再是可以照抄的入口**。
 
 导出方式（目标目录要先存在，`tar` 不会建）：
 
 ```sh
+cd "$(git rev-parse --show-toplevel)"   # 要能看见这个提交；不在仓库根会报 not a git repository
 mkdir -p /var/tmp/v38-pub
-git archive fa35066 | tar -x -C /var/tmp/v38-pub
+git archive 8708c74 | tar -x -C /var/tmp/v38-pub
 ```
 
 导出的是只含被跟踪文件的树，逐文件比 blob：
@@ -230,18 +242,39 @@ git archive fa35066 | tar -x -C /var/tmp/v38-pub
 TREE_CHECK total=377 same=377 diff=0
 ```
 
-（`git ls-tree -r fa35066` 数出来就是 **377** 个文件；上一轮回执里的 376 是 `cefbfcd` 那一版的数，两版差一个文件。导出目录 `find -type f` 也是 377，两边名字逐条相同。）
+（377 是 `fa35066` 那一版的文件数；`8708c74` 在同一棵树上只改了两个脚本，文件数不变。
+上一轮回执里的 376 是 `cefbfcd` 那一版的数，两版差一个文件。）
 
-门禁（带 `PLAYWRIGHT_MODULE` 与可用的 headless-shell，**浏览器进程数在起之前为 0**）：
+门禁（带 `PLAYWRIGHT_MODULE` 与可用的 headless-shell）。**注意 `PLAYWRIGHT_MODULE`
+必须指到文件（`…/playwright/index.mjs`），指目录会报 `ERR_UNSUPPORTED_DIR_IMPORT`：**
 
 ```sh
-mkdir -p /var/tmp/v38-pub && git archive fa35066 | tar -x -C /var/tmp/v38-pub   # 上一段那两句
+mkdir -p /var/tmp/v38-pub && git archive 8708c74 | tar -x -C /var/tmp/v38-pub   # 上一段那两句
 cd /var/tmp/v38-pub
 TMPDIR=/var/tmp \
 CHROME=/home/z/.cache/hypermaker-chrome/chrome-headless-shell-linux64/chrome-headless-shell \
-PLAYWRIGHT_MODULE=/mnt/d/vibe/mycar/node_modules/playwright \
+PLAYWRIGHT_MODULE=/mnt/d/vibe/mycar/node_modules/playwright/index.mjs \
 node scripts/check-exit-v34.mjs /var/tmp/v38-pubcheck
 ```
+
+**不装依赖、也不设 `PLAYWRIGHT_MODULE`，在干净导出里得到的是 `rc=2`**（`ENV_UNAVAILABLE`），
+不是绿也不是判据红。要么先 `npm ci`（本机实测可离线装成，2 个包），要么把上面那个变量
+指到你自己的 `playwright/index.mjs`。
+
+`8708c74` 上这条门禁的实测输出（**这一片的读数**，2026-12-01，同一导出连跑两次都是这个）：
+
+```
+GATE_RC=0
+… （前面 13 行与下面 fa35066 那段相同，跳过列的判据一模一样）
+报告项：6/6 张与现渲相同（偶然一致也只是报告项，不构成判据）
+报告项：图内只有头端标记（◇头），趾端只写在注脚 —— 与 assets/v34-exit.js:126 的注释「两头都画出来」不一致
+账目：§8.2 六行与仓库六张 PNG 逐条相等
+通过：v27 导出逐项一致、假设全为虚线+斜线、图上无门、输入全标来源、滑块真改结论、打印比例不变形、文字不压不叠、320 与 661–900 px、图内文字与 §8.2 账目；/var/tmp/v38-pubcheck
+像素层：报告项（6/6 张与现渲不同），不代表可复现性 —— 见 §8.8
+```
+
+`fa35066` 那一版的原始输出（历史，保留原样；其中「证据图：六张已提交 PNG 必须与现在渲出来的一致」
+这一行是**已被 §8.8 撤掉的判据**，不要照它去复现）：
 
 ```
 GATE_RC=0
@@ -262,7 +295,6 @@ GATE_RC=0
 [13:13:38] 证据图：六张已提交 PNG 必须与现在渲出来的一致
 通过：v27 导出逐项一致、假设全为虚线+斜线、图上无门、输入全标来源、滑块真改结论、打印比例不变形、文字不压不叠、320 与 661–900 px；/var/tmp/v38-pubcheck
 ```
-
 读者路径（同一导出里）：
 
 ```
@@ -501,3 +533,132 @@ node scripts/check-pose-anchor.mjs --data <改坏的副本>  # 负控
 ```
 
 不需要浏览器，也不需要 `node_modules`，所以它在一个只含被跟踪文件的检出里就能跑。
+
+
+
+---
+
+# 附：`8708c74` 这一片 —— 撤掉一条不可复现的判据，修两个「照抄就撞墙」的入口
+
+这一节是新写的，不改上面任何一条判词。它回答三件事：**那条像素判据为什么撤掉**、
+**§8.5 的入口为什么改指**、以及**一个读者在 `/var/tmp` 里照页面跑会得到什么**。
+
+## 10.1 撤掉的判据：`已提交的六张 PNG 必须等于现在渲出来的`
+
+原判据（`fa35066` 里的 `check-exit-v34.mjs`）用逐字节 SHA-256 断言「仓库里的六张
+PNG == 现在截的六张 PNG」，理由是「截图在这台机上是确定性的」。**这个前提是假的。**
+三条实测，都在同一提交 `38ffc32`、同一份
+`~/.cache/hypermaker-chrome/chrome-headless-shell-linux64/chrome-headless-shell`
+（149.0.7790.0）、同一份 `playwright` 1.65.1、同一份干净导出里跑：
+
+| 证据 | 读数 |
+| --- | --- |
+| 连跑 5 次，`desktop.png` 的 SHA-256 | 出现 **3 种**：`bfdf58af…` / `3e748e52…` / `d0f68aab…`，**0/5** 等于已提交的 `491a2bc5…` |
+| 已提交 `desktop.png` vs 现渲 | 像素 diff **1526 px**（0.209%），包围盒 `[90,487,313,497]` |
+| **同一提交里 `05-假设-默认.png` vs `desktop-figure.png`** | 同一元素、同一状态（都取默认滑块），却差**同样的 1526 px**，包围盒 `[90,487,313,497]` |
+
+最后一行是决定性的：**连「同一次生成的两张图」都不一致**，所以不存在确定性截图 ——
+不是「跑的次数不够」，是这条判据存在的前提不成立。上一轮回执里那两次「四张 PNG
+SHA-256 完全相同」是真的，但它是一台机器上几十次里的一次巧合；拿它当判据，
+等于让读者照页面跑时必然撞红。
+
+**改法**（`8708c74`）：这一层**降级为报告项**。照旧截图、照旧逐张算 SHA-256、照旧打印
+「已提交 vs 现渲」，但不再断言相等。接替它的两条都可复现：
+
+1. **图内文字**：第 ⑥ 条的方向（`头朝车尾`）与两个端点（`3950` / `2204` / `430` / `2176`）
+   直接从图元素自己的 `<text>` 与 `#drawNotes` 读，**不读像素**；图内必须有 `◇头` 与 `⑥ …`
+   这两个标签。
+2. **图与文档的账**：仓库里六张 PNG 的 SHA-256 必须等于本节 §8.2 表里那六行短值 ——
+   挡掉「换了图没改账」与「账写了新值、仓库里还是旧图」。旧提交（如 `c888a29`）没有
+   §8.2 表，那里报「这一版还没有账」，**不判红**。
+
+**降级不等于放宽**：报告项与判据并列打印，读的人能看见哪张对不上。但它**抓不住**
+「图比页面旧」—— 这一类留在 §10.4「仍未验」里，不假装抓得住。
+
+## 10.2 三组负控（都真的红了，跑完复原）
+
+| 负控 | 改法 | 门禁原文 | rc |
+| --- | --- | --- | --- |
+| 图内文字 | 把图内 `⑥ 430` 换成趾端的数 `2176` | `判定：FAIL —— 图内没有出现头端净距 430 的读数` | 1 |
+| 图与账 | 把 §8.2 表里 `desktop.png` 的短值 `491a2bc5988c485a` 改成 `…485b` | `判定：FAIL —— §8.2 的账与仓库里的图对不上：desktop.png（表里 491a2bc5988c485b vs 仓库 491a2bc5988c）` | 1 |
+| 依赖来源 | 把导出目录指回仓库内（`READER_ENTRIES_OUT=<repo>/.tmp/…`） | `UNKNOWN 无法判定：… 的上层有可爬到的依赖/仓库：<repo>/node_modules、<repo>/.git` | 1 |
+
+前两条各自只改一处、跑完 `md5sum` 回到原值（`assets/v34-exit.js` 回到 `bbea9014`）。
+第三条见 §10.3。
+
+## 10.3 `check:entries` 之前给的是**假绿**
+
+上一片的回执写「6/6 PASS」，那是在 `mycar/.tmp/entry-wt2` 里跑出来的 ——
+**导出目录嵌在仓库里**。同一个问题在两个位置的答案：
+
+```
+require.resolve('playwright')
+  /var/tmp/r4537-a（真读者位置）      → MODULE_NOT_FOUND
+  mycar/.tmp/entry-wt2（嵌套）        → /mnt/d/vibe/mycar/node_modules/playwright/index.js
+```
+
+Node 从导出目录逐级**向上**找 `node_modules`，越过了导出目录的边界。所以真正的读者在
+`/var/tmp` 得到的不是绿，是 `rc=2 ENV_UNAVAILABLE`。`8708c74` 把这条改成机械判定：
+
+- 导出默认落到 `/var/tmp`；**若从导出目录向上能走到 `node_modules` 或 `.git`，直接 UNKNOWN**
+  （不是「在不在仓库里」——本机 `os.tmpdir()` 就是 `TMPDIR=<仓库>/.tmp/…`，只看仓库路径会放过它，
+  而它照样能爬到外层依赖。这个洞实测踩到过）；
+- 每条门禁入口先做**依赖来源探针**，且尊重项目自己的约定 `PLAYWRIGHT_MODULE`
+  （`scripts/lib/playwright.mjs` 的查找顺序就是先看它）。解析不到 → UNKNOWN；能从导出目录
+  之外解析到 → UNKNOWN；只有「来自导出目录自己的 `node_modules`」或「页面写法显式指的那一份」
+  才算 PASS。
+
+三种情形实测：
+
+| 情形 | 命令 | 结果 |
+| --- | --- | --- |
+| 真读者位置、不装依赖 | `cd /var/tmp/e38 && node scripts/check-reader-entries.mjs`（去掉 `PLAYWRIGHT_MODULE`） | `rc=1`，两条门禁入口 `UNKNOWN … ERR:MODULE_NOT_FOUND`，**4/6 按预期**，TOTAL UNKNOWN |
+| 页面写法 | 同上 + `PLAYWRIGHT_MODULE=…/playwright/index.mjs CHROME=…` | `PASS` 五条；`RELEASE §8.5` 当时 `FAIL`（见 §10.5），改指后 PASS |
+| 导出指回仓库内 | `READER_ENTRIES_OUT=<repo>/.tmp/…` | `rc=1`，`UNKNOWN`，并列出爬到的 `node_modules` / `.git` |
+
+## 10.4 一个读者在 `/var/tmp` 里照页面跑，会得到什么
+
+**`rc=2`**，除非他先做一件事。实测（干净导出、去掉 `CHROME` 与 `PLAYWRIGHT_MODULE`）：
+
+```
+NO_MODULE_RC=2
+  playwright: Cannot find package 'playwright' imported from …/scripts/lib/playwright.mjs
+```
+
+所以页面必须已经写了这句 —— §8.5 现在写着：「不装依赖、也不设 `PLAYWRIGHT_MODULE`，
+在干净导出里得到的是 `rc=2`（`ENV_UNAVAILABLE`）」。两条路：`npm ci`（本机实测可离线装成，
+2 个包）或把 `PLAYWRIGHT_MODULE` 指着自己的那份。另外 §8.5 也写明了
+**`PLAYWRIGHT_MODULE` 必须指到文件 `…/playwright/index.mjs`**，指目录会
+`ERR_UNSUPPORTED_DIR_IMPORT`。
+
+## 10.5 §8.5 的入口改指 `8708c74`，以及为什么
+
+§8.5 原先钉 `fa35066`。在 `fa35066` 上跑它写的那条命令，得到的是 **rc=1**：
+**那一版里的门禁还带着 §10.1 撤掉的那条不可复现断言**。这不是读者做错了，是页面把入口
+指到了一个「本来就该拆的墙」上。按规矩只有两种修法，这里选第一种：**改指一个真能跑的提交**。
+`fa35066` 的原始输出仍留在 §8.5 里作历史，并标明其中「证据图：六张已提交 PNG 必须与现在渲出来的
+一致」那一行已被 §10.1 撤掉，**不要照它复现**。
+
+## 10.6 另一个「页面说能跑、其实跑不通」：`docs/plan/4460-端点复验.md` 的 v18 入口
+
+同一型。实测（`PLAYWRIGHT_MODULE=…/playwright/index.mjs`，`CHROME` 指本页那份）：
+
+| 提交 | `node scripts/render.mjs 蓝图-v18.html <out>` |
+| --- | --- |
+| `3c95fcd`（引入 v18 的提交） | **rc=0**，`已渲染 13 个状态，7 组断言通过` |
+| `38ffc32`（当时发布头） | **rc=1**，`判定：FAIL —— The input did not match the regular expression /本路径端点：大床/` |
+| `3c95fcd` 上 v17 那行 | **rc=1**（`3c95fcd` 的 `scripts/render.mjs` 依赖 `./render-endpoints.mjs`，那份导出里没有它 —— 这条入口只在更早的提交上有意义） |
+
+所以那两行入口现在分别注明了「需 `3c95fcd`」与「v17 行在这一版跑不通」。同一页也补了
+`PLAYWRIGHT_MODULE` 必须指文件的说明。
+
+## 10.7 仍未验（这一片新增的）
+
+- **「图比页面旧」抓不住**。新判据读的是图元素自己的文字（那是页面生成的），所以页面
+  改了、PNG 没重出，像素层只会报「报告项：对不上」，不会红。要真抓住这一类，得有一个
+  **确定性的截图环境**（固定字体、固定 DPR、等排版稳定后再截）；本机没有这个条件，
+  所以**不宣称抓住了**。
+- 图内只画了头端 `◇头`，趾端只在注脚 —— 与 `assets/v34-exit.js:126` 的注释「两头都画出来，
+  方向就看得见」不一致。**这一片不改图**（改图要重出六张已发布 PNG，那是用户口子）。
+- 上面所有读数都来自本机这一份 headless-shell。换一份 Chromium，像素与部分排版断言可能不同 ——
+  这也是 §10.1 那条判据不可复现的另一面。
