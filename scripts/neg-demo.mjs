@@ -48,7 +48,7 @@ const snapshot = (cwd) => {
     if (fs.statSync(p).isDirectory()) for (const e of fs.readdirSync(p)) walk(path.join(rel, e));
     // 用内容哈希，**不用大小或长度**：这一轮的注入（325→999、28→27、1100→1200）全是等长替换，
     // 上一版指纹把「等长改动」看成「没改动」，三条本来是有效的负控被误判成 BROKEN。
-    else if (/\.(md|mjs|json|html)$/.test(rel)) out[rel] = createHash('sha256').update(fs.readFileSync(p, 'utf8')).digest('hex').slice(0, 16);
+    else if (/\.(md|mjs|json|html|png|jpg|jpeg|svg)$/.test(rel)) out[rel] = createHash('sha256').update(fs.readFileSync(p, 'utf8')).digest('hex').slice(0, 16);
   };
   for (const rel of NEED) walk(rel);
   return JSON.stringify(out);
@@ -83,6 +83,15 @@ const CASES = [
   ['NC7 · 阈值改一个数', '把「床宽超过 1100」改成 1200（阈值手抄与现算分家）',
     (cwd) => edit(cwd, PAGE, (s) => s.replace('床宽超过 **1100** 就有一条边过不去', '床宽超过 **1200** 就有一条边过不去')),
     '床居中的床宽上限'],
+  // 这一条测的不是文档，是图本身：文件存在、但内容被截断 —— 读者打开是半张图或空白。
+  // 只查 existsSync 的门禁抓不到这种；必须真的解一次尺寸才会红。
+  ['NC8 · 图被截断', '把一张已提交的 PNG 砍掉最后 8 KB（文件还在，内容不全）',
+    (cwd) => {
+      const f = path.join(cwd, 'evidence/2026-11-29-4460/v22/draw-大床.png');
+      const b = fs.readFileSync(f);
+      fs.writeFileSync(f, b.subarray(0, b.length - 8192));
+    },
+    '解不开'],
 ];
 
 const base = path.join(TMP, 'base');

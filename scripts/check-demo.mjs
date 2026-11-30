@@ -61,14 +61,49 @@ for (const rel of ['README.md', 'README.zh-CN.md']) {
 console.log('② 图与证据随仓库交付');
 const IMG = /\.(jpg|jpeg|png|svg|webp)$/i;
 const DOC = /\.(json|md|html)$/i;
+// 「文件存在」不够：截断的 PNG 照样存在，读者打开是一片空白或半张图。
+// 所以每一张都**真的解一次尺寸**：PNG 读 IHDR、JPEG 扫 SOF 段。不引第三方库（干净检出没有 node_modules），
+// 但读不全就算坏 —— 这正是读者会撞上的那种坏。
+function imageSize(file, bytes) {
+  if (/^\x89PNG\r\n\x1a\n/.test(bytes.toString('latin1', 0, 8))) {
+    const w = bytes.readUInt32BE(16), h = bytes.readUInt32BE(20);
+    const tail = bytes.subarray(-12).toString('latin1');
+    if (!tail.startsWith('\x00\x00\x00\x00IEND')) return { err: 'PNG 没有 IEND 结尾（被截断）' };
+    return { w, h };
+  }
+  if (bytes[0] === 0xFF && bytes[1] === 0xD8) {
+    let i = 2;
+    while (i < bytes.length - 9) {
+      if (bytes[i] !== 0xFF) { i++; continue; }
+      const mk = bytes[i + 1];
+      if (mk >= 0xC0 && mk <= 0xCF && mk !== 0xC4 && mk !== 0xC8 && mk !== 0xCC) {
+        const h = bytes.readUInt16BE(i + 5), w = bytes.readUInt16BE(i + 7);
+        if (w > 0 && h > 0) return { w, h };
+        return { err: 'JPEG SOF 里的尺寸是 0' };
+      }
+      if (mk === 0xD9) return { err: 'JPEG 在 SOF 之前就结束了（被截断）' };
+      i += 2 + bytes.readUInt16BE(i + 2);
+    }
+    return { err: 'JPEG 找不到 SOF 段（被截断）' };
+  }
+  if (/^<svg|<\?xml/.test(bytes.toString('utf8', 0, 60))) return { w: null, h: null };
+  return { err: '既不是 PNG / JPEG / SVG' };
+}
+
 let figs = 0, docs = 0;
+const tooSmall = [];
 for (const m of src.matchAll(/!\[([^\]]*)\]\(([^)\s]+)\)/g)) {
   const p = path.resolve(path.dirname(pageAbs), m[2]);
   figs++;
-  if (!fs.existsSync(p)) bad(`图不存在：${m[2]}`);
-  else if (p.includes(`${path.sep}.scratch${path.sep}`)) bad(`图在 .scratch/ 里：${m[2]} —— 历史工作记录不当对外证据`);
+  if (!fs.existsSync(p)) { bad(`图不存在：${m[2]}`); continue; }
+  if (p.includes(`${path.sep}.scratch${path.sep}`)) { bad(`图在 .scratch/ 里：${m[2]} —— 历史工作记录不当对外证据`); continue; }
   if (!m[1].trim()) bad(`图 ${m[2]} 没有替代文字`);
+  const sz = imageSize(p, fs.readFileSync(p));
+  if (sz.err) { bad(`图 ${m[2]} 解不开：${sz.err}`); continue; }
+  // 这一页的图是给人看的演示；小到读不出标注就等于没有
+  if (sz.w && sz.w < 400) tooSmall.push(`${m[2]}（${sz.w}×${sz.h}）`);
 }
+if (tooSmall.length) bad(`图太小、标注读不出：${tooSmall.join('、')}`);
 // 只数 json/md/html 这类「点进去能读的证据」；图已经在上面数过，不重复计数。
 const seen = new Set();
 for (const m of src.matchAll(/\]\(([^)\s]+)\)/g)) {
