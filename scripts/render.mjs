@@ -9,6 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { launchChromium, runGuarded, EXIT } from './lib/browser.mjs';
 import { renderEndpoints } from './render-endpoints.mjs';
 import { renderBunkPath } from './render-bunk-path.mjs';
+import { renderBunkEntry } from './render-bunk-entry.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -46,6 +47,11 @@ await runGuarded(async () => {
 
     if (path.basename(file) === '上铺通路-v28.html') {
       await renderBunkPath(p, file, outdir, errors);
+      return;
+    }
+
+    if (path.basename(file) === '上铺通路-v29.html') {
+      await renderBunkEntry(p, file, outdir, errors);
       return;
     }
 
