@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>上铺通路 · 4460 驻车概念</title>
+<style>
+:root{color-scheme:dark;--bg:#101a21;--paper:#15242e;--edge:#405361;--text:#ecf3ef;--soft:#b6c9cd;--mint:#84edc3;--amber:#ffd18b;--rose:#ffb0a6;font:16px/1.6 system-ui,sans-serif;accent-color:var(--mint)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text)}main{width:min(1180px,100% - 32px);margin:auto;padding:22px 0 42px}a{color:var(--mint);text-underline-offset:4px}::selection{background:var(--mint);color:#101a21}:focus-visible{outline:2px solid var(--amber);outline-offset:3px}h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(1.85rem,5vw,3.05rem);line-height:1.2;letter-spacing:-.03em;margin-top:12px}h2{font-size:1.15rem}h3{font-size:1rem}.intro{max-width:66ch;margin-top:10px;color:var(--soft)}.scope{color:var(--amber);margin-top:8px;font-weight:650}.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(285px,335px);gap:22px;margin-top:22px;align-items:start}.drawings{border:1px solid var(--edge);border-radius:12px;overflow:hidden;background:var(--paper)}figure+figure{border-top:1px solid var(--edge)}figcaption{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 14px 0;font-size:.88rem;color:var(--soft)}figcaption strong{color:var(--text)}svg{display:block;width:100%;height:auto;overflow:hidden}.legend{display:flex;flex-wrap:wrap;gap:5px 18px;padding:9px 14px 12px;color:var(--soft);font-size:.85rem}.legend i{display:inline-block;width:.75em;height:.75em;border-radius:2px;background:var(--swatch);margin-right:6px}.controls{min-width:0}section+section{margin-top:16px}fieldset{border:0;padding:0;margin:0;min-width:0}legend,label{font-weight:650}button,select,input{font:inherit}button,select{min-height:44px;border:1px solid var(--edge);border-radius:7px;background:var(--paper);color:var(--text);padding:6px 10px}button:hover,select:hover{border-color:var(--mint)}button:disabled{opacity:.53}button[aria-pressed="true"]{background:var(--mint);color:#101a21;border-color:var(--mint);font-weight:700}.directions,.nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:5px 0 10px}select{display:block;width:100%;margin:5px 0 0}.stage{border-block:1px solid var(--edge);padding:12px 0}.stage p{color:var(--soft);margin-top:3px}.stage output{font-variant-numeric:tabular-nums;color:var(--mint)}.stage input{width:100%;height:32px;margin:4px 0 0}.nav{margin:0}.nav button:disabled{opacity:.5}.readout{padding-top:14px}.readout p{margin-top:4px;color:var(--soft)}.stage #status{color:var(--amber);margin-top:9px}.stage #status[data-blocked="true"]{color:var(--rose)}.readout #contacts{color:var(--mint)}footer{max-width:75ch;margin-top:22px;color:var(--soft);font-size:.94rem}footer p+p{margin-top:6px}
+@media(max-width:800px){main{width:min(640px,100% - 24px);padding-top:14px}.workspace{grid-template-columns:1fr;gap:14px}.controls{display:contents}.setup{grid-row:1}.stage{grid-row:2}.drawings{grid-row:3}.readout{grid-row:4;padding-top:0}.workspace{margin-top:15px}section+section{margin-top:0}}
+</style>
+</head>
+<body><main>
+<a href="蓝图-v27.html">返回整车蓝图</a>
+<h1>上铺通路</h1>
+<p class="intro">从「紧凑 4460 · 对坐＋升顶」出发，清空二排脚区，在铺板脚端留出真开口。看 1750 mm 参考包络怎么从最上一级移到铺边，或原路足先返回。</p>
+<p class="scope">只核对顶踏与铺边之间；不到地板，也不到上铺躺位。</p>
+<div class="workspace">
+<div class="drawings">
+<figure><figcaption><strong>侧视 · 车头在左</strong><span>尺寸单位 mm</span></figcaption><svg id="side" role="img" aria-label="通口和人体侧视剖面"></svg></figure>
+<figure><figcaption><strong>俯视 · 看口沿与脚掌横向位置</strong></figcaption><svg id="plan" role="img" aria-label="通口、铺板和人体俯视图"></svg></figure>
+<div class="legend"><span><i style="--swatch:#5c88a1"></i>铺板 / 口沿</span><span><i style="--swatch:#a68d61"></i>顶踏 / 横梁</span><span><i style="--swatch:#d5e8ee"></i>参考人体</span><span><i style="--swatch:var(--mint)"></i>手 / 脚 / 坐点接触</span></div>
+</div>
+<div class="controls">
+<section class="setup"><fieldset><legend>方向</legend><div class="directions"><button id="up" aria-pressed="true">上行移到铺边</button><button id="down" aria-pressed="false">足先返回顶踏</button></div></fieldset><label for="case">对照条件</label><select id="case"><option value="normal">有顶踏 · 脚踩前位</option><option value="missing">没有顶踏</option><option value="rear">有顶踏 · 落脚后移</option></select></section>
+<section class="stage"><h2 id="stage">动作顺序</h2><p id="summary"></p><label for="scrub">沿动作查看 <output id="progress" for="scrub"></output></label><input type="range" id="scrub" min="0" max="1000" value="0" step="1"><div class="nav"><button id="prev">上个阶段</button><button id="next">下个阶段</button></div><p id="status" role="status"></p></section>
+<section class="readout"><h2>这一帧</h2><p id="contacts"></p><p id="gap"></p><p id="joint"></p></section>
+</div>
+</div>
+<footer><p>这段里，双腿跨过通口，头和肩仍在铺面上方。接触只表示模型表面到位，不等于能承载或保持平衡。没有验证地板到顶踏、铺边到躺位、不同体型、实车安全或制造。</p><p><a href="docs/plan/上铺顶端通路.md">查看尺寸、证书与复跑方法</a></p></footer>
+</main>
+<script src="assets/v28-segment-box.js"></script>
+<script src="assets/v28-top-transfer.js"></script>
+<script src="assets/v28-path-view.js"></script>
+</body></html>

@@ -1,0 +1,1112 @@
+{
+  "sha": {
+    "上铺通路-v28.html": "9ad0b37b041bb98e159493e142c1d696be0e96f31c75e8338395432ab07c5029",
+    "assets/v28-segment-box.js": "ef8d31e86fc7fc204d7b7f30bd6a8cf4459b1301e5c573828573558723c011f2",
+    "assets/v28-top-transfer.js": "1bfef07707df13d91b3c7b06b176591010f8314ed0669d0d682b729135b25449",
+    "assets/v28-path-view.js": "81eec6eb77e4b34b185f7c8a9ef8c378d1b09cbc4b0d521fbcc1a5e8c58dee90"
+  },
+  "frames": {
+    "upStart": {
+      "boxes": {
+        "deck": [
+          2500,
+          1900,
+          1900,
+          40
+        ],
+        "beam": [
+          2685,
+          1900,
+          80,
+          60
+        ],
+        "apertureFront": [
+          0,
+          1900,
+          1600,
+          40
+        ],
+        "roof": [
+          1600,
+          2700,
+          2800,
+          60
+        ],
+        "topTread": [
+          1900,
+          1700,
+          465,
+          40
+        ]
+      },
+      "feet": [
+        [
+          1945,
+          1700
+        ],
+        [
+          1945,
+          1700
+        ]
+      ],
+      "status": "本段连续核对：非接触净距至少 10.5 mm。",
+      "stage": "1 / 5 · 双脚保持、移髋坐回板",
+      "blocked": false,
+      "contacts": [
+        "palm.L",
+        "palm.R",
+        "sole.L",
+        "sole.R"
+      ],
+      "gap": "非接触净距 11.0 mm · 左前臂 ↔ 保留铺板",
+      "joint": "这一帧最大踝背屈 25.109°（模型上限 30°）",
+      "progress": "0%",
+      "nextDisabled": false
+    },
+    "upSeated": {
+      "boxes": {
+        "deck": [
+          2500,
+          1900,
+          1900,
+          40
+        ],
+        "beam": [
+          2685,
+          1900,
+          80,
+          60
+        ],
+        "apertureFront": [
+          0,
+          1900,
+          1600,
+          40
+        ],
+        "roof": [
+          1600,
+          2700,
+          2800,
+          60
+        ],
+        "topTread": [
+          1900,
+          1700,
+          465,
+          40
+        ]
+      },
+      "feet": [
+        [
+          1945,
+          1700
+        ],
+        [
+          1945,
+          1700
+        ]
+      ],
+      "status": "本段连续核对：非接触净距至少 10.5 mm。",
+      "stage": "2 / 5 · 右脚抬起 15 mm",
+      "blocked": false,
+      "contacts": [
+        "palm.L",
+        "palm.R",
+        "seat",
+        "sole.L",
+        "sole.R"
+      ],
+      "gap": "非接触净距 11.0 mm · 左前臂 ↔ 保留铺板",
+      "joint": "这一帧最大踝背屈 -14.216°（模型上限 30°）",
+      "progress": "20%",
+      "nextDisabled": false
+    },
+    "upEnd": {
+      "boxes": {
+        "deck": [
+          2500,
+          1900,
+          1900,
+          40
+        ],
+        "beam": [
+          2685,
+          1900,
+          80,
+          60
+        ],
+        "apertureFront": [
+          0,
+          1900,
+          1600,
+          40
+        ],
+        "roof": [
+          1600,
+          2700,
+          2800,
+          60
+        ],
+        "topTread": [
+          1900,
+          1700,
+          465,
+          40
+        ]
+      },
+      "feet": [
+        [
+          2045,
+          1820
+        ],
+        [
+          2045,
+          1820
+        ]
+      ],
+      "status": "到铺边：两脚悬空，两个手掌和坐点接触；未接到躺位。",
+      "stage": "5 / 5 · 左脚回悬",
+      "blocked": false,
+      "contacts": [
+        "palm.L",
+        "palm.R",
+        "seat"
+      ],
+      "gap": "非接触净距 11.0 mm · 左前臂 ↔ 保留铺板",
+      "joint": "这一帧最大踝背屈 -9.850°（模型上限 30°）",
+      "progress": "100%",
+      "nextDisabled": true
+    },
+    "downStart": {
+      "boxes": {
+        "deck": [
+          2500,
+          1900,
+          1900,
+          40
+        ],
+        "beam": [
+          2685,
+          1900,
+          80,
+          60
+        ],
+        "apertureFront": [
+          0,
+          1900,
+          1600,
+          40
+        ],
+        "roof": [
+          1600,
+          2700,
+          2800,
+          60
+        ],
+        "topTread": [
+          1900,
+          1700,
+          465,
+          40
+        ]
+      },
+      "feet": [
+        [
+          2045,
+          1820
+        ],
+        [
+          2045,
+          1820
+        ]
+      ],
+      "status": "本段连续核对：非接触净距至少 10.5 mm。",
+      "stage": "1 / 5 · 左脚沿口前探",
+      "blocked": false,
+      "contacts": [
+        "palm.L",
+        "palm.R",
+        "seat"
+      ],
+      "gap": "非接触净距 11.0 mm · 左前臂 ↔ 保留铺板",
+      "joint": "这一帧最大踝背屈 -9.850°（模型上限 30°）",
+      "progress": "0%",
+      "nextDisabled": false
+    },
+    "downLeftHover": {
+      "boxes": {
+        "deck": [
+          2500,
+          1900,
+          1900,
+          40
+        ],
+        "beam": [
+          2685,
+          1900,
+          80,
+          60
+        ],
+        "apertureFront": [
+          0,
+          1900,
+          1600,
+          40
+        ],
+        "roof": [
+          1600,
+          2700,
+          2800,
+          60
+        ],
+        "topTread": [
+          1900,
+          1700,
+          465,
+          40
+        ]
+      },
+      "feet": [
+        [
+          1945,
+          1715
+        ],
+        [
+          2045,
+          1820
+        ]
+      ],
+      "status": "本段连续核对：非接触净距至少 10.5 mm。",
+      "stage": "2 / 5 · 左脚最后下探 15 mm",
+      "blocked": false,
+      "contacts": [
+        "palm.L",
+        "palm.R",
+        "seat"
+      ],
+      "gap": "非接触净距 11.0 mm · 左前臂 ↔ 保留铺板",
+      "joint": "这一帧最大踝背屈 -9.850°（模型上限 30°）",
+      "progress": "20%",
+      "nextDisabled": false
+    },
+    "downLeftLanded": {
+      "boxes": {
+        "deck": [
+          2500,
+          1900,
+          1900,
+          40
+        ],
+        "beam": [
+          2685,
+          1900,
+          80,
+          60
+        ],
+        "apertureFront": [
+          0,
+          1900,
+          1600,
+          40
+        ],
+        "roof": [
+          1600,
+          2700,
+          2800,
+          60
+        ],
+        "topTread": [
+          1900,
+          1700,
+          465,
+          40
+        ]
+      },
+      "feet": [
+        [
+          1945,
+          1700
+        ],
+        [
+          2045,
+          1820
+        ]
+      ],
+      "status": "本段连续核对：非接触净距至少 10.5 mm。",
+      "stage": "3 / 5 · 右脚沿口前探",
+      "blocked": false,
+      "contacts": [
+        "palm.L",
+        "palm.R",
+        "seat",
+        "sole.L"
+      ],
+      "gap": "非接触净距 11.0 mm · 左前臂 ↔ 保留铺板",
+      "joint": "这一帧最大踝背屈 -9.850°（模型上限 30°）",
+      "progress": "40%",
+      "nextDisabled": false
+    },
+    "downBothLanded": {
+      "boxes": {
+        "deck": [
+          2500,
+          1900,
+          1900,
+          40
+        ],
+        "beam": [
+          2685,
+          1900,
+          80,
+          60
+        ],
+        "apertureFront": [
+          0,
+          1900,
+          1600,
+          40
+        ],
+        "roof": [
+          1600,
+          2700,
+          2800,
+          60
+        ],
+        "topTread": [
+          1900,
+          1700,
+          465,
+          40
+        ]
+      },
+      "feet": [
+        [
+          1945,
+          1700
+        ],
+        [
+          1945,
+          1700
+        ]
+      ],
+      "status": "本段连续核对：非接触净距至少 10.5 mm。",
+      "stage": "5 / 5 · 双脚保持、移髋离板",
+      "blocked": false,
+      "contacts": [
+        "palm.L",
+        "palm.R",
+        "seat",
+        "sole.L",
+        "sole.R"
+      ],
+      "gap": "非接触净距 11.0 mm · 左前臂 ↔ 保留铺板",
+      "joint": "这一帧最大踝背屈 -14.216°（模型上限 30°）",
+      "progress": "80%",
+      "nextDisabled": false
+    },
+    "downEnd": {
+      "boxes": {
+        "deck": [
+          2500,
+          1900,
+          1900,
+          40
+        ],
+        "beam": [
+          2685,
+          1900,
+          80,
+          60
+        ],
+        "apertureFront": [
+          0,
+          1900,
+          1600,
+          40
+        ],
+        "roof": [
+          1600,
+          2700,
+          2800,
+          60
+        ],
+        "topTread": [
+          1900,
+          1700,
+          465,
+          40
+        ]
+      },
+      "feet": [
+        [
+          1945,
+          1700
+        ],
+        [
+          1945,
+          1700
+        ]
+      ],
+      "status": "到顶踏：两脚在踏面上，髋已离板；未接到下一级。",
+      "stage": "5 / 5 · 双脚保持、移髋离板",
+      "blocked": false,
+      "contacts": [
+        "palm.L",
+        "palm.R",
+        "sole.L",
+        "sole.R"
+      ],
+      "gap": "非接触净距 11.0 mm · 左前臂 ↔ 保留铺板",
+      "joint": "这一帧最大踝背屈 25.109°（模型上限 30°）",
+      "progress": "100%",
+      "nextDisabled": true
+    },
+    "noTreadStop": {
+      "boxes": {
+        "deck": [
+          2500,
+          1900,
+          1900,
+          40
+        ],
+        "beam": [
+          2685,
+          1900,
+          80,
+          60
+        ],
+        "apertureFront": [
+          0,
+          1900,
+          1600,
+          40
+        ],
+        "roof": [
+          1600,
+          2700,
+          2800,
+          60
+        ]
+      },
+      "feet": [
+        [
+          1945,
+          1700
+        ],
+        [
+          2045,
+          1820
+        ]
+      ],
+      "status": "停在左脚下探：这里没有踏面。保留双掌与坐点，不再移髋。",
+      "stage": "2 / 5 · 左脚最后下探 15 mm",
+      "blocked": true,
+      "contacts": [
+        "palm.L",
+        "palm.R",
+        "seat"
+      ],
+      "gap": "非接触净距 11.0 mm · 左前臂 ↔ 保留铺板",
+      "joint": "这一帧最大踝背屈 -9.850°（模型上限 30°）",
+      "progress": "40%（本对照至 40%）",
+      "nextDisabled": true
+    },
+    "rearFootStop": {
+      "boxes": {
+        "deck": [
+          2500,
+          1900,
+          1900,
+          40
+        ],
+        "beam": [
+          2685,
+          1900,
+          80,
+          60
+        ],
+        "apertureFront": [
+          0,
+          1900,
+          1600,
+          40
+        ],
+        "roof": [
+          1600,
+          2700,
+          2800,
+          60
+        ],
+        "topTread": [
+          1900,
+          1700,
+          465,
+          40
+        ]
+      },
+      "feet": [
+        [
+          2075,
+          1700
+        ],
+        [
+          2075,
+          1700
+        ]
+      ],
+      "status": "停在移髋：落脚后移后，踝角越过设定上限；髋在 x=2473.7 mm。",
+      "stage": "5 / 5 · 双脚保持、移髋离板",
+      "blocked": true,
+      "contacts": [
+        "palm.L",
+        "palm.R",
+        "sole.L",
+        "sole.R"
+      ],
+      "gap": "非接触净距 11.0 mm · 左前臂 ↔ 保留铺板",
+      "joint": "这一帧最大踝背屈 30.021°（模型上限 30°）",
+      "progress": "92%（本对照至 92%）",
+      "nextDisabled": true
+    }
+  },
+  "certificates": [
+    {
+      "coverage": {
+        "method": "analytic contact constraints + Lipschitz-bounded whole phase",
+        "intervalsPerPhase": 800,
+        "junctions": 6,
+        "checksLocalOnly": true
+      },
+      "down": {
+        "ok": true,
+        "stop": null,
+        "checks": [
+          {
+            "phase": 0,
+            "label": "左脚沿口前探",
+            "clearance": {
+              "mm": 10.840112747875908,
+              "partId": "forearm.L",
+              "solidId": "deck"
+            },
+            "ankle": [
+              -14.995324483427098,
+              -9.814145260866589
+            ],
+            "kneeMax": 119.17063694839494,
+            "projectedMassX": [
+              2728.6897624165877,
+              2736.5790966688287
+            ],
+            "startContacts": [
+              "palm.L",
+              "palm.R",
+              "seat"
+            ],
+            "endContacts": [
+              "palm.L",
+              "palm.R",
+              "seat"
+            ]
+          },
+          {
+            "phase": 1,
+            "label": "左脚最后下探15",
+            "clearance": {
+              "mm": 10.98593509835446,
+              "partId": "forearm.L",
+              "solidId": "deck"
+            },
+            "ankle": [
+              -14.962798765110756,
+              -9.84667097918293
+            ],
+            "kneeMax": 119.11821836045694,
+            "projectedMassX": [
+              2728.3421379417287,
+              2728.6897624165877
+            ],
+            "startContacts": [
+              "palm.L",
+              "palm.R",
+              "seat"
+            ],
+            "endContacts": [
+              "palm.L",
+              "palm.R",
+              "seat",
+              "sole.L"
+            ]
+          },
+          {
+            "phase": 2,
+            "label": "右脚沿口前探",
+            "clearance": {
+              "mm": 10.840112747875908,
+              "partId": "forearm.L",
+              "solidId": "deck"
+            },
+            "ankle": [
+              -14.995324483427098,
+              -9.814145260866589
+            ],
+            "kneeMax": 119.17063694839494,
+            "projectedMassX": [
+              2720.4528036894876,
+              2728.3421379417287
+            ],
+            "startContacts": [
+              "palm.L",
+              "palm.R",
+              "seat",
+              "sole.L"
+            ],
+            "endContacts": [
+              "palm.L",
+              "palm.R",
+              "seat",
+              "sole.L"
+            ]
+          },
+          {
+            "phase": 3,
+            "label": "右脚最后下探15",
+            "clearance": {
+              "mm": 10.98593509835446,
+              "partId": "forearm.L",
+              "solidId": "deck"
+            },
+            "ankle": [
+              -14.962798765110756,
+              -14.212764328637018
+            ],
+            "kneeMax": 96.1816432474083,
+            "projectedMassX": [
+              2720.1051792146286,
+              2720.4528036894876
+            ],
+            "startContacts": [
+              "palm.L",
+              "palm.R",
+              "seat",
+              "sole.L"
+            ],
+            "endContacts": [
+              "palm.L",
+              "palm.R",
+              "seat",
+              "sole.L",
+              "sole.R"
+            ]
+          },
+          {
+            "phase": 4,
+            "label": "双脚保持、移髋离板",
+            "clearance": {
+              "mm": 10.504304352844114,
+              "partId": "forearm.L",
+              "solidId": "deck"
+            },
+            "ankle": [
+              -14.28634165574878,
+              25.179039709769302
+            ],
+            "kneeMax": 130.76260195966972,
+            "projectedMassX": [
+              2482.7467196103803,
+              2720.1051792146286
+            ],
+            "startContacts": [
+              "palm.L",
+              "palm.R",
+              "seat",
+              "sole.L",
+              "sole.R"
+            ],
+            "endContacts": [
+              "palm.L",
+              "palm.R",
+              "sole.L",
+              "sole.R"
+            ]
+          }
+        ]
+      },
+      "up": {
+        "ok": true,
+        "stop": null,
+        "checks": [
+          {
+            "phase": 0,
+            "label": "双脚保持、移髋坐回板",
+            "clearance": {
+              "mm": 10.504304352844114,
+              "partId": "forearm.L",
+              "solidId": "deck"
+            },
+            "ankle": [
+              -14.28634165574878,
+              25.179039709769302
+            ],
+            "kneeMax": 130.76260195966972,
+            "projectedMassX": [
+              2482.7467196103803,
+              2720.1051792146286
+            ],
+            "startContacts": [
+              "palm.L",
+              "palm.R",
+              "sole.L",
+              "sole.R"
+            ],
+            "endContacts": [
+              "palm.L",
+              "palm.R",
+              "seat",
+              "sole.L",
+              "sole.R"
+            ]
+          },
+          {
+            "phase": 1,
+            "label": "右脚抬起15",
+            "clearance": {
+              "mm": 10.98593509835446,
+              "partId": "forearm.L",
+              "solidId": "deck"
+            },
+            "ankle": [
+              -14.962798765110756,
+              -14.212764328637018
+            ],
+            "kneeMax": 96.1816432474083,
+            "projectedMassX": [
+              2720.1051792146286,
+              2720.4528036894876
+            ],
+            "startContacts": [
+              "palm.L",
+              "palm.R",
+              "seat",
+              "sole.L",
+              "sole.R"
+            ],
+            "endContacts": [
+              "palm.L",
+              "palm.R",
+              "seat",
+              "sole.L"
+            ]
+          },
+          {
+            "phase": 2,
+            "label": "右脚回悬",
+            "clearance": {
+              "mm": 10.840112747875908,
+              "partId": "forearm.L",
+              "solidId": "deck"
+            },
+            "ankle": [
+              -14.995324483427098,
+              -9.814145260866589
+            ],
+            "kneeMax": 119.17063694839494,
+            "projectedMassX": [
+              2720.4528036894876,
+              2728.3421379417287
+            ],
+            "startContacts": [
+              "palm.L",
+              "palm.R",
+              "seat",
+              "sole.L"
+            ],
+            "endContacts": [
+              "palm.L",
+              "palm.R",
+              "seat",
+              "sole.L"
+            ]
+          },
+          {
+            "phase": 3,
+            "label": "左脚抬起15",
+            "clearance": {
+              "mm": 10.98593509835446,
+              "partId": "forearm.L",
+              "solidId": "deck"
+            },
+            "ankle": [
+              -14.962798765110756,
+              -9.84667097918293
+            ],
+            "kneeMax": 119.11821836045694,
+            "projectedMassX": [
+              2728.3421379417287,
+              2728.6897624165877
+            ],
+            "startContacts": [
+              "palm.L",
+              "palm.R",
+              "seat",
+              "sole.L"
+            ],
+            "endContacts": [
+              "palm.L",
+              "palm.R",
+              "seat"
+            ]
+          },
+          {
+            "phase": 4,
+            "label": "左脚回悬",
+            "clearance": {
+              "mm": 10.840112747875908,
+              "partId": "forearm.L",
+              "solidId": "deck"
+            },
+            "ankle": [
+              -14.995324483427098,
+              -9.814145260866589
+            ],
+            "kneeMax": 119.17063694839494,
+            "projectedMassX": [
+              2728.6897624165877,
+              2736.5790966688287
+            ],
+            "startContacts": [
+              "palm.L",
+              "palm.R",
+              "seat"
+            ],
+            "endContacts": [
+              "palm.L",
+              "palm.R",
+              "seat"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "coverage": {
+        "method": "analytic contact constraints + Lipschitz-bounded whole phase",
+        "intervalsPerPhase": 800,
+        "junctions": 6,
+        "checksLocalOnly": true
+      },
+      "down": {
+        "ok": false,
+        "stop": {
+          "kind": "missing-contact",
+          "phase": 1,
+          "t": 1,
+          "progress": 0.4,
+          "contacts": [
+            "palm.L",
+            "palm.R",
+            "seat"
+          ]
+        },
+        "checks": [
+          {
+            "phase": 0,
+            "label": "左脚沿口前探",
+            "clearance": {
+              "mm": 10.840112747875908,
+              "partId": "forearm.L",
+              "solidId": "deck"
+            },
+            "ankle": [
+              -14.995324483427098,
+              -9.814145260866589
+            ],
+            "kneeMax": 119.17063694839494,
+            "projectedMassX": [
+              2728.6897624165877,
+              2736.5790966688287
+            ],
+            "startContacts": [
+              "palm.L",
+              "palm.R",
+              "seat"
+            ],
+            "endContacts": [
+              "palm.L",
+              "palm.R",
+              "seat"
+            ]
+          }
+        ]
+      },
+      "up": {
+        "ok": false,
+        "stop": {
+          "kind": "no-certified-reverse"
+        },
+        "checks": []
+      }
+    },
+    {
+      "coverage": {
+        "method": "analytic contact constraints + Lipschitz-bounded whole phase",
+        "intervalsPerPhase": 800,
+        "junctions": 6,
+        "checksLocalOnly": true
+      },
+      "down": {
+        "ok": false,
+        "stop": {
+          "kind": "joint-limit",
+          "phase": 4,
+          "t": 0.60125,
+          "progress": 0.92025,
+          "angles": {
+            "L": {
+              "ankle": 30.02104168244755,
+              "knee": 133.28120617985937
+            },
+            "R": {
+              "ankle": 30.02104168244755,
+              "knee": 133.28120617985937
+            }
+          },
+          "contacts": [
+            "palm.L",
+            "palm.R",
+            "sole.L",
+            "sole.R"
+          ],
+          "hipX": 2473.675
+        },
+        "checks": [
+          {
+            "phase": 0,
+            "label": "左脚沿口前探",
+            "clearance": {
+              "mm": 10.885904960485812,
+              "partId": "forearm.L",
+              "solidId": "deck"
+            },
+            "ankle": [
+              -9.87614764828943,
+              3.1040674169108255
+            ],
+            "kneeMax": 119.15462595600951,
+            "projectedMassX": [
+              2733.4458212978384,
+              2736.5790966688287
+            ],
+            "startContacts": [
+              "palm.L",
+              "palm.R",
+              "seat"
+            ],
+            "endContacts": [
+              "palm.L",
+              "palm.R",
+              "seat"
+            ]
+          },
+          {
+            "phase": 1,
+            "label": "左脚最后下探15",
+            "clearance": {
+              "mm": 10.98472394431042,
+              "partId": "forearm.L",
+              "solidId": "deck"
+            },
+            "ankle": [
+              -9.853559501403046,
+              3.9695349895096492
+            ],
+            "kneeMax": 119.11855706933999,
+            "projectedMassX": [
+              2733.017486064973,
+              2733.4458212978384
+            ],
+            "startContacts": [
+              "palm.L",
+              "palm.R",
+              "seat"
+            ],
+            "endContacts": [
+              "palm.L",
+              "palm.R",
+              "seat",
+              "sole.L"
+            ]
+          },
+          {
+            "phase": 2,
+            "label": "右脚沿口前探",
+            "clearance": {
+              "mm": 10.885904960485812,
+              "partId": "forearm.L",
+              "solidId": "deck"
+            },
+            "ankle": [
+              -9.87614764828943,
+              3.9921231363960348
+            ],
+            "kneeMax": 119.15462595600951,
+            "projectedMassX": [
+              2729.884210693983,
+              2733.017486064973
+            ],
+            "startContacts": [
+              "palm.L",
+              "palm.R",
+              "seat",
+              "sole.L"
+            ],
+            "endContacts": [
+              "palm.L",
+              "palm.R",
+              "seat",
+              "sole.L"
+            ]
+          },
+          {
+            "phase": 3,
+            "label": "右脚最后下探15",
+            "clearance": {
+              "mm": 10.98472394431042,
+              "partId": "forearm.L",
+              "solidId": "deck"
+            },
+            "ankle": [
+              3.0744172627666657,
+              3.9695349895096492
+            ],
+            "kneeMax": 116.13038613297357,
+            "projectedMassX": [
+              2729.4558754611176,
+              2729.884210693983
+            ],
+            "startContacts": [
+              "palm.L",
+              "palm.R",
+              "seat",
+              "sole.L"
+            ],
+            "endContacts": [
+              "palm.L",
+              "palm.R",
+              "seat",
+              "sole.L",
+              "sole.R"
+            ]
+          }
+        ]
+      },
+      "up": {
+        "ok": false,
+        "stop": {
+          "kind": "no-certified-reverse"
+        },
+        "checks": []
+      }
+    }
+  ]
+}

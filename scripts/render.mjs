@@ -8,6 +8,7 @@
 import { pathToFileURL } from 'node:url';
 import { launchChromium, runGuarded, EXIT } from './lib/browser.mjs';
 import { renderEndpoints } from './render-endpoints.mjs';
+import { renderBunkPath } from './render-bunk-path.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -37,6 +38,11 @@ await runGuarded(async () => {
     // 离线：只允许 file:，任何出网请求直接掐断（也顺便证明页面不偷偷联网）。
     await p.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
     await p.goto(pathToFileURL(file).href);
+
+    if (path.basename(file) === '上铺通路-v28.html') {
+      await renderBunkPath(p, file, outdir, errors);
+      return;
+    }
 
     const engine = await p.evaluate(() =>
       typeof window.MY?.derive === 'function' ? 'layers'
