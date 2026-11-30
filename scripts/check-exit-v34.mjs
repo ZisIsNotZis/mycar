@@ -170,6 +170,15 @@ await runGuarded(async () => {
     assert.deepEqual((await readState()).nums, base.nums, '把输入调回默认值后读数没有回到原样（说明状态被写死）');
 
     say('方向判据：躺姿是头朝车尾，不许再把 e.hi 当趾端');
+
+    // 这一条是**源码层**，不是像素层：直接读产生图的那段代码。它便宜、没有浏览器也能跑，
+    // 但只有本段末尾那条 PNG 哈希判据才能证明「图里真的是这句话」。
+    const exitSrc = await fs.readFile(new URL('assets/v34-exit.js', root), 'utf8');
+    const note6 = exitSrc.split('\n').find(l => l.includes("'⑥尾端净距'"));
+    assert.ok(note6, '源码里找不到第 ⑥ 条的注脚');
+    assert.ok(/头朝车尾/.test(note6), '第 ⑥ 条源码没写「头朝车尾」');
+    assert.ok(/headEnd/.test(note6) && /toeEnd/.test(note6), '第 ⑥ 条源码没有同时写头端与趾端');
+    assert.ok(!/趾端\s*x\$\{R\(rear\.headEnd\)\}/.test(note6), '第 ⑥ 条源码把 e.hi（头端）又当成了趾端');
     const orient = await page.evaluate(() => {
       const M = globalThis.V34M, V = M.V;
       const r = M.rearApproach();
@@ -186,6 +195,24 @@ await runGuarded(async () => {
     // 页面上必须明说「头朝车尾」，且不许再说「趾端到内衬 430」。
     assert.ok(/头朝车尾|头贴车尾/.test(orient.bodyText), '页面没有说明躺姿哪一端朝尾门');
     assert.ok(!/趾端到内衬/.test(orient.bodyText), '页面仍在说「趾端到内衬」，方向写反了');
+
+    say('已发布 v33 的更正：原文保留、更正段可查、结论里不许再留错话');
+    const soloPath = new URL('docs/plan/单人过夜.md', root);
+    const solo = await fs.readFile(soloPath, 'utf8');
+    const soloHead = solo.split('## 更正（')[0];
+    assert.ok(solo.includes('## 更正（'), 'v33 计划页没有更正段：读者看不到自己被改了什么');
+    // 原文必须**一字未动**地留在更正段里，否则读者认不出改的是哪一句。
+    assert.ok(/#?\s*>?\s*一处要挪脚，一处只能贴着躺姿脚端/.test(solo),
+      '更正段里没有原句（或原句被改写）：读者无法对照');
+    // 位置区分：结论正文里不许再出现那句；只许出现在更正段内。
+    assert.ok(!soloHead.includes('贴着躺姿脚端'), '正文结论里仍有「贴着躺姿脚端」，只该留在更正段内作原文');
+    assert.ok(/一处要挪脚，一处只能贴着躺姿的尾向一端/.test(soloHead), '正文结论没有换成不含方向的写法');
+    // 四个数必须都在：头端 3950 / 趾端 2204 / 头端到内衬 430 / 趾端到内衬 2176。
+    for (const needle of ['x3950', 'x2204', '430', '2176', '头朝车尾', 'e.hi']) {
+      assert.ok(solo.includes(needle), `v33 更正缺少 ${needle}`);
+    }
+    assert.ok(!/趾端[^\n]{0,12}x3950/.test(solo), '更正里仍把 3950 叫作趾端');
+    assert.ok(/头端[^\n]{0,12}x3950/.test(solo), '更正里没有把 3950 钉成头端');
 
     say('放物判据：两处试放的结果与 v27 真值一致');
     const placeP = await page.evaluate(() => {
@@ -384,9 +411,49 @@ await runGuarded(async () => {
     await phone.setViewportSize({ width: 320, height: 720 });
     assert.deepEqual(errors, []);
 
+    // ── 证据图：已提交的 PNG 必须与**现在渲出来的**逐字节一致（像素层） ──────
+    // 不用 OCR 的理由：这台机上没有 OCR（无 tesseract / pytesseract，node_modules 里也没有），
+    // 装一套等于给门禁加一个不可复现的外部件。这样够用的理由：截图在这台机上是**确定性**的
+    // ——同一页面同一浏览器连跑两遍，四张 PNG 的 SHA-256 完全相同（回执里有那两次的原文）。
+    // 于是「图里那句话对不对」有个比 OCR 更硬的判法：**已提交的图必须等于现在渲出来的图**。
+    // 图由页面文字画出；页面改了、图没跟着改，这里立刻红。这是像素层，不是源码层。
+    // 上一版正是栽在这：同一提交里页面写对了，图还是旧的（第 ⑥ 条仍写「趾端 x3950」）。
+    say('证据图：六张已提交 PNG 必须与现在渲出来的一致');
+    const shootFigure = async name => page.locator('figure').screenshot({ path: path.join(out, name) });
+    const RESET = async () => {
+      await page.evaluate(() => {
+        for (const el of document.querySelectorAll('input[data-param]')) {
+          el.value = el.defaultValue;
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      });
+      await page.waitForTimeout(150);
+    };
+    await RESET();
+    await shootFigure('05-假设-默认.png');
+    await setParam('sideSkin', 200);
+    await setParam('rearSkin', 300);
+    await page.waitForTimeout(150);
+    await shootFigure('06-假设-侧围200尾壁300.png');
+    await RESET();
+
+    const evidenceDir = new URL('evidence/2026-11-29-4460/v34/', root);
+    const { createHash } = await import('node:crypto');
+    const sha256 = async path => createHash('sha256').update(await fs.readFile(path)).digest('hex');
+    const images = {};
+    const stale = [];
+    for (const name of ['05-假设-默认.png', '06-假设-侧围200尾壁300.png', 'desktop.png', 'desktop-figure.png', 'phone.png', 'phone-figure.png']) {
+      images[name] = { rendered: await sha256(path.join(out, name)) };
+      images[name].committed = await sha256(new URL(name, evidenceDir)).catch(() => null);
+      if (images[name].committed !== images[name].rendered) {
+        stale.push(`${name}（已提交 ${String(images[name].committed).slice(0, 12)} vs 现渲 ${images[name].rendered.slice(0, 12)}）`);
+      }
+    }
+    assert.deepEqual(stale, [], `证据图与页面不一致（读者按 README 点进来先看图、后看字）：${stale.join('；')}`);
+
     await fs.writeFile(path.join(out, 'measurements.json'), JSON.stringify({
       data: committed, provenance, inputs: inputs.map(i => ({ key: i.key, tag: i.tag })),
-      base, loaded: { thick, deep, upright }, printInfo, printed, narrow, bands, errors,
+      base, loaded: { thick, deep, upright }, printInfo, printed, narrow, bands, errors, images,
     }, null, 2) + '\n');
     console.log(`通过：v27 导出逐项一致、假设全为虚线+斜线、图上无门、输入全标来源、滑块真改结论、打印比例不变形、文字不压不叠、320 与 661–900 px；${out}`);
   } finally { await browser.close(); }
