@@ -1,23 +1,29 @@
 // 无头渲染 + 几何测量：把蓝图 HTML 渲染成 PNG，并把 SVG 里每个图元的包围盒反算回"世界毫米"。
-// 用法: node scripts/render.mjs <file.html> [outdir=/var/tmp/mycar-render]
+// 用法: node scripts/render.mjs <file.html> [outdir]；省略时新建仓内 .tmp/render-*
 //
 // 依赖不写死：Playwright / Chromium 由 ./lib/playwright.mjs 发现。
 //   PLAYWRIGHT_MODULE=/abs/path/node_modules/playwright   CHROME=/abs/path/chrome
 //   什么都不给则依次找本仓库 node_modules、Playwright 自带下载、常见缓存目录、PATH。
 // 退出码：0 = 全部断言通过，1 = 判据/断言失败或页面报错，2 = 环境不可用（浏览器起不来）。
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { launchChromium, runGuarded, EXIT } from './lib/browser.mjs';
 import { renderEndpoints } from './render-endpoints.mjs';
+import { renderBunkPath } from './render-bunk-path.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 
 const file = path.resolve(process.argv[2] || '蓝图-v21.html');
-const outdir = process.argv[3] || '/var/tmp/mycar-render';
 if (!fs.existsSync(file)) {
   console.error(`找不到文件：${file}\n用法: node scripts/render.mjs <file.html> [outdir]`);
   process.exit(EXIT.fail);
 }
+const outdir = process.argv[3] || (() => {
+  const scratch = fileURLToPath(new URL('../.tmp/', import.meta.url));
+  fs.mkdirSync(scratch, { recursive: true });
+  return fs.mkdtempSync(path.join(scratch, 'render-'));
+})();
 fs.mkdirSync(outdir, { recursive: true });
+if (!process.argv[3]) console.log('渲染产物：', outdir);
 
 // v11：DOM 按钮选择器；v12：直接给 MY.set 的参数/状态补丁
 const MODES = [
@@ -37,6 +43,11 @@ await runGuarded(async () => {
     // 离线：只允许 file:，任何出网请求直接掐断（也顺便证明页面不偷偷联网）。
     await p.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
     await p.goto(pathToFileURL(file).href);
+
+    if (path.basename(file) === '上铺通路-v28.html') {
+      await renderBunkPath(p, file, outdir, errors);
+      return;
+    }
 
     const engine = await p.evaluate(() =>
       typeof window.MY?.derive === 'function' ? 'layers'

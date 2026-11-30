@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "verify": "node scripts/verify-face-v21.mjs",
-    "render": "node scripts/render.mjs 蓝图-v22.html /var/tmp/mycar-4460-v22",
+    "render": "node scripts/render.mjs 蓝图-v22.html",
     "env": "node scripts/lib/playwright.mjs",
     "check:docs": "node scripts/check-doc-links.mjs",
     "analyse:swivel": "node scripts/analysis/swivel.mjs",
