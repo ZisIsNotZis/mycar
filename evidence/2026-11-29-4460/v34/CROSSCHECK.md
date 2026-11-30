@@ -133,10 +133,60 @@ ENV_UNAVAILABLE：v27-broken.html 的脚本没能执行（第 117 行附近）�
 - Node v24.22.3，无 `node_modules` 依赖（`node:vm` 是内置）。全程零 Chromium。
 - 唯一网络动作是 `git ls-remote`，原文见 §6。
 
-## 6. 远端身份（推前 / 推后各读一次，原文照贴）
+## 6. 远端身份（原文照贴）
 
-推前：
+这次只有一个提交，所以「推前」与「推后」是同一个分支的两次读。
+
+推前（`9c84d5f`，也就是上一版发布头）：
 ```
 9c84d5ff5d68c74056a074f6c373803def8ee166	refs/heads/cand-v34-night-exit
 9c84d5ff5d68c74056a074f6c373803def8ee166	refs/heads/master
 ```
+
+推送（fast-forward，无 force）：
+```
+To ssh://github.com/ZisIsNotZis/mycar.git
+   9c84d5f..6ac2dfb  HEAD -> cand-v34-night-exit
+   9c84d5f..6ac2dfb  HEAD -> master
+```
+
+推后，连读两次（这台机上 `ls-remote` 有「空输出 + rc=0」的假阴性，所以每次至少两读）：
+```
+=== READ B
+6ac2dfbd965b364d343c541599e8aaf1a61aa8a1	refs/heads/cand-v34-night-exit
+6ac2dfbd965b364d343c541599e8aaf1a61aa8a1	refs/heads/master
+
+=== READ C
+6ac2dfbd965b364d343c541599e8aaf1a61aa8a1	refs/heads/cand-v34-night-exit
+6ac2dfbd965b364d343c541599e8aaf1a61aa8a1	refs/heads/master
+```
+
+推前 `git merge-base --is-ancestor 9c84d5f HEAD` rc=0，`git rev-list --count 9c84d5f..HEAD` = 1，所以这是快进。
+
+## 7. 在**推送后的那个提交**上重跑（不是在工作树里）
+
+工作树里跑绿不算数：那里面还有我没提交的 `.tmp` 副本。所以又把 `6ac2dfb` 用
+`git archive` 导到 `/var/tmp/v34-verify`，在干净导出里跑：
+
+```
+$ cd /var/tmp/v34-verify && node scripts/check-pose-anchor.mjs; echo RC=$?
+…（与 §1 同一张表，五项全绿）
+判定：PASS —— A（脚端定位）与 B（页面↔数据同一帧）都成立。
+RC=0
+```
+
+然后只改导出里的页面（`footX=d.bed.x0` → `+120`，数据不动），同一个入口：
+
+```
+$ sed -i 's/const footX=d.bed.x0, ankleX/const footX=d.bed.x0+120, ankleX/' 蓝图-v27.html
+$ node scripts/check-pose-anchor.mjs; echo RC=$?
+  foot           14.02                  82.2                   否
+判定：FAIL —— 页面算出的 bedFit 与已提交数据不一致：x   [lo, hi]、used、foot、tail。…
+RC=1
+```
+
+两个方向都在发布提交本身上成立，不是只在我调脚本的那个工作树里成立。
+在干净导出里它不需要 `node_modules`、不需要 Chromium、不需要网络。
+
+临时目录 `/var/tmp/v34-verify`、`/var/tmp/v34-data-head.mjs`、`/var/tmp/v27-wording.html`
+与工作树 `.tmp/v34-consistency` 都在跑完后删掉了；三个既有的 `.tmp/v28-path|v29-path|v30-path` 未动。
