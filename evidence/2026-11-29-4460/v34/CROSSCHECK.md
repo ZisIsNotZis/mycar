@@ -163,10 +163,14 @@ To ssh://github.com/ZisIsNotZis/mycar.git
 
 推前 `git merge-base --is-ancestor 9c84d5f HEAD` rc=0，`git rev-list --count 9c84d5f..HEAD` = 1，所以这是快进。
 
-**`6ac2dfb` 是代码提交，不是 master 的尖端。** 它上面还压着一个只改本文件的提交
-（把这份回执从「推前」补成「推前+推送+推后」，并把干净导出上的两跑写进去）。
-所以读远端时看到的是后者的 sha；`6ac2dfb` 是它唯一带着代码的那一级。
-两级的祖先关系与是否快进，用 `git merge-base --is-ancestor 6ac2dfb <尖端>` 现核，不靠这份文档。
+**`6ac2dfb` 是代码提交，不是 master 的尖端。** 它上面压着只改本文件的后续提交
+（写这份回执时是 `f8bc450` 与 `da3c3cd`，但**个数会变**——每修一次这份文件就多一级）。
+所以不要拿「尖端 == `6ac2dfb`」当断言。要看代码到底变没变，用这两条现核，别信这份文档：
+
+```sh
+git log --oneline 6ac2dfb..<尖端>            # 应全是回执/文档
+git diff --stat 6ac2dfb <尖端> -- '*.mjs' '*.html' '*.js' package.json   # 应为空
+```
 
 ## 7. 在**推送后的那个提交**上重跑（不是在工作树里）
 
