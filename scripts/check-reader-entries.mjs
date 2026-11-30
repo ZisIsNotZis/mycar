@@ -126,9 +126,10 @@ const INDEX = [
     end: '## 6. ',
     commit: 'c888a29',
     cmd: `node scripts/check-exit-v34.mjs ${JSON.stringify(gateOut)}`,
-    // 这一版带着 §10.1 撤掉的那条像素断言，所以它自己的 rc 时灵时不灵（页面已经这么写了）。
-    // 判定只能按「页面说的那个非 0 值也算数」，否则这一节会把一个已知不可复现的东西当成判据。
-    expect: [0, 1],
+    // 这一版（c888a29）**没有**像素层判据 —— 那条是 fa35066 才加的
+    // （`git show c888a29:scripts/check-exit-v34.mjs` 里 grep 不到 sha256/已提交/stale）。
+    // 所以这一节按普通 rc=0 判，不寛容。
+    expect: 0,
     gate: true,
   },
   {

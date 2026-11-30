@@ -110,25 +110,26 @@ GATE_RC=0
 原来写的 `cd /var/tmp/v34clean2` 是个当时用过的临时目录，早删了 —— 照抄会 `No such file or directory`，不是你的检出坏了。
 
 ```sh
+```sh
 cd "$(git rev-parse --show-toplevel)"     # 要能看见这个提交
 mkdir -p /var/tmp/v34clean2               # tar 不会替你建目标目录
-# c888a29 是本轮（1–7 节）的收尾提交，但它带着 §10.1 撤掉的那条判据，
-# 所以它的 rc=0 **时灵时不灵**。要稳定复现，改用 §8.5 的 8708c74。
+# c888a29 是本轮（1–7 节）的收尾提交。实测它这一版的 rc=0 是稳定的：
+# 像素层那条判据是下一版 fa35066 才加进去的（`git show c888a29:scripts/check-exit-v34.mjs`
+# 里没有 sha256/已提交/stale），所以这一版没有不可复现的东西。
 git archive c888a29 | tar -x -C /var/tmp/v34clean2
 cd /var/tmp/v34clean2
 TMPDIR=/var/tmp \
 CHROME=~/.cache/hypermaker-chrome/chrome-headless-shell-linux64/chrome-headless-shell \
-PLAYWRIGHT_MODULE=/mnt/d/vibe/mycar/node_modules/playwright \
+PLAYWRIGHT_MODULE=/mnt/d/vibe/mycar/node_modules/playwright/index.mjs \
 node scripts/check-exit-v34.mjs /var/tmp/v34-pub-check
 ```
 
-两个已知坑（都是这一片亲跑的）：
+四个已知坑（都是这一片亲跑的）：
 
-- **`c888a29` 那一版的门禁还带着一条不可复现的断言**：「六张已提交 PNG 必须等于现渲」（理由与实测见 §10.1）。所以上面这条 `rc=0` **依赖巧合**：同一份导出连跑多次，py 合上时绿、合不上时红。要**稳定复现**，用 §8.5 那个已改指的 `8708c74`。
+- **`c888a29` 上没有像素层判据**，所以它稳定绿。**`fa35066` 才有**那条「六张已提交 PNG 必须等于现渲」（理由与实测见 §10.1）—— 要复现那一版的绿，就是碰运气。
 - **换了 Chromium 就可能红**。`CHROME` 指哪一份，像素与部分排版断言就按那一份算；用 `~/.cache/puppeteer/...` 那份跑，可能把不可复现的差异当成 FAIL —— 错的不是图，是浏览器不一样。
 - 没有 `CHROME` / `PLAYWRIGHT_MODULE` 时脚本退 **2**（`ENV_UNAVAILABLE`），不是判据红，也不是绿。
 - `PLAYWRIGHT_MODULE` **必须指到文件**（`…/playwright/index.mjs`）。指目录会 `ERR_UNSUPPORTED_DIR_IMPORT`。
-
 ## 6. 新增三组判据都做过负控
 
 「能过」不等于「会红」。三组新判据各改坏一处再跑，都真的红了，然后复原：

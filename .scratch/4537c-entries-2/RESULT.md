@@ -55,7 +55,7 @@ PASS  CROSSCHECK §7 重跑            rc=0   同上
 PASS  CROSSCHECK §8.7 重跑          rc=0   判定：PASS —— 四条都成立（772 用踝宽、滑块全域追不平、…）
 PASS  CROSSCHECK §8.7 同屏另外两条   rc=0   判定：PASS —— 所有相对链接都存在
 PASS  端点复验 §重跑 v18            rc=0   errors: none（本片新增条目，钉 3c95fcd）
-PASS  RELEASE §5                    rc=0   通过：…（这一版钉 c888a29，见 §3 的说明）
+PASS  RELEASE §5                    rc=0   通过：…（这一版钉 c888a29；它没有像素层判据）
 PASS  RELEASE §8.5                  rc=0   像素层：报告项（2/6 张与现渲不同），不代表可复现性
 TOTAL PASS：7/7 条入口都在各自提交上按页面写的码退出
 ```
@@ -71,7 +71,7 @@ TOTAL PASS：7/7 条入口都在各自提交上按页面写的码退出
 | CROSSCHECK §7 | `node scripts/check-pose-anchor.mjs` | `6ac2dfb` | 0 | PASS |
 | CROSSCHECK §8.7 | `node scripts/analysis/exit-passage.mjs` | `ed70786` | 0 | PASS |
 | CROSSCHECK §8.7 另两条 | `check-pose-anchor && docs-numbers && check-doc-links` | `ed70786` | 0 | PASS |
-| RELEASE §5 | `node scripts/check-exit-v34.mjs <out>` | `c888a29` | 0（也接受 1，见 §3） | PASS |
+| RELEASE §5 | `node scripts/check-exit-v34.mjs <out>` | `c888a29` | 0（严格，不放宽） | PASS |
 | RELEASE §8.5 | `node scripts/check-exit-v34.mjs <out>` | **`8708c74`（改指）** | 0 | PASS |
 | 4460-端点复验 §重跑 v18 | `node scripts/render.mjs 蓝图-v18.html <out>` | **`3c95fcd`（改指）** | 0 | PASS |
 
@@ -103,7 +103,7 @@ RELEASE §8.5  @ fa35066   rc=1  判定：FAIL —— 证据图与页面不一�
 
 - `evidence/…/v34/RELEASE.md`：§8.5 改指 `8708c74`（`fa35066` 的原始输出留作历史并标明其中
   哪一行已被撤掉）；补「不装依赖 → rc=2」「`PLAYWRIGHT_MODULE` 必须指文件」「`8708c74` 在分支上，
-  不在发布头，要先 `git fetch origin cand-4537c-entries`」；§5 标明 `c888a29` 的 rc=0 依赖巧合；
+  不在发布头，要先 `git fetch origin cand-4537c-entries`」；§5 补明「`c888a29` 没有像素层判据（那条是 `fa35066` 才加的），所以它稳定绿」；
   新增 §10（判据变更、三组负控、假绿根因、读者会得到什么、改指理由、v18 实测、仍未验、为何不推 master）。
 - `docs/plan/4460-端点复验.md`：v17/v18 两行入口各钉自己的提交，附实测表；补依赖与 rc=2。
 - `docs/project-status.md`：两处入口补「跳过 `npm ci` 直接 `npm run` 得 rc=2」（实测 `npm run verify` = 2）。
@@ -189,6 +189,13 @@ TOTAL UNKNOWN：0 条得到判定 —— 这不是绿
    承载 / 实车通行 / 抓稳未验。
 
 ## 6. 一处我要说清的自我推翻
+
+**第三处**：我一度写下「`c888a29` 的 rc=0 依赖巧合」，还把这个「时灵时不灵」写成了 INDEX 里一条
+宽容判定（`expect: [0,1]`）。后来去核才发现：**`c888a29` 的门禁里根本没有像素判据**
+（`git show c888a29:scripts/check-exit-v34.mjs` 里 grep 不到 `sha256` / `已提交` / `stale`），
+那条是 `fa35066` 才加的。所以它一直稳定绿，不需要宽容。两处都已改回：INDEX 用严格的
+`expect: 0`，页面 §5 改写为「这一版没有像素判据，所以稳定绿」。宽容一个本来不抖的东西，
+和默认绿是同一类错。
 
 上一份回执写 `check:entries` 6/6 PASS。**那是假绿**：导出目录嵌在仓库里，
 `require.resolve('playwright')` 越过导出目录找到了父仓 `node_modules`；真读者在 `/var/tmp`
