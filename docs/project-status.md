@@ -3,12 +3,13 @@
 > 读这一页只需要知道三件事：**现在验过什么**、**哪些曾经宣称过又撤回了、为什么**、**哪些能自己复跑**。
 > 每一节的「证据」只指向随仓库交付的文件。本轮用于推导数值的离线搜索已收进 [scripts/analysis/](../scripts/analysis/)，可以直接复跑；其余历史工作记录留在 `.scratch/`（v11/v13 时代的部分已入库，本轮临时的探针没有）。
 
-## 0. 版本线：v26 是现在的入口页
+## 0. 版本线：v27 是现在的入口页
 
-从 [蓝图-v26.html](../蓝图-v26.html) 打开当前版本，查看[上铺人体外缘与开口复验](plan/上铺人体包络.md)。旧页面保留原证据与独立复跑入口。
+从 [蓝图-v27.html](../蓝图-v27.html) 打开当前版本，查看[上铺身高与入口复验](plan/上铺身高与入口.md)。旧页面保留原证据与独立复跑入口。
 
 | 页面 | 内容 | 门禁 |
 | --- | --- | --- |
+| `蓝图-v27.html` | 三档参考人体与上下铺为何阻塞，手机可用局部图 | `node scripts/verify-upper-study.mjs`、`node scripts/verify-upper-inset.mjs` |
 | `蓝图-v26.html` | 上铺人体外缘与开口在图、读数和判据中一致，保留两层净空 | `node scripts/verify-upper-envelope.mjs` |
 | `蓝图-v25.html` | 两层净空与冲突的历史对照 | `verify:decks`、`neg:decks`、`evidence:v25` |
 | `蓝图-v24.html` | 三个停稳端点 + 大床 + 状态之间 + `C25·转身`；被参数压成 0 长的件有独立提示 | `verify:swivel`、`verify:transition-fixes`、`verify:degenerate`、`verify:bed`、`verify` |

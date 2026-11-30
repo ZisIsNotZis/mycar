@@ -25,7 +25,9 @@
     "neg:transition": "node scripts/neg-transition-v23.mjs",
     "verify:decks": "node scripts/verify-two-decks-v25.mjs",
     "neg:decks": "node scripts/neg-two-decks-v25.mjs",
-    "evidence:v25": "node scripts/evidence-v25.mjs"
+    "evidence:v25": "node scripts/evidence-v25.mjs",
+    "verify:upper-study": "node scripts/verify-upper-study.mjs",
+    "verify:upper-inset": "node scripts/verify-upper-inset.mjs"
   },
   "devDependencies": {
     "playwright": "1.65.1"

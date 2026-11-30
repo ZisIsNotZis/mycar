@@ -16,10 +16,10 @@ No install, no dependencies, no build step — the whole tool is one HTML file:
 ```bash
 git clone https://github.com/ZisIsNotZis/mycar.git
 cd mycar
-xdg-open 蓝图-v26.html        # macOS: open 蓝图-v26.html
+xdg-open 蓝图-v27.html        # macOS: open 蓝图-v27.html
 ```
 
-> Open **`蓝图-v26.html`**. Select `紧凑 4460` and `升顶` to see the upper bunk occupied with two people seated below. The page shows the current reference body's outline, its clearance to both ends of the opening, and the headroom on both levels. `升顶站立` stows the bunk. [Upper-bunk checks and touch replay](docs/plan/上铺人体包络.md)
+> Open **`蓝图-v27.html`**, then select `紧凑 4460` and `升顶`. Try the three reference heights to see the upper-bunk outline and headroom change. The narrow-screen opening diagram shows where the deck blocks both directions. `升顶站立` stows the deck and shows standing headroom. [Upper-bunk study](docs/plan/上铺身高与入口.md)
 
 That is the whole product; nothing to install. The headless verification gates in **Develop** additionally need Node and Playwright.
 
@@ -39,7 +39,8 @@ Select `紧凑 4460` → `常规` (regular seating) → `升顶站立` (pop-top 
 ## Architecture
 
 ```
-蓝图-v26.html            current entry: upper-bunk outline, opening and two-level clearance
+蓝图-v27.html            current entry: reference stature and upper-bunk access study
+蓝图-v26.html            preserved opening-clearance comparison
 蓝图-v25.html            preserved comparison for the two-level clearance study
 蓝图-v24.html            seated-turn check C25·转身 and zero-length-body handling
 蓝图-v23.html            readable transitions (D71), kept so its evidence stays reproducible
