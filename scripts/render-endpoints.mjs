@@ -70,8 +70,10 @@ export async function renderEndpoints(page, file, outdir, errors) {
     });
     check('其它预设不冒充已验收，默认标签是派生 5000 且不更换机构',()=>{
       // v22（D70）：大床/大床观影/小床/小床观影 现在都是端点，不再是「未纳入验收」的样板。
-      // 用「升顶」（popUp=1、未放平）当这个样板：它确实还没验。
-      assert.match(at('4460-6').status,/未纳入本轮验收/);
+      // 有两层判据的版本单列「停稳 · 两层」；两层净空不是上下铺路径端点。
+      const pop=at('4460-6');
+      assert.match(pop.status,pop.checks.some(c=>c.id==='C26·两层')?/停稳 · 两层：/:/未纳入本轮验收/);
+      assert.doesNotMatch(pop.status,/本路径端点/);
       assert.match(at('4460-2').status,/本路径端点：大床/);
       assert.match(at('4460-3').status,/本路径端点：大床观影/);
       assert.equal(at('default-from-stand').layout,'默认 5000');

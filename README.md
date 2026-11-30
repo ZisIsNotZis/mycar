@@ -16,10 +16,10 @@ No install, no dependencies, no build step — the whole tool is one HTML file:
 ```bash
 git clone https://github.com/ZisIsNotZis/mycar.git
 cd mycar
-xdg-open 蓝图-v25.html        # macOS: open 蓝图-v25.html
+xdg-open 蓝图-v27.html        # macOS: open 蓝图-v27.html
 ```
 
-> Open **`蓝图-v25.html`**. Select `紧凑 4460` and `升顶` to see the upper bunk occupied with two people seated below. The page reports both clearances. `升顶站立` stows the bunk and shows the standing configuration. [Two-level layout and checks](docs/plan/两层露营.md)
+> Open **`蓝图-v27.html`** and select `紧凑 4460` → `升顶`. Change the upper-bunk reference stature above the drawing and expand `上下铺入口` to see why the fitted deck blocks access in both directions. `升顶站立` stows the deck but leaves no upper berth to climb onto. [Stature comparisons, access limits, and checks](docs/plan/上铺身高与入口.md)
 
 That is the whole product; nothing to install. The headless verification gates in **Develop** additionally need Node and Playwright.
 
@@ -39,7 +39,9 @@ Select `紧凑 4460` → `常规` (regular seating) → `升顶站立` (pop-top 
 ## Architecture
 
 ```
-蓝图-v25.html            current entry: upper bunk and seated clearance below the bunk
+蓝图-v27.html            current entry: upper-bunk stature and access study
+蓝图-v26.html            drawn longitudinal body envelope for the upper bunk
+蓝图-v25.html            upper bunk and seated clearance below the bunk
 蓝图-v24.html            seated-turn check C25·转身 and zero-length-body handling
 蓝图-v23.html            readable transitions (D71), kept so its evidence stays reproducible
 蓝图-v22.html            big bed becomes an endpoint; C3·躺姿 can go red
