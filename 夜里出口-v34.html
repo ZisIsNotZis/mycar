@@ -114,17 +114,7 @@ footer{margin-top:22px;font-size:.88rem;color:var(--soft)}
 </table>
 </section>
 
-<section class="limit" aria-labelledby="boundary">
-<h2 id="boundary">这一页的边界</h2>
-<ul>
-<li><b>承载未验</b>：尾仓、可翻件、床面都没有承重数据，能不能踩上去这一页一个字都没说。</li>
-<li><b>实车通行未验</b>：所有门的尺寸都是假设；图上带斜线的块是空腔，不是门。</li>
-<li><b>抓稳未验</b>：没有任何扶手、拉手或抓握点的模型。</li>
-<li>没有碰撞求解：图上是平面投影与净距相减，不是三维碰撞。</li>
-<li>侧向只算「还剩多宽」，不算开门扫掠；尾向只算「还差多少」，不算跨步。</li>
-<li>v33 的六处收尾（注脚同帧说明、图例分开、去掉截断高度、页脚对齐、阈值 0.5 px、给 SVG 写固有高度）已并入本片；本片新增<b>打印不变形</b>判据：SVG 固有高宽比 = viewBox 比例。</li>
-</ul>
-</section>
+
 
 <section class="tight" id="placement" aria-labelledby="place-h">
 <h2 id="place-h">东西放哪：这一帧只有两处能试</h2>
@@ -149,6 +139,18 @@ footer{margin-top:22px;font-size:.88rem;color:var(--soft)}
 <li><b>门的开启扫掠</b>（外摆或滑移占用的外部空间）：来源 = 铰链位置或滑轨长度。本页完全没算扫掠，车外有没有空间开门也没有数。</li>
 <li><b>座椅靠背的横向宽度</b>（就是图上 ③ 那条点线）：来源 = 座椅总成图纸。它决定后脚坑里被直背压住的那一段到底是不是过道。</li>
 </ol>
+</section>
+
+<section class="limit" aria-labelledby="boundary">
+<h2 id="boundary">这一页的边界</h2>
+<ul>
+<li><b>承载未验</b>：尾仓、可翻件、床面都没有承重数据，能不能踩上去这一页一个字都没说。</li>
+<li><b>实车通行未验</b>：所有门的尺寸都是假设；图上带斜线的块是空腔，不是门。</li>
+<li><b>抓稳未验</b>：没有任何扶手、拉手或抓握点的模型。</li>
+<li>没有碰撞求解：图上是平面投影与净距相减，不是三维碰撞。</li>
+<li>侧向只算「还剩多宽」，不算开门扫掠；尾向只算「还差多少」，不算跨步。</li>
+<li>v33 的六处收尾（注脚同帧说明、图例分开、去掉截断高度、页脚对齐、阈值 0.5 px、给 SVG 写固有高度）已并入本片；本片新增<b>打印不变形</b>判据：SVG 固有高宽比 = viewBox 比例。</li>
+</ul>
 </section>
 
 <footer>驻车概念，只比较静态几何。方法与复跑：<a href="docs/plan/夜间出口.md">夜间出口 · 紧凑 4460</a>，上游 <a href="docs/plan/单人过夜.md">单人过夜</a>。</footer>
