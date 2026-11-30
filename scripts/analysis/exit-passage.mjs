@@ -112,23 +112,57 @@ const footMinusShoulder = p.ankleLat < 0 ? 0 : MY.AN.torsoW / 2 - p.ankleLat;
    页面上踝宽的滑块上限是 120 > 115，所以这个翻转在页面里是**可达到的**。 */
 const flipsAt = MY.AN.torsoW / 2;
 
-/* ── ③ 真正要过的是「人 + 净空」 ──────────────────────────────────── */
+/* ── ③ 真正要过的是「人 + 净空」 ────────────────────────────────────
+   判据是一段**会被执行的源码**，不是一句供人阅读的说明：下面几个字符串既被 vm 求值、
+   又由同一个字符串打印。想改判据只能改字符串，改不动「印出来的那句话」与「算出来的数」
+   之间的对应 —— 因为印出来的正是拿去算的那一串（上一版就是两处各写一遍，于是分家了）。 */
+const CRIT = {
+  need: '人宽 + knG',                                      // 过道净宽门槛
+  aisle: 'W / 2 - 侧围 - 床宽 / 2',                        // 床居中：两侧各留一条
+  aisleOneSide: 'W - 侧围 - 床宽',                         // 床靠一侧：只留一边过人
+  bedMax: 'W - 2 * 侧围 - 2 * (人宽 + knG)',               // 上式 ≥ 门槛 对 床宽 的解
+  bedMaxOneSide: 'W - 侧围 - (人宽 + knG)',                // 靠一侧那条的解
+};
+/* 一个字符都不换：打印出来的必须就是拿去求值的那串。
+   为了好看把 - 改成 −、* 改成 ×，等于又把「印出来的」和「算的」分成两串 ——
+   读者复制下来根本求不了值（U+2212 不是减号，vm 会直接抛）。 */
+const display = s => s;
+/* 判据里只要出现一个排版用的符号（U+2212 之类），vm 会抛；抛就是判据红、rc=1，
+   不是「算不出来就跳过」。这里把 SyntaxError 直接记成一条判据失败。 */
+const CRIT_SYNTAX = [];
+const ev = (src, scope) => {
+  try { return vm.runInNewContext(src, scope); }
+  catch (e) {
+    CRIT_SYNTAX.push(`${src} —— ${e.message}`);
+    return NaN;
+  }
+};
+const plug = (src, vars) => src.replace(/[A-Za-z_\u4e00-\u9fff]+/g, t => (t in vars ? String(vars[t]) : t));
+
 const bodyW = MY.AN.torsoW;                 // v27 真值
 const clearance = MY.P.knG;                 // v27 真值：仓库统一的净空门槛
-const needPassage = bodyW + clearance;
+const sym = (W = V.W, 侧围 = p.sideSkin) => ({ W, 侧围, 人宽: bodyW, knG: clearance });
+const needPassage = ev(CRIT.need, sym());
 
 /* ── ④ 决定性阈值：床多宽，侧边才留得下人 ────────────────────────────
-   过道（一侧） = W/2 − 侧围 − 床宽/2，要求 ≥ 人宽/2 + knG。
-   解出 bedW ≤ W − 2·侧围 − 2·(人宽/2 + knG) = W − 2·侧围 − (人宽 + 2·knG)。
-   这条只用 v27 的内宽与人体、以及仓库的 knG：它**不需要**本车的门尺寸。 */
-/* 两种摆法，差 350 mm，结论完全不同 —— 写文档时必须说清是哪一种：
-   居中：床沿 z 向居中，两侧各留一条 → 过道 = W/2 − 侧围 − 床宽/2；
-   靠一侧：床靠一边，只留另一边过人 → 过道 = W − 侧围 − 床宽。 */
-const bedMax = (W, skin) => W - 2 * skin - 2 * (bodyW + clearance);
-const bedMaxOneSide = (W, skin) => W - skin - (bodyW + clearance);
-const aisleFor = (bedW, skin = p.sideSkin) => V.W / 2 - skin - bedW / 2;
-const aisleOneSide = (bedW, skin = p.sideSkin) => V.W - skin - bedW;
+   两种摆法，差 350 mm，结论完全不同 —— 写文档时必须说清是哪一种。
+   下面四个函数全部由 CRIT 里的字符串求值得到；不再另手抄一遍代数。 */
+const aisleFor = (bedW, skin = p.sideSkin) => ev(CRIT.aisle, { ...sym(V.W, skin), 床宽: bedW });
+const aisleOneSide = (bedW, skin = p.sideSkin) => ev(CRIT.aisleOneSide, { ...sym(V.W, skin), 床宽: bedW });
+const bedMax = (W = V.W, skin = p.sideSkin) => ev(CRIT.bedMax, sym(W, skin));
+const bedMaxOneSide = (W = V.W, skin = p.sideSkin) => ev(CRIT.bedMaxOneSide, sym(W, skin));
 const bedMaxDefault = bedMax(V.W, p.sideSkin);
+
+/* 判据的逆解：直接在 aisleFor / aisleOneSide 上二分，不经过代数解。
+   它和 bedMax() 必须落在同一点上，否则「印出来的代数式」不是「这段判据的解」。 */
+const solveMax = (f, lo = 0, hi = V.W) => {
+  let a = lo, b = hi;
+  for (let i = 0; i < 200; i++) {
+    const m = (a + b) / 2;
+    if (f(m) >= needPassage) a = m; else b = m;
+  }
+  return (a + b) / 2;
+};
 
 /* ── 结构性事实：solid 有没有 z 向范围 ─────────────────────────────── */
 const solidsNoZ = V.solids.every(s => !('z' in s) && !('z0' in s));
@@ -146,17 +180,22 @@ const out = {
     最窄一格: narrowest,
   },
   通道: { 人体宽: bodyW, 净空门槛: clearance, 需要通道宽: needPassage,
-    说明: '过道净宽 ≥ 人宽 + knG 才通得过；这与「壁边还剩多少」是不同的量' },
+    说明: `过道净宽 ≥ ${CRIT.need} 才通得过；这与「壁边还剩多少」是不同的量` },
   床宽上限: {
-    居中: { mm: R(bedMaxDefault), 公式: 'W − 2×侧围 − 2×(人宽 + knG)' },
-    靠一侧: { mm: R(bedMaxOneSide(V.W, p.sideSkin)), 公式: 'W − 侧围 − (人宽 + knG)' },
-    说明: '两种摆法差 350 mm；写结论时必须说清是哪一种',
+    /* 公式一律从 CRIT 取：这是给别的脚本读的那份，抄一遍就又多一处会分家的地方。 */
+    居中: { mm: R(bedMaxDefault), 公式: CRIT.bedMax },
+    靠一侧: { mm: R(bedMaxOneSide(V.W, p.sideSkin)), 公式: CRIT.bedMaxOneSide },
   },
   公开对照: PUBLIC,
   solids: { 只有这些键: zKeys, 无z向范围: solidsNoZ },
 };
 
 const problems = [];
+/* 判据串在派生出 needPassage / bedMaxDefault 时就求过值了。若其中有排版符号，
+   那些值会是 NaN，而 NaN 参与的比较**全都是 false** —— 会静默变绿。先在这里一次说清。 */
+for (const s of new Set(CRIT_SYNTAX)) {
+  problems.push(`判据串不能求值（运算符写成了排版符号）：${s}`);
+}
 for (const k of Object.keys(M.DEFAULTS)) {
   if (!html.includes(`data-param="${k}"`)) continue;   // 有些默认值（如 w/h）属于放物那张表
   if (sliderDefault(k) !== M.DEFAULTS[k]) {
@@ -188,7 +227,7 @@ if (!PUBLIC.every(v => v.侧门洞宽 >= needPassage)) {
 if (!(bedMaxDefault < V.W && bedMaxDefault > 0)) {
   problems.push(`床宽上限 ${R(bedMaxDefault)} 不在 (0, ${V.W}) 内 —— 阈值公式与当前假设不符`);
 }
-/* 自证：把解出来的床宽上限代回，过道必须正好等于需要通道。少了这一条，
+/* 自证一：把解出来的床宽上限代回，过道必须正好等于需要通道。少了这一条，
    这个公式写错一个 2 也不会有人发现（第一版就错成了 1330 —— 那时过道只剩 165）。 */
 if (Math.abs(aisleFor(bedMaxDefault) - needPassage) > 0.5) {
   problems.push(`床宽上限 ${R(bedMaxDefault)} 代回过道 ${R(aisleFor(bedMaxDefault))}，与需要通道 ${needPassage} 不等 —— 阈值公式写错了`);
@@ -197,6 +236,58 @@ const oneSideDefault = bedMaxOneSide(V.W, p.sideSkin);
 if (Math.abs(aisleOneSide(oneSideDefault) - needPassage) > 0.5) {
   problems.push(`靠一侧摆法的床宽上限 ${R(oneSideDefault)} 代回过道 ${R(aisleOneSide(oneSideDefault))}，与需要通道 ${needPassage} 不等`);
 }
+
+/* 自证二：把**印出来的那串**（CRIT 原文里把符号换成数）单独求值，必须等于实际用的那个数。
+   这一条绑的是「读者看到的代数式」与「代码算的值」；上一版这两样是各写一遍的。 */
+const plugEq = (src, vars, got, what) => {
+  const text = plug(src, vars);
+  const before = CRIT_SYNTAX.length;
+  const v = ev(text, {});
+  if (CRIT_SYNTAX.length > before) {
+    /* 算不出来必须红，不能当成「不等于」或「NaN 不大于 0.5」混过去：
+       U+2212（−）不是减号，一旦被写进 CRIT，这一条原本会静默放行。 */
+    const e = CRIT_SYNTAX.at(-1);
+    problems.push(`${what}：印出来的「${text}」根本不能求值（${e.split(' —— ').at(-1)}）—— 判据里的运算符必须是真的 - * /，不是全角或排版用的符号`);
+    return;
+  }
+  if (!Number.isFinite(v) || Math.abs(v - got) > 0.5) {
+    problems.push(`${what}：把「${text}」代进去算得 ${Number.isFinite(v) ? R(v) : String(v)}，与实际用的 ${R(got)} 不等 —— 印出来的式子不是算的那条`);
+  }
+};
+plugEq(CRIT.need, sym(), needPassage, '过道门槛');
+plugEq(CRIT.aisle, { ...sym(), 床宽: bedMaxDefault }, aisleFor(bedMaxDefault), '过道式子');
+plugEq(CRIT.aisleOneSide, { ...sym(), 床宽: oneSideDefault }, aisleOneSide(oneSideDefault), '靠一侧过道式子');
+plugEq(CRIT.bedMax, sym(), bedMaxDefault, '床宽上限式子');
+plugEq(CRIT.bedMaxOneSide, sym(), oneSideDefault, '靠一侧床宽上限式子');
+
+/* 自证三：不走代数解，直接在判据上二分，必须落在同一个上限上。
+   这一条绑的是「印出来的代数式」与「它声称要解的那条不等式」；
+   第一版少一个 2 时，代数式 1330 与二分 1100 会在这里分开（那时判据实际用的是 165）。 */
+const solvedCenter = solveMax(aisleFor);
+if (Math.abs(solvedCenter - bedMaxDefault) > 0.5) {
+  problems.push(`判据「${CRIT.aisle} ≥ ${CRIT.need}」二分出的上限 ${R(solvedCenter)} ≠ 印出来的代数解 ${R(bedMaxDefault)} —— 代数式不是这条判据的解`);
+}
+const solvedOneSide = solveMax(aisleOneSide);
+if (Math.abs(solvedOneSide - oneSideDefault) > 0.5) {
+  problems.push(`靠一侧判据「${CRIT.aisleOneSide} ≥ ${CRIT.need}」二分出的上限 ${R(solvedOneSide)} ≠ 印出来的代数解 ${R(oneSideDefault)}`);
+}
+
+/* 自证四：结构门 —— 打印判据的那一行不许自己写死判据。
+   上一版的缺陷正是「印出来的一句」与「算的一句」各写一遍然后分家；
+   这条门读本文件自己的源码，凡是在 console.log 里出现判据字样、却没有走 CRIT/fmt 的行，一律点名。 */
+const selfPath = fileURLToPath(import.meta.url);
+const selfSrc = await fs.readFile(selfPath, 'utf8');
+/* 逐行扫：既认 LF 也认 CRLF，否则这份门在别人机器上会静默变成「一行都没扫到」。 */
+const lines = selfSrc.split(/\r?\n/);
+const handWritten = lines
+  .map((line, i) => [i + 1, line])
+  .filter(([, line]) => line.includes('console.log')
+    && (line.includes('要求') || line.includes('人宽'))
+    && !line.includes('display(CRIT'));
+for (const [n, line] of handWritten) {
+  problems.push(`第 ${n} 行把判据写死在打印里（应改用 display(CRIT.x)）：${line.trim().slice(0, 80)}`);
+}
+
 
 if (process.argv.includes('--json')) console.log(JSON.stringify({ ...out, problems }, null, 1));
 else {
@@ -226,11 +317,14 @@ else {
   console.log(`  ⇒ 最小的一个侧门洞宽 ${minDoor}，是这里需要通道 ${needPassage} 的 ${R(minDoor / needPassage)} 倍。`);
   console.log(`     所以「侧门够不够宽」不是这一页该问的问题；772 与侧门洞宽根本不是同一个量。`);
 
-  console.log(`\n(c) 不依赖本车新数据就能定的阈值：`);
-  console.log(`  过道（一侧）= W/2 − 侧围 − 床宽/2，要求 ≥ 人宽/2 + knG。`);
-  console.log(`  解出：床宽 ≤ ${V.W} − 2×${p.sideSkin} − 2×(${bodyW} + ${clearance}) = ${R(bedMaxDefault)} mm。`);
+  console.log(`
+(c) 不依赖本车新数据就能定的阈值：`);
+  /* 下面每一行印的式子都是 CRIT 里的原字串（只把 - 换成 −、* 换成 ×），
+     与上面拿去求值的是同一串；读者看到的代数式不可能是另写的一句。 */
+  console.log(`  过道（一侧）= ${display(CRIT.aisle)}，要求 ≥ ${display(CRIT.need)}。`);
+  console.log(`  解出：床宽 ≤ ${plug(display(CRIT.bedMax), sym())} = ${R(bedMaxDefault)} mm。`);
   console.log(`  代入核对：床宽 ${R(bedMaxDefault)} 时单侧过道 ${R(aisleFor(bedMaxDefault))} = 需要通道 ${needPassage}。`);
-  console.log(`  若改成床靠一侧、只留另一边过人：床宽 ≤ ${V.W} − ${p.sideSkin} − (${bodyW} + ${clearance}) = ${R(oneSideDefault)} mm`);
+  console.log(`  若改成床靠一侧、只留另一边过人：床宽 ≤ ${plug(display(CRIT.bedMaxOneSide), sym())} = ${R(oneSideDefault)} mm`);
   console.log(`    两者差 ${R(oneSideDefault - bedMaxDefault)} mm —— 写结论必须说清是哪一种摆法。`);
   for (const bw of [1100, 1200, 1380, 1400, 1450, 1500, 1800]) {
     console.log(`    床宽 ${String(bw).padStart(4)} → 居中单侧 ${String(R(aisleFor(bw))).padStart(6)}（${aisleFor(bw) >= needPassage ? '够' : '不够'}` +
