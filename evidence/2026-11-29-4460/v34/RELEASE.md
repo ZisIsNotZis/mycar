@@ -10,7 +10,8 @@
 | 分支 | `cand-v34-night-exit`（本次新增） |
 | 提交 | `cefbfcd006ea73167bae09bd16008baf9bc76e8b` |
 | 父提交 | `571dd736b5e4645c586c6f32b83987153262f69e`（已发布的 master） |
-| 发布后 master | `cefbfcd006ea73167bae09bd16008baf9bc76e8b`（快进，`571dd73..cefbfcd`） |
+| 发布后 master | `c888a290d80bb4d9fd3eadde73ab552f4738e970`（快进链 `571dd73..cefbfcd..238d7f6..c888a29`） |
+| 后续两个提交 | `238d7f6`（本回执页 + 计划页链接，只加文档）· `c888a29`（页面顺序：结论排到「边界」之前） |
 
 **这是一次快进，不是 force。** 推 master 前先用 `git merge-base --is-ancestor 571dd73 cefbfcd` 核过，
 `git rev-list --count 571dd73..cefbfcd` = 1，因此发布历史没有被改写。旧分支 `cand-v30-floor-path`
@@ -24,7 +25,7 @@ rejected（non-fast-forward），我没有 force，而是把修正后的提交�
 571dd736b5e4645c586c6f32b83987153262f69e	refs/heads/master
 ```
 
-推后（SSH，两次，相隔约 10 s；原文照贴，未改一字）：
+首次推送后（SSH，两次，相隔约 10 s；原文照贴）：
 ```
 === READ A
 cefbfcd006ea73167bae09bd16008baf9bc76e8b	refs/heads/cand-v34-night-exit
@@ -37,7 +38,18 @@ cefbfcd006ea73167bae09bd16008baf9bc76e8b	refs/heads/master
 RC_B=0
 ```
 
-两次读到同一个值。这台机上 `ls-remote` 有「空输出 + rc=0」的假阴性，所以每次都跑两遍再采信。
+两次读到同一个值。后续两次提交（回执页、页面顺序）也是同样的快进与双读；最终两次读数：
+```
+=== READ E
+c888a290d80bb4d9fd3eadde73ab552f4738e970	refs/heads/cand-v34-night-exit
+c888a290d80bb4d9fd3eadde73ab552f4738e970	refs/heads/master
+RC_E=0
+=== READ F
+c888a290d80bb4d9fd3eadde73ab552f4738e970	refs/heads/cand-v34-night-exit
+c888a290d80bb4d9fd3eadde73ab552f4738e970	refs/heads/master
+RC_F=0
+```
+这台机上 `ls-remote` 有「空输出 + rc=0」的假阴性，所以每次都跑两遍再采信。
 
 ## 3. 基线怎么接的（以及为什么不是 cherry-pick）
 
