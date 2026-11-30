@@ -163,6 +163,11 @@ To ssh://github.com/ZisIsNotZis/mycar.git
 
 推前 `git merge-base --is-ancestor 9c84d5f HEAD` rc=0，`git rev-list --count 9c84d5f..HEAD` = 1，所以这是快进。
 
+**`6ac2dfb` 是代码提交，不是 master 的尖端。** 它上面还压着一个只改本文件的提交
+（把这份回执从「推前」补成「推前+推送+推后」，并把干净导出上的两跑写进去）。
+所以读远端时看到的是后者的 sha；`6ac2dfb` 是它唯一带着代码的那一级。
+两级的祖先关系与是否快进，用 `git merge-base --is-ancestor 6ac2dfb <尖端>` 现核，不靠这份文档。
+
 ## 7. 在**推送后的那个提交**上重跑（不是在工作树里）
 
 工作树里跑绿不算数：那里面还有我没提交的 `.tmp` 副本。所以又把 `6ac2dfb` 用
