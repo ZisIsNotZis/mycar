@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>今晚睡哪儿？ · 紧凑 4460 夜间转场</title>
+<style>
+:root{color-scheme:dark;font:16px/1.6 system-ui,sans-serif;--bg:#102126;--surface:#182e34;--line:#3b575c;--ink:#eef5ef;--soft:#bbceca;--mint:#a7e8c0;--gold:#ffd59a;--red:#ffac9e}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}main{width:min(1080px,100% - 28px);margin:auto;padding:24px 0 40px}a{color:var(--mint);text-underline-offset:.22em}h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(2.25rem,6vw,4rem);line-height:1.12;margin:.18em 0 .24em;font-weight:760}h2{font-size:1.35rem;line-height:1.32}h3{font-size:1rem}header{max-width:68ch}header p,.muted{color:var(--soft)}header nav,.caption{font-size:.9rem;color:var(--soft)}.route{display:flex;gap:8px;margin:22px 0 8px;flex-wrap:wrap}.route button{flex:1 1 175px;text-align:left}.route small{display:block;color:inherit}.steps{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}.steps button{min-height:44px;padding-inline:10px;font-size:.86rem}.steps button[aria-current=step]{border-color:var(--mint);color:var(--mint)}button,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;min-height:44px;padding:6px 12px}button:not(:disabled),select{cursor:pointer}button[aria-pressed=true]{background:var(--mint);color:var(--bg);border-color:var(--mint)}button:not(:disabled):hover:not([aria-pressed=true]){border-color:var(--mint)}button:disabled{color:#93aca6}:focus-visible{outline:2px solid var(--gold);outline-offset:2px}.scene{display:grid;grid-template-columns:minmax(270px,1fr) minmax(0,1.18fr);gap:20px;padding:17px;background:var(--surface);border:1px solid var(--line);border-radius:12px}.controls{display:flex;gap:8px;margin-top:12px}.controls button{flex:1}.number{color:var(--soft);font-size:.86rem;font-variant-numeric:tabular-nums;margin-bottom:3px}dl{margin:8px 0 0}dt{font-size:.86rem;font-weight:700;color:var(--soft);margin-top:7px}dd{margin:0}#verdict{color:var(--gold);font-weight:680;margin-top:9px}#verdict[data-blocked=true]{color:var(--red)}#sample{margin-top:12px}#sample:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:8px}#sample select{width:100%}#sample label{display:block;color:var(--soft);font-size:.87rem}svg{width:100%;height:auto;display:block;margin-top:6px;background:#11262c;border-radius:7px}#legend{display:flex;gap:5px 14px;flex-wrap:wrap;color:var(--soft);font-size:.86rem;margin-top:6px}.key::before{content:"";display:inline-block;vertical-align:.08em;width:.72em;height:.72em;margin-right:.45em;background:var(--color);border-radius:2px}.key.outline::before{background:none;border:1px dashed var(--color)}.decision{margin-top:26px}.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:7px}.compare article{border-top:1px solid var(--line);padding-top:8px}.compare p,details{color:var(--soft)}details{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}summary{color:var(--ink);cursor:pointer;min-height:44px;display:list-item;align-content:center}details li+li{margin-top:6px}footer{margin-top:16px;font-size:.9rem;color:var(--soft)}@media(max-width:680px){main{padding-top:16px}.scene{grid-template-columns:1fr;gap:14px;padding:12px}.compare{grid-template-columns:1fr;gap:10px}.route{margin-top:15px}.route button{flex-basis:120px}.steps{margin-bottom:8px;gap:4px}.steps button{padding-inline:7px}}
+</style>
+<main>
+<header>
+<nav aria-label="对照资料"><a href="蓝图-v27.html">紧凑 4460 整车蓝图</a> · <a href="上铺入口-v31.html">上铺入口 v31</a></nav>
+<h1>今晚睡哪儿？</h1>
+<p>从两人对坐出发。先铺下床，腿托会盖住两人共用的后脚坑；先留上铺，就得让出这块地板，但现有证据还不能算多一张可用床。选一个顺序往下走。</p>
+</header>
+<nav class="route" aria-label="夜间路线">
+<button type="button" data-route="lower" aria-pressed="true"><strong>先铺下床</strong><small>试不撤床能否上铺</small></button>
+<button type="button" data-route="upper" aria-pressed="false"><strong>先留上铺</strong><small>保留脚坑，试折踏</small></button>
+</nav>
+<nav class="steps" id="steps" aria-label="选取步骤"></nav>
+<section class="scene" aria-label="转场步骤">
+<div>
+<div aria-live="polite" aria-atomic="true">
+<p class="number" id="stepCount"></p>
+<h2 id="stepTitle"></h2>
+<dl><dt>要挪什么</dt><dd id="move"></dd><dt>谁让位</dt><dd id="handoff"></dd></dl>
+<p id="verdict"></p>
+</div>
+<div class="controls"><button type="button" id="prev">上一步</button><button type="button" id="next">下一步</button></div>
+<div id="sample" hidden><div><label for="height">参考身高</label><select id="height"><option value="1550">1550 mm</option><option value="1750" selected>1750 mm</option><option value="1950">1950 mm</option></select></div><div><label for="shift">站位和试放鞋</label><select id="shift"><option value="-35">向车头 35 mm</option><option value="0" selected>中央标记</option><option value="35">向车尾 35 mm</option></select></div></div>
+</div>
+<figure>
+<figcaption><h3>共用脚区 · 局部俯视</h3><p class="caption">车头在左，横向压缩；只画投影，不是净宽或碰撞判断。</p></figcaption>
+<svg id="plan" role="img" viewBox="0 0 480 230" aria-labelledby="diagramTitle diagramDesc"></svg>
+<div id="legend"></div>
+</figure>
+</section>
+<section class="decision" aria-labelledby="decision">
+<h2 id="decision">清空脚区，换到了什么？</h2>
+<div class="compare">
+<article><h3>今晚只需一个已核对的躺位：先铺下床</h3><p>v27 的 2770 mm 下床核对了一具躺姿。不要把床长当成双人容量；想改去上铺，须先撤下床。</p></article>
+<article><h3>想保留座位和一张上铺：先留脚坑</h3><p>静态目标是上铺躺一人、下层坐人，不是上下两床。折踏只值得留作候选，暂不值得换掉已核对的下床；夜里还得走得下来。</p></article>
+</div>
+<details><summary>下一步用样架决定什么？</summary><ul><li><strong>两人做一次夜间换位：</strong>给脚区物品找临时位置，观察另一人能否在车内让位、门边能否通过、返回会不会再抢脚区。若要反复下车或没有物品落点，先改布局，不调踏步毫米。</li><li><strong>用固定尺寸的踏具＋铺边做往返：</strong>标出 1950 mm 与偏站位的卡点；在合适的安全样架上验证首抓、过口和夜里找下踏。若下撤不能自然完成，不计上铺为床位。</li><li><strong>另验实物安装：</strong>侧壁、中岛、折踏安装与锁止、开口板的承载和护边目前均无证据；只有确认安装面和结构可行，才比较折踏与同脚坑内的陡梯。</li></ul></details>
+</section>
+<footer>驻车概念，只比较静态几何和动作顺序，不是车辆操作说明。<a href="docs/plan/夜间转场.md">基线来源、取舍与复跑</a></footer>
+<noscript>请启用 JavaScript 查看离线转场对照。</noscript>
+</main>
+<script src="assets/v31-entry.js"></script><script src="assets/v32-evening.js"></script>
+</html>

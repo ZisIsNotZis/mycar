@@ -11,6 +11,8 @@ from it and can turn red. Note what the offset *is*: ±225 mm is the seating lay
 
 ## Quick start
 
+**Walk through the evening changeover:** Open [v32 · Evening changeover](夜间转场-v32.html). Compare making the lower bed first with keeping the shared rear footwell available for the proposed upper bunk. See what has to move, where the lower bed blocks the route, and why the fold-out step is still a mock-up candidate rather than a second verified berth.
+
 **Compare access inside the vehicle:** Open [v31 · 上铺入口](上铺入口-v31.html) to compare the existing deck (`原布局`), side-folding steps (`靠边折踏`) and a freestanding lean-to ladder (`独立斜梯`). Change reference stature or position to inspect the first hold, first shoe placement and floor-space footprint. This is a parked envelope study, not a validated ascent or load assessment.
 
 **From floor to top tread (local study):** Open [v30 · 地板到顶踏](上铺通路-v30.html) and use `下一步` (next) to see each foot and hand contact. Choose `缺少中继抓点` (missing intermediate handhold) to see where the model stops. This is a parked concept study, not a real-vehicle climbing guide.
@@ -27,7 +29,7 @@ cd mycar
 xdg-open 蓝图-v27.html        # macOS: open 蓝图-v27.html
 ```
 
-> Open **`蓝图-v27.html`**, then select `紧凑 4460` and `升顶`. Try the three reference heights to see the upper-bunk outline and headroom change. The narrow-screen opening diagram shows where the deck blocks both directions. `升顶站立` stows the deck and shows standing headroom. [Upper-bunk study](docs/plan/上铺身高与入口.md)
+> Open **`蓝图-v27.html`** and select `紧凑 4460` → `升顶`. Change the upper-bunk reference stature above the drawing and expand `上下铺入口` to see why the fitted deck blocks access in both directions. `升顶站立` stows the deck but leaves no upper berth to climb onto. [Stature comparisons, access limits, and checks](docs/plan/上铺身高与入口.md)
 
 That is the whole product; nothing to install. The headless verification gates in **Develop** additionally need Node and Playwright.
 
@@ -47,9 +49,9 @@ Select `紧凑 4460` → `常规` (regular seating) → `升顶站立` (pop-top 
 ## Architecture
 
 ```
-蓝图-v27.html            current entry: reference stature and upper-bunk access study
-蓝图-v26.html            preserved opening-clearance comparison
-蓝图-v25.html            preserved comparison for the two-level clearance study
+蓝图-v27.html            current entry: upper-bunk stature and access study
+蓝图-v26.html            drawn longitudinal body envelope for the upper bunk
+蓝图-v25.html            upper bunk and seated clearance below the bunk
 蓝图-v24.html            seated-turn check C25·转身 and zero-length-body handling
 蓝图-v23.html            readable transitions (D71), kept so its evidence stays reproducible
 蓝图-v22.html            big bed becomes an endpoint; C3·躺姿 can go red

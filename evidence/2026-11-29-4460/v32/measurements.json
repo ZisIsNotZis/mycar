@@ -1,0 +1,1342 @@
+{
+  "reference": {
+    "facing": {
+      "L": 4460,
+      "W": 1800,
+      "floor": 460,
+      "seat": 810,
+      "raised": 2640,
+      "feet": [
+        {
+          "who": "前排",
+          "x": [
+            2176.8874675405737,
+            2336.2491009475707
+          ],
+          "z": [
+            -265,
+            -185
+          ]
+        },
+        {
+          "who": "二排",
+          "x": [
+            2178.607775701357,
+            2337.9717318182247
+          ],
+          "z": [
+            185,
+            265
+          ]
+        }
+      ],
+      "mode": [
+        180,
+        0,
+        90,
+        0
+      ],
+      "roster": [
+        "前排",
+        "二排"
+      ],
+      "drawn": [
+        {
+          "who": "前排",
+          "toe": [
+            2296.2491009475707,
+            500.00290274965647
+          ],
+          "z": -225
+        },
+        {
+          "who": "二排",
+          "toe": [
+            2218.607775701357,
+            500.00285106026513
+          ],
+          "z": 225
+        }
+      ],
+      "frontWell": [
+        1240,
+        1690
+      ],
+      "rearWell": [
+        2050,
+        2460
+      ],
+      "bed": null,
+      "bedUsed": null,
+      "legRest": null,
+      "board": null,
+      "beam": {
+        "x": [
+          2685,
+          2765
+        ],
+        "y": [
+          1840,
+          1900
+        ]
+      },
+      "opening": [
+        1600,
+        4400
+      ],
+      "bunk": null,
+      "gaps": null,
+      "footOverlap": null,
+      "standClear": null,
+      "under": null,
+      "red": [],
+      "status": "本路径端点：对坐 · 两人三维净距 325 mm（大腿×大腿）≥ 50 mm\n\n车长 4460 mm · 靠背到尾仓余量 0 mm · 对坐两人：落定后横位 -225 / 225 mm，三维净距 325 mm（大腿×大腿），门槛 50 mm。横向让开之后两人不再重叠（若强行共面，同一对部位只会剩 -80 mm —— 那就是侧剖里腿叠住的样子）。判据 C3·人人 读同一份落定；横剖见图上方。 转身：朝舱内 63 mm（足×足 @52°）／朝外 325 mm（大腿×大腿 @0°），门槛 50。两侧都过，较紧的一侧余 13 mm。 · 本次切换：前排旋转 → 朝后；前排乘客、二排乘客 仍在车上"
+    },
+    "bed": {
+      "L": 4460,
+      "W": 1800,
+      "floor": 460,
+      "seat": 810,
+      "raised": 2640,
+      "feet": [],
+      "mode": [
+        180,
+        1,
+        0,
+        0
+      ],
+      "roster": [
+        "床面"
+      ],
+      "drawn": [
+        {
+          "who": "床面",
+          "toe": [
+            1745.3213193737342,
+            850
+          ],
+          "z": 0
+        }
+      ],
+      "frontWell": [
+        1240,
+        1690
+      ],
+      "rearWell": [
+        2050,
+        2460
+      ],
+      "bed": [
+        1690,
+        4460
+      ],
+      "bedUsed": 1785.663234181152,
+      "legRest": {
+        "x": [
+          2050,
+          2460
+        ],
+        "y": [
+          770,
+          810
+        ]
+      },
+      "board": null,
+      "beam": {
+        "x": [
+          2685,
+          2765
+        ],
+        "y": [
+          1840,
+          1900
+        ]
+      },
+      "opening": [
+        1600,
+        4400
+      ],
+      "bunk": null,
+      "gaps": null,
+      "footOverlap": null,
+      "standClear": null,
+      "under": null,
+      "red": [],
+      "status": "本路径端点：大床 · 侧剖几何检查通过\n\n车长 4460 mm · 靠背到尾仓余量 0 mm · 本次切换：二排 → 放平 · 可翻件（隔板） → 放平 0°；前排乘客、二排乘客 离开，躺在床上的乘客 就位。"
+    },
+    "raisedBed": {
+      "L": 4460,
+      "W": 1800,
+      "floor": 460,
+      "seat": 810,
+      "raised": 2640,
+      "feet": [],
+      "mode": [
+        180,
+        1,
+        0,
+        1
+      ],
+      "roster": [
+        "站立"
+      ],
+      "drawn": [
+        {
+          "who": "站立",
+          "toe": [
+            2566.368375049828,
+            875.3797830840712
+          ],
+          "z": 0
+        }
+      ],
+      "frontWell": [
+        1240,
+        1690
+      ],
+      "rearWell": [
+        2050,
+        2460
+      ],
+      "bed": [
+        1690,
+        4460
+      ],
+      "bedUsed": null,
+      "legRest": {
+        "x": [
+          2050,
+          2460
+        ],
+        "y": [
+          770,
+          810
+        ]
+      },
+      "board": null,
+      "beam": {
+        "x": [
+          2685,
+          2765
+        ],
+        "y": [
+          1840,
+          1900
+        ]
+      },
+      "opening": [
+        1600,
+        4400
+      ],
+      "bunk": null,
+      "gaps": [
+        [
+          1600,
+          2685
+        ],
+        [
+          2765,
+          4400
+        ]
+      ],
+      "footOverlap": null,
+      "standClear": 1830,
+      "under": null,
+      "red": [],
+      "status": "停稳 · 未纳入本轮验收（二排放平 + 升顶：这是站立态，没有躺姿可判）\n\n车长 4460 mm · 靠背到尾仓余量 0 mm · 本次切换：升顶顶棚 → 升；躺在床上的乘客 离开，站着的乘客 就位 · 站立净空 1830 mm（较 1810 mm 要求多 20 mm）。1750 mm 直立参考头顶余量 80 mm。假人由吊绳定位，不证明自由站稳。"
+    },
+    "board": {
+      "L": 4460,
+      "W": 1800,
+      "floor": 460,
+      "seat": 810,
+      "raised": 2640,
+      "feet": [
+        {
+          "who": "前排",
+          "x": [
+            2176.8874675405737,
+            2336.2491009475707
+          ],
+          "z": [
+            -265,
+            -185
+          ]
+        },
+        {
+          "who": "二排",
+          "x": [
+            2178.607775701357,
+            2337.9717318182247
+          ],
+          "z": [
+            185,
+            265
+          ]
+        }
+      ],
+      "mode": [
+        180,
+        0,
+        90,
+        1
+      ],
+      "roster": [
+        "前排",
+        "二排",
+        "上铺"
+      ],
+      "drawn": [
+        {
+          "who": "前排",
+          "toe": [
+            2296.2491009475707,
+            500.00290274965647
+          ],
+          "z": -225
+        },
+        {
+          "who": "二排",
+          "toe": [
+            2218.607775701357,
+            500.00285106026513
+          ],
+          "z": 225
+        },
+        {
+          "who": "上铺",
+          "toe": [
+            2574.197044036596,
+            1940.0000006875853
+          ],
+          "z": 0
+        }
+      ],
+      "frontWell": [
+        1240,
+        1690
+      ],
+      "rearWell": [
+        2050,
+        2460
+      ],
+      "bed": null,
+      "bedUsed": null,
+      "legRest": null,
+      "board": {
+        "x": [
+          1600,
+          4400
+        ],
+        "y": [
+          1860,
+          1900
+        ]
+      },
+      "beam": {
+        "x": [
+          2685,
+          2765
+        ],
+        "y": [
+          1840,
+          1900
+        ]
+      },
+      "opening": [
+        1600,
+        4400
+      ],
+      "bunk": {
+        "lo": 2534.197044036596,
+        "hi": 4320.301464589876,
+        "ok": true
+      },
+      "gaps": [],
+      "footOverlap": 410,
+      "standClear": null,
+      "under": [
+        99.36084192775229,
+        114.55165747445153
+      ],
+      "red": [],
+      "status": "停稳 · 两层：上铺躺着 1 人，板下坐着 2 人 · 板下净高 1050 mm · 坐得下、站不起来：差 700 mm · 头顶到板底最紧 99 mm · 上铺躯干与头到升顶余 510 mm\n\n上铺参考人体（标称身高 1750 mm，不代表成人体型范围）：当前躺姿外缘长 1786 mm；沿车长落在开口内（车头端余 934.2 mm、车尾端余 79.7 mm）。 车长 4460 mm · 靠背到尾仓余量 0 mm · 本次切换：升顶顶棚 → 升；上铺的乘客 就位。"
+    },
+    "longBoard": {
+      "L": 4460,
+      "W": 1800,
+      "floor": 460,
+      "seat": 810,
+      "raised": 2640,
+      "feet": [
+        {
+          "who": "前排",
+          "x": [
+            2176.8874675405737,
+            2336.2491009475707
+          ],
+          "z": [
+            -265,
+            -185
+          ]
+        },
+        {
+          "who": "二排",
+          "x": [
+            2178.607775701357,
+            2337.9717318182247
+          ],
+          "z": [
+            185,
+            265
+          ]
+        }
+      ],
+      "mode": [
+        180,
+        0,
+        90,
+        1
+      ],
+      "roster": [
+        "前排",
+        "二排",
+        "上铺"
+      ],
+      "drawn": [
+        {
+          "who": "前排",
+          "toe": [
+            2296.2491009475707,
+            500.00290274965647
+          ],
+          "z": -225
+        },
+        {
+          "who": "二排",
+          "toe": [
+            2218.607775701357,
+            500.00285106026513
+          ],
+          "z": 225
+        },
+        {
+          "who": "上铺",
+          "toe": [
+            2374.7712697285433,
+            1944.5763169054826
+          ],
+          "z": 0
+        }
+      ],
+      "frontWell": [
+        1240,
+        1690
+      ],
+      "rearWell": [
+        2050,
+        2460
+      ],
+      "bed": null,
+      "bedUsed": null,
+      "legRest": null,
+      "board": {
+        "x": [
+          1600,
+          4400
+        ],
+        "y": [
+          1860,
+          1900
+        ]
+      },
+      "beam": {
+        "x": [
+          2685,
+          2765
+        ],
+        "y": [
+          1840,
+          1900
+        ]
+      },
+      "opening": [
+        1600,
+        4400
+      ],
+      "bunk": {
+        "lo": 2330.199841157115,
+        "hi": 4320.438296469752,
+        "ok": true
+      },
+      "gaps": [],
+      "footOverlap": 280.19984115711486,
+      "standClear": null,
+      "under": [
+        99.36084192775229,
+        114.55165747445153
+      ],
+      "red": [],
+      "status": "停稳 · 两层：上铺躺着 1 人，板下坐着 2 人 · 板下净高 1050 mm · 坐得下、站不起来：差 700 mm · 头顶到板底最紧 99 mm · 上铺躯干与头到升顶余 484 mm\n\n上铺参考人体（标称身高 1950 mm，不代表成人体型范围）：当前躺姿外缘长 1990 mm；沿车长落在开口内（车头端余 730.2 mm、车尾端余 79.6 mm）。 车长 4460 mm · 靠背到尾仓余量 0 mm。"
+    },
+    "standPreset": {
+      "L": 4460,
+      "W": 1800,
+      "floor": 460,
+      "seat": 810,
+      "raised": 2640,
+      "feet": [
+        {
+          "who": "前排",
+          "x": [
+            1459.4596706187249,
+            1618.66751311925
+          ],
+          "z": [
+            -40,
+            40
+          ]
+        }
+      ],
+      "mode": [
+        0,
+        1,
+        0,
+        1
+      ],
+      "roster": [
+        "前排",
+        "站立"
+      ],
+      "drawn": [
+        {
+          "who": "前排",
+          "toe": [
+            1499.4596706187249,
+            500.00986642933475
+          ],
+          "z": 0
+        },
+        {
+          "who": "站立",
+          "toe": [
+            2566.368375049828,
+            875.3797830840712
+          ],
+          "z": 0
+        }
+      ],
+      "frontWell": [
+        1240,
+        1690
+      ],
+      "rearWell": [
+        2050,
+        2460
+      ],
+      "bed": [
+        2150,
+        4460
+      ],
+      "bedUsed": null,
+      "legRest": {
+        "x": [
+          2150,
+          2460
+        ],
+        "y": [
+          770,
+          810
+        ]
+      },
+      "board": null,
+      "beam": {
+        "x": [
+          2685,
+          2765
+        ],
+        "y": [
+          1840,
+          1900
+        ]
+      },
+      "opening": [
+        1600,
+        4400
+      ],
+      "bunk": null,
+      "gaps": [
+        [
+          1600,
+          2685
+        ],
+        [
+          2765,
+          4400
+        ]
+      ],
+      "footOverlap": null,
+      "standClear": 1830,
+      "under": null,
+      "red": [],
+      "status": "本路径端点：升顶站立 · 侧剖几何检查通过\n\n车长 4460 mm · 靠背到尾仓余量 0 mm · 本次切换：前排旋转 → 朝前（常规） · 二排 → 放平 · 可翻件（隔板） → 放平 0°；二排乘客、上铺的乘客 离开，站着的乘客 就位 · 站立净空 1830 mm（较 1810 mm 要求多 20 mm）。1750 mm 直立参考头顶余量 80 mm。假人由吊绳定位，不证明自由站稳。"
+    }
+  },
+  "projectedFeet": {
+    "前排": {
+      "x": [
+        2176.8870162963867,
+        2336.249017715454
+      ],
+      "z": [
+        -265,
+        -185
+      ]
+    },
+    "二排": {
+      "x": [
+        2178.6080169677734,
+        2337.9720211029053
+      ],
+      "z": [
+        185,
+        265
+      ]
+    }
+  },
+  "flow": {
+    "lowerDay": {
+      "route": "lower",
+      "step": "day",
+      "title": "脚坑现在属于两个人",
+      "move": "先不挪座椅。前排已经转向车尾，前后两人都把脚放在同一个后脚坑。",
+      "handoff": "前排占图上侧，二排占图下侧；这是 v27 落定姿势的足部投影。",
+      "verdict": "后脚坑纵深 410 mm。无论铺哪张床，先让出这块地板。",
+      "blocked": "false",
+      "diagram": "俯视前排座位、共用后脚坑和二排座位。两人足部沿两侧错开。",
+      "layers": [
+        "seat",
+        "seat",
+        "well",
+        "person-front",
+        "person-rear"
+      ],
+      "bounds": {
+        "well": {
+          "x": 156,
+          "y": 34,
+          "width": 164,
+          "height": 180
+        },
+        "person-front": {
+          "x": 206.7548065185547,
+          "y": 97.5,
+          "width": 63.74480056762695,
+          "height": 8
+        },
+        "person-rear": {
+          "x": 207.44320678710938,
+          "y": 142.5,
+          "width": 63.745601654052734,
+          "height": 8
+        },
+        "bed-cover": null,
+        "step-cover": null,
+        "entry-cut": null
+      },
+      "selected": "lower",
+      "currentSteps": 1,
+      "height": null,
+      "shift": null,
+      "prevDisabled": true,
+      "nextDisabled": false
+    },
+    "lowerClear": {
+      "route": "lower",
+      "step": "clear",
+      "title": "两人先把脚收出脚坑",
+      "move": "拿开脚坑里的鞋和散物（如果有），把后脚坑空出来。清空是流程前提，不等于已有收纳位。",
+      "handoff": "前排让出折踏路线的站脚侧，二排让出拟展开踏具的一侧。两人都要离开脚区；谁先、能不能留在车内，模型没给答案。",
+      "verdict": "图上清空只是把脚区交出去；未证明人和物能挪到哪里。",
+      "blocked": "false",
+      "diagram": "共用后脚坑已让出，没有画人或物的去处。",
+      "layers": [
+        "seat",
+        "seat",
+        "well"
+      ],
+      "bounds": {
+        "well": {
+          "x": 156,
+          "y": 34,
+          "width": 164,
+          "height": 180
+        },
+        "person-front": null,
+        "person-rear": null,
+        "bed-cover": null,
+        "step-cover": null,
+        "entry-cut": null
+      },
+      "selected": "lower",
+      "currentSteps": 1,
+      "height": null,
+      "shift": null,
+      "prevDisabled": false,
+      "nextDisabled": false
+    },
+    "bed": {
+      "route": "lower",
+      "step": "bed",
+      "title": "下床铺好，脚坑被盖住",
+      "move": "前排保持朝后，放平二排靠背、放下后方可翻件、伸出腿托。此处列状态变化，不规定机构动作先后。",
+      "handoff": "两人都不能把脚留在腿托跨度里；v27 的下床只核对了一人躺位。",
+      "verdict": "腿托盖满 410 mm 后脚坑；下床纵长 2770 mm。",
+      "blocked": "false",
+      "diagram": "腿托覆盖整段后脚坑。",
+      "layers": [
+        "seat",
+        "seat",
+        "well",
+        "bed-cover"
+      ],
+      "bounds": {
+        "well": {
+          "x": 156,
+          "y": 34,
+          "width": 164,
+          "height": 180
+        },
+        "person-front": null,
+        "person-rear": null,
+        "bed-cover": {
+          "x": 156,
+          "y": 34,
+          "width": 164,
+          "height": 180
+        },
+        "step-cover": null,
+        "entry-cut": null
+      },
+      "selected": "lower",
+      "currentSteps": 1,
+      "height": null,
+      "shift": null,
+      "prevDisabled": false,
+      "nextDisabled": false
+    },
+    "lock": {
+      "route": "lower",
+      "step": "lock",
+      "title": "下床不撤，升顶也不能上铺",
+      "move": "保持下床放平，只升顶。顶升起来了，腿托没有收、上铺板没有搭。",
+      "handoff": "不是再让一个人就能解决：地板起步位置仍被腿托盖住，上面也没有上铺落点。",
+      "verdict": "锁住：脚坑 410 mm 全盖，上铺板不在。模型的站人立在床面，不代表能上铺。",
+      "blocked": "true",
+      "diagram": "腿托覆盖整段后脚坑。",
+      "layers": [
+        "seat",
+        "seat",
+        "well",
+        "bed-cover"
+      ],
+      "bounds": {
+        "well": {
+          "x": 156,
+          "y": 34,
+          "width": 164,
+          "height": 180
+        },
+        "person-front": null,
+        "person-rear": null,
+        "bed-cover": {
+          "x": 156,
+          "y": 34,
+          "width": 164,
+          "height": 180
+        },
+        "step-cover": null,
+        "entry-cut": null
+      },
+      "selected": "lower",
+      "currentSteps": 1,
+      "height": null,
+      "shift": null,
+      "prevDisabled": false,
+      "nextDisabled": false
+    },
+    "undo": {
+      "route": "lower",
+      "step": "undo",
+      "title": "想试上铺，得先把下床撤掉",
+      "move": "收回腿托、竖起后靠背、立回后方可翻件，恢复对坐机构状态再升顶留板。",
+      "handoff": "脚坑重新露出，不等于两人回座；仍须如清脚区那步让位。",
+      "verdict": "撤床只消除这个锁住；原铺板仍把通口盖满，不能直接上铺。",
+      "blocked": "false",
+      "diagram": "共用后脚坑已让出，没有画人或物的去处。",
+      "layers": [
+        "seat",
+        "seat",
+        "well"
+      ],
+      "bounds": {
+        "well": {
+          "x": 156,
+          "y": 34,
+          "width": 164,
+          "height": 180
+        },
+        "person-front": null,
+        "person-rear": null,
+        "bed-cover": null,
+        "step-cover": null,
+        "entry-cut": null
+      },
+      "selected": "lower",
+      "currentSteps": 1,
+      "height": null,
+      "shift": null,
+      "prevDisabled": false,
+      "nextDisabled": true
+    },
+    "lockAgain": {
+      "route": "lower",
+      "step": "lock",
+      "title": "下床不撤，升顶也不能上铺",
+      "move": "保持下床放平，只升顶。顶升起来了，腿托没有收、上铺板没有搭。",
+      "handoff": "不是再让一个人就能解决：地板起步位置仍被腿托盖住，上面也没有上铺落点。",
+      "verdict": "锁住：脚坑 410 mm 全盖，上铺板不在。模型的站人立在床面，不代表能上铺。",
+      "blocked": "true",
+      "diagram": "腿托覆盖整段后脚坑。",
+      "layers": [
+        "seat",
+        "seat",
+        "well",
+        "bed-cover"
+      ],
+      "bounds": {
+        "well": {
+          "x": 156,
+          "y": 34,
+          "width": 164,
+          "height": 180
+        },
+        "person-front": null,
+        "person-rear": null,
+        "bed-cover": {
+          "x": 156,
+          "y": 34,
+          "width": 164,
+          "height": 180
+        },
+        "step-cover": null,
+        "entry-cut": null
+      },
+      "selected": "lower",
+      "currentSteps": 1,
+      "height": null,
+      "shift": null,
+      "prevDisabled": false,
+      "nextDisabled": false
+    },
+    "switchToUpper": {
+      "route": "upper",
+      "step": "clear",
+      "title": "两人先把脚收出脚坑",
+      "move": "拿开脚坑里的鞋和散物（如果有），把后脚坑空出来。清空是流程前提，不等于已有收纳位。",
+      "handoff": "前排让出折踏路线的站脚侧，二排让出拟展开踏具的一侧。两人都要离开脚区；谁先、能不能留在车内，模型没给答案。",
+      "verdict": "图上清空只是把脚区交出去；未证明人和物能挪到哪里。",
+      "blocked": "false",
+      "diagram": "共用后脚坑已让出，没有画人或物的去处。",
+      "layers": [
+        "seat",
+        "seat",
+        "well"
+      ],
+      "bounds": {
+        "well": {
+          "x": 156,
+          "y": 34,
+          "width": 164,
+          "height": 180
+        },
+        "person-front": null,
+        "person-rear": null,
+        "bed-cover": null,
+        "step-cover": null,
+        "entry-cut": null
+      },
+      "selected": "upper",
+      "currentSteps": 1,
+      "height": null,
+      "shift": null,
+      "prevDisabled": false,
+      "nextDisabled": false
+    },
+    "upperDay": {
+      "route": "upper",
+      "step": "day",
+      "title": "脚坑现在属于两个人",
+      "move": "先不挪座椅。前排已经转向车尾，前后两人都把脚放在同一个后脚坑。",
+      "handoff": "前排占图上侧，二排占图下侧；这是 v27 落定姿势的足部投影。",
+      "verdict": "后脚坑纵深 410 mm。无论铺哪张床，先让出这块地板。",
+      "blocked": "false",
+      "diagram": "俯视前排座位、共用后脚坑和二排座位。两人足部沿两侧错开。",
+      "layers": [
+        "seat",
+        "seat",
+        "well",
+        "person-front",
+        "person-rear"
+      ],
+      "bounds": {
+        "well": {
+          "x": 156,
+          "y": 34,
+          "width": 164,
+          "height": 180
+        },
+        "person-front": {
+          "x": 206.7548065185547,
+          "y": 97.5,
+          "width": 63.74480056762695,
+          "height": 8
+        },
+        "person-rear": {
+          "x": 207.44320678710938,
+          "y": 142.5,
+          "width": 63.745601654052734,
+          "height": 8
+        },
+        "bed-cover": null,
+        "step-cover": null,
+        "entry-cut": null
+      },
+      "selected": "upper",
+      "currentSteps": 1,
+      "height": null,
+      "shift": null,
+      "prevDisabled": true,
+      "nextDisabled": false
+    },
+    "upperClear": {
+      "route": "upper",
+      "step": "clear",
+      "title": "两人先把脚收出脚坑",
+      "move": "拿开脚坑里的鞋和散物（如果有），把后脚坑空出来。清空是流程前提，不等于已有收纳位。",
+      "handoff": "前排让出折踏路线的站脚侧，二排让出拟展开踏具的一侧。两人都要离开脚区；谁先、能不能留在车内，模型没给答案。",
+      "verdict": "图上清空只是把脚区交出去；未证明人和物能挪到哪里。",
+      "blocked": "false",
+      "diagram": "共用后脚坑已让出，没有画人或物的去处。",
+      "layers": [
+        "seat",
+        "seat",
+        "well"
+      ],
+      "bounds": {
+        "well": {
+          "x": 156,
+          "y": 34,
+          "width": 164,
+          "height": 180
+        },
+        "person-front": null,
+        "person-rear": null,
+        "bed-cover": null,
+        "step-cover": null,
+        "entry-cut": null
+      },
+      "selected": "upper",
+      "currentSteps": 1,
+      "height": null,
+      "shift": null,
+      "prevDisabled": false,
+      "nextDisabled": false
+    },
+    "raise": {
+      "route": "upper",
+      "step": "raise",
+      "title": "升顶留板，但原板没有通口",
+      "move": "保留对坐机构状态，只升顶。下床不铺，腿托不伸出；原板就位。",
+      "handoff": "继续让出脚坑。静态蓝图上的下方座位不等于攀爬时还能坐在那里。",
+      "verdict": "原上铺静态躺姿有空间，但整块铺板连续覆盖，通口 0 mm。",
+      "blocked": "true",
+      "diagram": "共用后脚坑已让出，没有画人或物的去处。",
+      "layers": [
+        "seat",
+        "seat",
+        "well"
+      ],
+      "bounds": {
+        "well": {
+          "x": 156,
+          "y": 34,
+          "width": 164,
+          "height": 180
+        },
+        "person-front": null,
+        "person-rear": null,
+        "bed-cover": null,
+        "step-cover": null,
+        "entry-cut": null
+      },
+      "selected": "upper",
+      "currentSteps": 1,
+      "height": null,
+      "shift": null,
+      "prevDisabled": false,
+      "nextDisabled": false
+    },
+    "fold": {
+      "route": "upper",
+      "step": "fold",
+      "title": "试改口，再占一侧脚坑",
+      "move": "概念上在原板脚端留口、展开靠边折踏。保留横梁；开口、踏具和握点均未安装验证。",
+      "handoff": "前排脚位让给起步者站脚，二排脚位让给踏具展开投影。投影重叠不是直接撞鞋的判断。",
+      "verdict": "展开占后脚坑 305 / 410 mm 纵深。1750 mm 参考：头肩最小边余 20 mm，鞋底可完整试放，最小边余 15 mm。",
+      "blocked": "false",
+      "diagram": "折踏与起步鞋占脚坑不同的两侧。小空框是试放鞋，虚线是上方拟做的开口。",
+      "layers": [
+        "seat",
+        "seat",
+        "well",
+        "step-cover",
+        "tread",
+        "climber",
+        "climber",
+        "target-shoe",
+        "entry-cut"
+      ],
+      "bounds": {
+        "well": {
+          "x": 156,
+          "y": 34,
+          "width": 164,
+          "height": 180
+        },
+        "person-front": null,
+        "person-rear": null,
+        "bed-cover": null,
+        "step-cover": {
+          "x": 194,
+          "y": 127.5,
+          "width": 122,
+          "height": 38
+        },
+        "entry-cut": {
+          "x": 136,
+          "y": 79,
+          "width": 180,
+          "height": 90
+        }
+      },
+      "selected": "upper",
+      "currentSteps": 1,
+      "height": "1750",
+      "shift": "0",
+      "prevDisabled": false,
+      "nextDisabled": false
+    },
+    "limit": {
+      "route": "upper",
+      "step": "limit",
+      "title": "试放鞋，不等于人已上铺",
+      "move": "几何只核到站位、首抓与首踏目标；不把旧局部攀爬拼成同一条通路。下床仍没铺。",
+      "handoff": "未验证另一人能否回座、上铺者如何转身入躺，也未验证夜里下撤时两人怎么再让位。",
+      "verdict": "1750 mm 参考：头肩最小边余 20 mm，鞋底可完整试放，最小边余 15 mm。没有连续上下证据，不计为额外可用床位。",
+      "blocked": "false",
+      "diagram": "折踏与起步鞋占脚坑不同的两侧。小空框是试放鞋，虚线是上方拟做的开口。",
+      "layers": [
+        "seat",
+        "seat",
+        "well",
+        "step-cover",
+        "tread",
+        "climber",
+        "climber",
+        "target-shoe",
+        "entry-cut"
+      ],
+      "bounds": {
+        "well": {
+          "x": 156,
+          "y": 34,
+          "width": 164,
+          "height": 180
+        },
+        "person-front": null,
+        "person-rear": null,
+        "bed-cover": null,
+        "step-cover": {
+          "x": 194,
+          "y": 127.5,
+          "width": 122,
+          "height": 38
+        },
+        "entry-cut": {
+          "x": 136,
+          "y": 79,
+          "width": 180,
+          "height": 90
+        }
+      },
+      "selected": "upper",
+      "currentSteps": 1,
+      "height": "1750",
+      "shift": "0",
+      "prevDisabled": false,
+      "nextDisabled": true
+    },
+    "switchToLower": {
+      "route": "lower",
+      "step": "clear",
+      "title": "两人先把脚收出脚坑",
+      "move": "拿开脚坑里的鞋和散物（如果有），把后脚坑空出来。清空是流程前提，不等于已有收纳位。",
+      "handoff": "前排让出折踏路线的站脚侧，二排让出拟展开踏具的一侧。两人都要离开脚区；谁先、能不能留在车内，模型没给答案。",
+      "verdict": "图上清空只是把脚区交出去；未证明人和物能挪到哪里。",
+      "blocked": "false",
+      "diagram": "共用后脚坑已让出，没有画人或物的去处。",
+      "layers": [
+        "seat",
+        "seat",
+        "well"
+      ],
+      "bounds": {
+        "well": {
+          "x": 156,
+          "y": 34,
+          "width": 164,
+          "height": 180
+        },
+        "person-front": null,
+        "person-rear": null,
+        "bed-cover": null,
+        "step-cover": null,
+        "entry-cut": null
+      },
+      "selected": "lower",
+      "currentSteps": 1,
+      "height": null,
+      "shift": null,
+      "prevDisabled": false,
+      "nextDisabled": false
+    }
+  },
+  "mobile": {
+    "fold": {
+      "route": "upper",
+      "step": "fold",
+      "title": "试改口，再占一侧脚坑",
+      "move": "概念上在原板脚端留口、展开靠边折踏。保留横梁；开口、踏具和握点均未安装验证。",
+      "handoff": "前排脚位让给起步者站脚，二排脚位让给踏具展开投影。投影重叠不是直接撞鞋的判断。",
+      "verdict": "展开占后脚坑 305 / 410 mm 纵深。1750 mm 参考：头肩最小边余 20 mm，鞋底可完整试放，最小边余 15 mm。",
+      "blocked": "false",
+      "diagram": "折踏与起步鞋占脚坑不同的两侧。小空框是试放鞋，虚线是上方拟做的开口。",
+      "layers": [
+        "seat",
+        "seat",
+        "well",
+        "step-cover",
+        "tread",
+        "climber",
+        "climber",
+        "target-shoe",
+        "entry-cut"
+      ],
+      "bounds": {
+        "well": {
+          "x": 156,
+          "y": 34,
+          "width": 164,
+          "height": 180
+        },
+        "person-front": null,
+        "person-rear": null,
+        "bed-cover": null,
+        "step-cover": {
+          "x": 194,
+          "y": 127.5,
+          "width": 122,
+          "height": 38
+        },
+        "entry-cut": {
+          "x": 136,
+          "y": 79,
+          "width": 180,
+          "height": 90
+        }
+      },
+      "selected": "upper",
+      "currentSteps": 1,
+      "height": "1750",
+      "shift": "0",
+      "prevDisabled": false,
+      "nextDisabled": false
+    },
+    "tail": {
+      "route": "upper",
+      "step": "fold",
+      "title": "试改口，再占一侧脚坑",
+      "move": "概念上在原板脚端留口、展开靠边折踏。保留横梁；开口、踏具和握点均未安装验证。",
+      "handoff": "前排脚位让给起步者站脚，二排脚位让给踏具展开投影。投影重叠不是直接撞鞋的判断。",
+      "verdict": "展开占后脚坑 305 / 410 mm 纵深。1750 mm 参考：鞋底搭接 98%，最小边余 -5 mm。",
+      "blocked": "true",
+      "diagram": "折踏与起步鞋占脚坑不同的两侧。小空框是试放鞋，虚线是上方拟做的开口。",
+      "layers": [
+        "seat",
+        "seat",
+        "well",
+        "step-cover",
+        "tread",
+        "climber",
+        "climber",
+        "target-shoe",
+        "entry-cut"
+      ],
+      "bounds": {
+        "well": {
+          "x": 156,
+          "y": 34,
+          "width": 164,
+          "height": 180
+        },
+        "person-front": null,
+        "person-rear": null,
+        "bed-cover": null,
+        "step-cover": {
+          "x": 194,
+          "y": 127.5,
+          "width": 122,
+          "height": 38
+        },
+        "entry-cut": {
+          "x": 136,
+          "y": 79,
+          "width": 180,
+          "height": 90
+        }
+      },
+      "selected": "upper",
+      "currentSteps": 1,
+      "height": "1750",
+      "shift": "35",
+      "prevDisabled": false,
+      "nextDisabled": false
+    },
+    "tallFold": {
+      "route": "upper",
+      "step": "fold",
+      "title": "试改口，再占一侧脚坑",
+      "move": "概念上在原板脚端留口、展开靠边折踏。保留横梁；开口、踏具和握点均未安装验证。",
+      "handoff": "前排脚位让给起步者站脚，二排脚位让给踏具展开投影。投影重叠不是直接撞鞋的判断。",
+      "verdict": "展开占后脚坑 305 / 410 mm 纵深。1950 mm 参考：头肩越界 8 mm，改口侵入原躺姿投影 120 mm。",
+      "blocked": "true",
+      "diagram": "折踏与起步鞋占脚坑不同的两侧。小空框是试放鞋，虚线是上方拟做的开口。",
+      "layers": [
+        "seat",
+        "seat",
+        "well",
+        "step-cover",
+        "tread",
+        "climber",
+        "climber",
+        "target-shoe",
+        "entry-cut"
+      ],
+      "bounds": {
+        "well": {
+          "x": 156,
+          "y": 34,
+          "width": 164,
+          "height": 180
+        },
+        "person-front": null,
+        "person-rear": null,
+        "bed-cover": null,
+        "step-cover": {
+          "x": 194,
+          "y": 127.5,
+          "width": 122,
+          "height": 38
+        },
+        "entry-cut": {
+          "x": 136,
+          "y": 79,
+          "width": 180,
+          "height": 90
+        }
+      },
+      "selected": "upper",
+      "currentSteps": 1,
+      "height": "1950",
+      "shift": "0",
+      "prevDisabled": false,
+      "nextDisabled": false
+    },
+    "tallLimit": {
+      "route": "upper",
+      "step": "limit",
+      "title": "试放鞋，不等于人已上铺",
+      "move": "几何只核到站位、首抓与首踏目标；不把旧局部攀爬拼成同一条通路。下床仍没铺。",
+      "handoff": "未验证另一人能否回座、上铺者如何转身入躺，也未验证夜里下撤时两人怎么再让位。",
+      "verdict": "1950 mm 参考：头肩越界 8 mm，改口侵入原躺姿投影 120 mm。没有连续上下证据，不计为额外可用床位。",
+      "blocked": "true",
+      "diagram": "折踏与起步鞋占脚坑不同的两侧。小空框是试放鞋，虚线是上方拟做的开口。",
+      "layers": [
+        "seat",
+        "seat",
+        "well",
+        "step-cover",
+        "tread",
+        "climber",
+        "climber",
+        "target-shoe",
+        "entry-cut"
+      ],
+      "bounds": {
+        "well": {
+          "x": 156,
+          "y": 34,
+          "width": 164,
+          "height": 180
+        },
+        "person-front": null,
+        "person-rear": null,
+        "bed-cover": null,
+        "step-cover": {
+          "x": 194,
+          "y": 127.5,
+          "width": 122,
+          "height": 38
+        },
+        "entry-cut": {
+          "x": 136,
+          "y": 79,
+          "width": 180,
+          "height": 90
+        }
+      },
+      "selected": "upper",
+      "currentSteps": 1,
+      "height": "1950",
+      "shift": "0",
+      "prevDisabled": false,
+      "nextDisabled": true
+    },
+    "defaultViewport": {
+      "viewport": 320,
+      "scroll": 320,
+      "planLeft": 27,
+      "planRight": 293,
+      "planWidth": 266
+    },
+    "tallViewport": {
+      "viewport": 320,
+      "scroll": 320,
+      "planLeft": 27,
+      "planRight": 293,
+      "planWidth": 266
+    }
+  },
+  "errors": []
+}

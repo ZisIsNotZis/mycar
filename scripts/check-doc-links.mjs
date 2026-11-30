@@ -16,7 +16,7 @@ const DEFAULTS = [
   'docs/plan/4460-端点复验.md',
   'docs/plan/对坐-横向实证.md',
   'docs/plan/大床-端点.md',
-  'docs/plan/上铺入口整车取舍.md',
+  'docs/plan/上铺入口整车取舍.md', 'docs/plan/夜间转场.md',
   'docs/plan/地板到顶踏.md', 'docs/plan/上铺顶端通路.md', 'docs/plan/铺边进躺位.md',
   'docs/design/整车设计.md', 'docs/design/结构决策.md', 'docs/design/蓝图工具.md',
 ];
