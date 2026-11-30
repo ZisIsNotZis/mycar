@@ -11,6 +11,8 @@ from it and can turn red. Note what the offset *is*: ±225 mm is the seating lay
 
 ## Quick start
 
+**From bunk edge to lying down:** Open [v29 · 铺边进躺位](上铺通路-v29.html) to inspect the hand changes, shoes passing the deck edge, and each heel landing in order. The flat-shoe comparison stops at the deck edge. This does not connect the route from the floor or establish real-vehicle safety.
+
 **Try the upper-bunk route:** Open [v28 upper-bunk route](上铺通路-v28.html), choose `足先返回顶踏` (feet-first return), and step through the first foothold and hip transfer. Choose `没有顶踏` to see where it stops with the tread missing. This checks the top tread to the bunk edge only, not a complete floor-to-berth route.
 
 No install or build step. Open the full vehicle blueprint or the separate route page from a local copy (keep the repository files together):

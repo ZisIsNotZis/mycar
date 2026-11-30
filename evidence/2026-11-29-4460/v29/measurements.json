@@ -1,0 +1,1394 @@
+{
+  "sha": {
+    "上铺通路-v29.html": "5afe482290ec0374577afca54f57ac00449ce6d73bd6e706412f5c77029fc3c4",
+    "assets/v28-segment-box.js": "ef8d31e86fc7fc204d7b7f30bd6a8cf4459b1301e5c573828573558723c011f2",
+    "assets/v28-top-transfer.js": "1bfef07707df13d91b3c7b06b176591010f8314ed0669d0d682b729135b25449",
+    "assets/v29-bunk-stages.js": "37187f28cfbc9145537649f107200b909792ab45ee25341168f9ef5deb2034e8",
+    "assets/v29-bunk-model.js": "fbb1f7687b4251a6f62e25602c917283988ceb1fa70923a9033136db69568e96",
+    "assets/v29-bunk-cert.js": "f90c759d09683d4ccf67ed21207904fdbf14a8a8615c9d6da9d7c96994a34ce1",
+    "assets/v29-bunk-view.js": "7eb2e9f35997e5f0f3a1ba2ca27a2e385017e85c89b92ae589c04d72d77114bf"
+  },
+  "frames": {
+    "start": {
+      "stage": "1 / 9 · 换左掌",
+      "summary": "左掌移向车尾，目标 x=2990 mm；另一掌不动。",
+      "status": "连续核对通过 · 非接触净距至少 9.6 mm。",
+      "nextDisabled": false,
+      "progress": "0%",
+      "contacts": [
+        "seat",
+        "palm.L",
+        "palm.R"
+      ],
+      "marks": [
+        [
+          2990,
+          -210
+        ]
+      ],
+      "leftShoe": "2045,-1820 2305,-1820 2305,-1915 2045,-1915"
+    },
+    "leftPalmInAir": {
+      "stage": "1 / 9 · 换左掌",
+      "summary": "左掌移向车尾，目标 x=2990 mm；另一掌不动。",
+      "status": "连续核对通过 · 非接触净距至少 9.6 mm。",
+      "nextDisabled": false,
+      "progress": "0%",
+      "contacts": [
+        "seat",
+        "palm.R"
+      ],
+      "marks": [
+        [
+          2990,
+          -210
+        ]
+      ],
+      "leftShoe": "2045,-1820 2305,-1820 2305,-1915 2045,-1915"
+    },
+    "rightPalmStart": {
+      "stage": "2 / 9 · 换右掌",
+      "summary": "右掌移向车尾，目标 x=2990 mm；另一掌不动。",
+      "status": "连续核对通过 · 非接触净距至少 9.6 mm。",
+      "nextDisabled": false,
+      "progress": "4%",
+      "contacts": [
+        "seat",
+        "palm.L",
+        "palm.R"
+      ],
+      "marks": [
+        [
+          2990,
+          210
+        ]
+      ],
+      "leftShoe": "2045,-1820 2305,-1820 2305,-1915 2045,-1915"
+    },
+    "leftHeelStart": {
+      "stage": "8 / 9 · 左跟落铺",
+      "summary": "左腿先向脚端伸展，鞋跟暂不接触铺面。",
+      "status": "连续核对通过 · 非接触净距至少 9.6 mm。",
+      "nextDisabled": false,
+      "progress": "83%",
+      "contacts": [
+        "seat",
+        "back",
+        "head",
+        "palm.L",
+        "palm.R"
+      ],
+      "marks": [],
+      "leftShoe": "2979.988481247979,-2037.8995074376328 3217.510300235055,-1932.147980237925 3256.150281327256,-2018.934798713972 3018.62846234018,-2124.68632591368"
+    },
+    "rightHeelStart": {
+      "stage": "9 / 9 · 右跟落铺",
+      "summary": "右腿先向脚端伸展，鞋跟暂不接触铺面。",
+      "status": "连续核对通过 · 非接触净距至少 9.6 mm。",
+      "nextDisabled": false,
+      "progress": "91%",
+      "contacts": [
+        "seat",
+        "back",
+        "head",
+        "palm.L",
+        "heel.L",
+        "palm.R"
+      ],
+      "marks": [],
+      "leftShoe": "2557.2371982047607,-2160 2557.2371982047607,-1900 2652.2371982047607,-1900 2652.2371982047607,-2160"
+    },
+    "end": {
+      "stage": "9 / 9 · 到达躺位",
+      "summary": "两只鞋跟都已落到铺面。",
+      "status": "到躺位：髋、背、头和双跟贴铺；双掌保留在铺面。",
+      "nextDisabled": true,
+      "progress": "100%",
+      "contacts": [
+        "seat",
+        "back",
+        "head",
+        "palm.L",
+        "heel.L",
+        "palm.R",
+        "heel.R"
+      ],
+      "marks": [],
+      "leftShoe": "2557.2371982047607,-2160 2557.2371982047607,-1900 2652.2371982047607,-1900 2652.2371982047607,-2160"
+    },
+    "beforeRightHeel": {
+      "stage": "9 / 9 · 右跟落铺",
+      "summary": "右腿伸开后再降脚，直到鞋跟碰到铺面。",
+      "status": "连续核对通过 · 非接触净距至少 9.6 mm。",
+      "nextDisabled": false,
+      "progress": "99%",
+      "contacts": [
+        "seat",
+        "back",
+        "head",
+        "palm.L",
+        "heel.L",
+        "palm.R"
+      ],
+      "marks": [],
+      "leftShoe": "2557.2371982047607,-2160 2557.2371982047607,-1900 2652.2371982047607,-1900 2652.2371982047607,-2160"
+    },
+    "blocked": {
+      "stage": "4 / 4 · 左鞋卡住",
+      "summary": "左鞋后缘伸进板棱，髋和两掌仍贴铺。",
+      "status": "停在这里：左鞋碰到铺板棱，不能继续往里收。",
+      "nextDisabled": true,
+      "progress": "92%（对照止于 92%）",
+      "contacts": [
+        "seat",
+        "palm.L",
+        "palm.R"
+      ],
+      "marks": [],
+      "leftShoe": "2240.253125,-1820 2500.253125,-1820 2500.253125,-1915 2240.253125,-1915"
+    }
+  },
+  "normal": {
+    "ok": true,
+    "checks": [
+      {
+        "index": 0,
+        "group": "left-palm",
+        "clearance": {
+          "mm": 10.636987616132835,
+          "partId": "forearm.R",
+          "solidId": "deck",
+          "t": 0.670625
+        },
+        "ankle": [
+          -9.850028507774159,
+          -9.850028487774157
+        ],
+        "knee": 119.112942138762,
+        "startContacts": [
+          "seat",
+          "palm.L",
+          "palm.R"
+        ],
+        "endContacts": [
+          "seat",
+          "palm.L",
+          "palm.R"
+        ]
+      },
+      {
+        "index": 1,
+        "group": "right-palm",
+        "clearance": {
+          "mm": 10.636987616132835,
+          "partId": "forearm.L",
+          "solidId": "deck",
+          "t": 0.670625
+        },
+        "ankle": [
+          -9.850028507774159,
+          -9.850028487774157
+        ],
+        "knee": 119.112942138762,
+        "startContacts": [
+          "seat",
+          "palm.L",
+          "palm.R"
+        ],
+        "endContacts": [
+          "seat",
+          "palm.L",
+          "palm.R"
+        ]
+      },
+      {
+        "index": 2,
+        "group": "seat",
+        "clearance": {
+          "mm": 10.729475054319865,
+          "partId": "forearm.L",
+          "solidId": "deck",
+          "t": 0.000625
+        },
+        "ankle": [
+          -29.400780240202433,
+          -9.840109855944426
+        ],
+        "knee": 119.11529738122246,
+        "startContacts": [
+          "seat",
+          "palm.L",
+          "palm.R"
+        ],
+        "endContacts": [
+          "seat",
+          "palm.L",
+          "palm.R"
+        ]
+      },
+      {
+        "index": 3,
+        "group": "left-over",
+        "clearance": {
+          "mm": 10.900407327126853,
+          "partId": "forearm.L",
+          "solidId": "deck",
+          "t": 0.000625
+        },
+        "ankle": [
+          -29.4129175595619,
+          -21.588416631363774
+        ],
+        "knee": 94.50774129010905,
+        "startContacts": [
+          "seat",
+          "palm.L",
+          "palm.R"
+        ],
+        "endContacts": [
+          "seat",
+          "palm.L",
+          "palm.R"
+        ]
+      },
+      {
+        "index": 4,
+        "group": "left-over",
+        "clearance": {
+          "mm": 10.901617321946803,
+          "partId": "forearm.L",
+          "solidId": "deck",
+          "t": 0.999375
+        },
+        "ankle": [
+          -29.410543837078386,
+          -8.179362390757396
+        ],
+        "knee": 111.76363629889462,
+        "startContacts": [
+          "seat",
+          "palm.L",
+          "palm.R"
+        ],
+        "endContacts": [
+          "seat",
+          "palm.L",
+          "palm.R"
+        ]
+      },
+      {
+        "index": 5,
+        "group": "left-over",
+        "clearance": {
+          "mm": 10.892893137757946,
+          "partId": "forearm.L",
+          "solidId": "deck",
+          "t": 0.999375
+        },
+        "ankle": [
+          -29.408608977396757,
+          1.2085344461186052
+        ],
+        "knee": 127.20219353818304,
+        "startContacts": [
+          "seat",
+          "palm.L",
+          "palm.R"
+        ],
+        "endContacts": [
+          "seat",
+          "palm.L",
+          "palm.R"
+        ]
+      },
+      {
+        "index": 6,
+        "group": "left-over",
+        "clearance": {
+          "mm": 10.849159590249137,
+          "partId": "forearm.L",
+          "solidId": "deck",
+          "t": 0.999375
+        },
+        "ankle": [
+          -29.413325043338162,
+          8.660066069557185
+        ],
+        "knee": 143.1254244798475,
+        "startContacts": [
+          "seat",
+          "palm.L",
+          "palm.R"
+        ],
+        "endContacts": [
+          "seat",
+          "palm.L",
+          "palm.R"
+        ]
+      },
+      {
+        "index": 7,
+        "group": "right-over",
+        "clearance": {
+          "mm": 10.900407327126853,
+          "partId": "forearm.L",
+          "solidId": "deck",
+          "t": 0.000625
+        },
+        "ankle": [
+          -29.407477833083078,
+          8.664017231149378
+        ],
+        "knee": 143.13385397929792,
+        "startContacts": [
+          "seat",
+          "palm.L",
+          "palm.R"
+        ],
+        "endContacts": [
+          "seat",
+          "palm.L",
+          "palm.R"
+        ]
+      },
+      {
+        "index": 8,
+        "group": "right-over",
+        "clearance": {
+          "mm": 10.901617321946803,
+          "partId": "forearm.L",
+          "solidId": "deck",
+          "t": 0.999375
+        },
+        "ankle": [
+          -21.61222490529499,
+          8.66164350866586
+        ],
+        "knee": 143.13548630393834,
+        "startContacts": [
+          "seat",
+          "palm.L",
+          "palm.R"
+        ],
+        "endContacts": [
+          "seat",
+          "palm.L",
+          "palm.R"
+        ]
+      },
+      {
+        "index": 9,
+        "group": "right-over",
+        "clearance": {
+          "mm": 10.892893137757946,
+          "partId": "forearm.L",
+          "solidId": "deck",
+          "t": 0.999375
+        },
+        "ankle": [
+          -8.197402212328596,
+          8.659708648984232
+        ],
+        "knee": 143.13386987366704,
+        "startContacts": [
+          "seat",
+          "palm.L",
+          "palm.R"
+        ],
+        "endContacts": [
+          "seat",
+          "palm.L",
+          "palm.R"
+        ]
+      },
+      {
+        "index": 10,
+        "group": "right-over",
+        "clearance": {
+          "mm": 10.849159590249137,
+          "partId": "forearm.L",
+          "solidId": "deck",
+          "t": 0.999375
+        },
+        "ankle": [
+          1.187077766974687,
+          8.664424714925635
+        ],
+        "knee": 143.13510376626223,
+        "startContacts": [
+          "seat",
+          "palm.L",
+          "palm.R"
+        ],
+        "endContacts": [
+          "seat",
+          "palm.L",
+          "palm.R"
+        ]
+      },
+      {
+        "index": 11,
+        "group": "lower",
+        "clearance": {
+          "mm": 10.54169757692197,
+          "partId": "forearm.L",
+          "solidId": "deck",
+          "t": 0.999375
+        },
+        "ankle": [
+          8.643847270435657,
+          8.643847290435659
+        ],
+        "knee": 143.12299782004777,
+        "startContacts": [
+          "seat",
+          "palm.L",
+          "palm.R"
+        ],
+        "endContacts": [
+          "seat",
+          "back",
+          "head",
+          "palm.L",
+          "palm.R"
+        ]
+      },
+      {
+        "index": 12,
+        "group": "deeper",
+        "clearance": {
+          "mm": 10.710816976348529,
+          "partId": "forearm.L",
+          "solidId": "deck",
+          "t": 0.999375
+        },
+        "ankle": [
+          8.643847270435657,
+          8.643847290435659
+        ],
+        "knee": 143.12299782004777,
+        "startContacts": [
+          "seat",
+          "back",
+          "head",
+          "palm.L",
+          "palm.R"
+        ],
+        "endContacts": [
+          "seat",
+          "back",
+          "head",
+          "palm.L",
+          "palm.R"
+        ]
+      },
+      {
+        "index": 13,
+        "group": "deeper",
+        "clearance": {
+          "mm": 10.501357783760485,
+          "partId": "forearm.R",
+          "solidId": "deck",
+          "t": 0.999375
+        },
+        "ankle": [
+          8.643847270435657,
+          8.643847290435659
+        ],
+        "knee": 143.12299782004777,
+        "startContacts": [
+          "seat",
+          "back",
+          "head",
+          "palm.L",
+          "palm.R"
+        ],
+        "endContacts": [
+          "seat",
+          "back",
+          "head",
+          "palm.L",
+          "palm.R"
+        ]
+      },
+      {
+        "index": 14,
+        "group": "deeper",
+        "clearance": {
+          "mm": 10.501357783760485,
+          "partId": "forearm.L",
+          "solidId": "deck",
+          "t": 0.999375
+        },
+        "ankle": [
+          8.643847270435657,
+          8.643847290435659
+        ],
+        "knee": 143.12299782004777,
+        "startContacts": [
+          "seat",
+          "back",
+          "head",
+          "palm.L",
+          "palm.R"
+        ],
+        "endContacts": [
+          "seat",
+          "back",
+          "head",
+          "palm.L",
+          "palm.R"
+        ]
+      },
+      {
+        "index": 15,
+        "group": "deeper",
+        "clearance": {
+          "mm": 10.476855194956578,
+          "partId": "forearm.L",
+          "solidId": "deck",
+          "t": 0.000625
+        },
+        "ankle": [
+          8.643847270435657,
+          8.643847290435659
+        ],
+        "knee": 143.12299782004777,
+        "startContacts": [
+          "seat",
+          "back",
+          "head",
+          "palm.L",
+          "palm.R"
+        ],
+        "endContacts": [
+          "seat",
+          "back",
+          "head",
+          "palm.L",
+          "palm.R"
+        ]
+      },
+      {
+        "index": 16,
+        "group": "deeper",
+        "clearance": {
+          "mm": 10.501357783760485,
+          "partId": "forearm.R",
+          "solidId": "deck",
+          "t": 0.999375
+        },
+        "ankle": [
+          8.643847270435657,
+          8.643847290435659
+        ],
+        "knee": 143.12299782004777,
+        "startContacts": [
+          "seat",
+          "back",
+          "head",
+          "palm.L",
+          "palm.R"
+        ],
+        "endContacts": [
+          "seat",
+          "back",
+          "head",
+          "palm.L",
+          "palm.R"
+        ]
+      },
+      {
+        "index": 17,
+        "group": "deeper",
+        "clearance": {
+          "mm": 10.501357783760485,
+          "partId": "forearm.L",
+          "solidId": "deck",
+          "t": 0.999375
+        },
+        "ankle": [
+          8.643847270435657,
+          8.643847290435659
+        ],
+        "knee": 143.12299782004777,
+        "startContacts": [
+          "seat",
+          "back",
+          "head",
+          "palm.L",
+          "palm.R"
+        ],
+        "endContacts": [
+          "seat",
+          "back",
+          "head",
+          "palm.L",
+          "palm.R"
+        ]
+      },
+      {
+        "index": 18,
+        "group": "deeper",
+        "clearance": {
+          "mm": 10.554364204587058,
+          "partId": "forearm.L",
+          "solidId": "deck",
+          "t": 0.000625
+        },
+        "ankle": [
+          8.643847270435657,
+          8.643847290435659
+        ],
+        "knee": 143.12299782004777,
+        "startContacts": [
+          "seat",
+          "back",
+          "head",
+          "palm.L",
+          "palm.R"
+        ],
+        "endContacts": [
+          "seat",
+          "back",
+          "head",
+          "palm.L",
+          "palm.R"
+        ]
+      },
+      {
+        "index": 19,
+        "group": "left-heel",
+        "clearance": {
+          "mm": 9.66122142087308,
+          "partId": "forearm.L",
+          "solidId": "deck",
+          "t": 0.999375
+        },
+        "ankle": [
+          3.7173841050666216,
+          15.674850134826334
+        ],
+        "knee": 143.43959514945556,
+        "startContacts": [
+          "seat",
+          "back",
+          "head",
+          "palm.L",
+          "palm.R"
+        ],
+        "endContacts": [
+          "seat",
+          "back",
+          "head",
+          "palm.L",
+          "palm.R"
+        ]
+      },
+      {
+        "index": 20,
+        "group": "left-heel",
+        "clearance": {
+          "mm": 10.643285870313793,
+          "partId": "forearm.L",
+          "solidId": "deck",
+          "t": 0.999375
+        },
+        "ankle": [
+          3.8026996436199663,
+          8.695634703651715
+        ],
+        "knee": 143.21589766842786,
+        "startContacts": [
+          "seat",
+          "back",
+          "head",
+          "palm.L",
+          "palm.R"
+        ],
+        "endContacts": [
+          "seat",
+          "back",
+          "head",
+          "palm.L",
+          "heel.L",
+          "palm.R"
+        ]
+      },
+      {
+        "index": 21,
+        "group": "right-heel",
+        "clearance": {
+          "mm": 9.66122142087308,
+          "partId": "forearm.L",
+          "solidId": "deck",
+          "t": 0.999375
+        },
+        "ankle": [
+          3.7173841050666216,
+          15.674850134826334
+        ],
+        "knee": 143.13534170657135,
+        "startContacts": [
+          "seat",
+          "back",
+          "head",
+          "palm.L",
+          "heel.L",
+          "palm.R"
+        ],
+        "endContacts": [
+          "seat",
+          "back",
+          "head",
+          "palm.L",
+          "heel.L",
+          "palm.R"
+        ]
+      },
+      {
+        "index": 22,
+        "group": "right-heel",
+        "clearance": {
+          "mm": 10.643285870313793,
+          "partId": "forearm.L",
+          "solidId": "deck",
+          "t": 0.999375
+        },
+        "ankle": [
+          3.8026996436199663,
+          6.546776479318357
+        ],
+        "knee": 17.930937379856594,
+        "startContacts": [
+          "seat",
+          "back",
+          "head",
+          "palm.L",
+          "heel.L",
+          "palm.R"
+        ],
+        "endContacts": [
+          "seat",
+          "back",
+          "head",
+          "palm.L",
+          "heel.L",
+          "palm.R",
+          "heel.R"
+        ]
+      }
+    ],
+    "stop": null,
+    "coverage": {
+      "intervalsPerSegment": 800,
+      "method": "解析接触与中心帧运动上界"
+    }
+  },
+  "flat": {
+    "ok": false,
+    "checks": [
+      {
+        "index": 0,
+        "group": "left-palm",
+        "clearance": {
+          "mm": 10.636987616132835,
+          "partId": "forearm.R",
+          "solidId": "deck",
+          "t": 0.670625
+        },
+        "ankle": [
+          -9.850028507774159,
+          -9.850028487774157
+        ],
+        "knee": 119.112942138762,
+        "startContacts": [
+          "seat",
+          "palm.L",
+          "palm.R"
+        ],
+        "endContacts": [
+          "seat",
+          "palm.L",
+          "palm.R"
+        ]
+      },
+      {
+        "index": 1,
+        "group": "right-palm",
+        "clearance": {
+          "mm": 10.636987616132835,
+          "partId": "forearm.L",
+          "solidId": "deck",
+          "t": 0.670625
+        },
+        "ankle": [
+          -9.850028507774159,
+          -9.850028487774157
+        ],
+        "knee": 119.112942138762,
+        "startContacts": [
+          "seat",
+          "palm.L",
+          "palm.R"
+        ],
+        "endContacts": [
+          "seat",
+          "palm.L",
+          "palm.R"
+        ]
+      },
+      {
+        "index": 2,
+        "group": "seat",
+        "clearance": {
+          "mm": 10.729475054319865,
+          "partId": "forearm.L",
+          "solidId": "deck",
+          "t": 0.000625
+        },
+        "ankle": [
+          -29.400780240202433,
+          -9.840109855944426
+        ],
+        "knee": 119.11529738122246,
+        "startContacts": [
+          "seat",
+          "palm.L",
+          "palm.R"
+        ],
+        "endContacts": [
+          "seat",
+          "palm.L",
+          "palm.R"
+        ]
+      }
+    ],
+    "stop": {
+      "kind": "collision",
+      "index": 3,
+      "t": 0.661875,
+      "collision": {
+        "mm": 0,
+        "partId": "shoe.L",
+        "solidId": "deck"
+      }
+    }
+  },
+  "overlap": {
+    "shoe": {
+      "id": "shoe.L",
+      "side": "L",
+      "vertices": [
+        [
+          2240.253125,
+          1820,
+          -95
+        ],
+        [
+          2500.253125,
+          1820,
+          -95
+        ],
+        [
+          2500.253125,
+          1915,
+          -95
+        ],
+        [
+          2240.253125,
+          1915,
+          -95
+        ]
+      ],
+      "min": [
+        2240.253125,
+        1820,
+        -145
+      ],
+      "max": [
+        2500.253125,
+        1915,
+        -45
+      ],
+      "turn": 0
+    },
+    "deck": {
+      "id": "deck",
+      "label": "保留铺板",
+      "min": [
+        2500,
+        1860,
+        -900
+      ],
+      "max": [
+        4400,
+        1900,
+        900
+      ]
+    }
+  },
+  "end": {
+    "joints": {
+      "hip": [
+        3440,
+        2015,
+        0
+      ],
+      "shoulder": [
+        3960,
+        2015,
+        0
+      ],
+      "head": [
+        4175,
+        2015,
+        0
+      ],
+      "L": {
+        "hip": [
+          3440,
+          2015,
+          -95
+        ],
+        "shoulder": [
+          3960,
+          2015,
+          -210
+        ],
+        "knee": [
+          3020.0096320937378,
+          2012.1555552452978,
+          -95
+        ],
+        "ankle": [
+          2622.2371982047607,
+          1970,
+          -95
+        ],
+        "elbow": [
+          3680.7699713350166,
+          2124.6840512187277,
+          -210
+        ],
+        "wrist": [
+          3495,
+          1950,
+          -210
+        ],
+        "hand": [
+          3530,
+          1935,
+          -210
+        ]
+      },
+      "R": {
+        "hip": [
+          3440,
+          2015,
+          95
+        ],
+        "shoulder": [
+          3960,
+          2015,
+          210
+        ],
+        "knee": [
+          3020.0096320937378,
+          2012.1555552452978,
+          95
+        ],
+        "ankle": [
+          2622.2371982047607,
+          1970,
+          95
+        ],
+        "elbow": [
+          3680.7699713350166,
+          2124.6840512187277,
+          210
+        ],
+        "wrist": [
+          3495,
+          1950,
+          210
+        ],
+        "hand": [
+          3530,
+          1935,
+          210
+        ]
+      }
+    },
+    "capsules": [
+      {
+        "id": "hip",
+        "a": [
+          3440,
+          2015,
+          -75
+        ],
+        "b": [
+          3440,
+          2015,
+          75
+        ],
+        "r": 115,
+        "label": "髋"
+      },
+      {
+        "id": "trunk",
+        "a": [
+          3440,
+          2015,
+          0
+        ],
+        "b": [
+          3960,
+          2015,
+          0
+        ],
+        "r": 115,
+        "label": "躯干"
+      },
+      {
+        "id": "shoulders",
+        "a": [
+          3960,
+          2015,
+          -210
+        ],
+        "b": [
+          3960,
+          2015,
+          210
+        ],
+        "r": 70,
+        "label": "肩"
+      },
+      {
+        "id": "head",
+        "a": [
+          4175,
+          2015,
+          0
+        ],
+        "b": [
+          4175,
+          2015,
+          0
+        ],
+        "r": 115,
+        "label": "头"
+      },
+      {
+        "id": "thigh.L",
+        "a": [
+          3440,
+          2015,
+          -95
+        ],
+        "b": [
+          3020.0096320937378,
+          2012.1555552452978,
+          -95
+        ],
+        "r": 65,
+        "label": "左大腿"
+      },
+      {
+        "id": "shin.L",
+        "a": [
+          3020.0096320937378,
+          2012.1555552452978,
+          -95
+        ],
+        "b": [
+          2622.2371982047607,
+          1970,
+          -95
+        ],
+        "r": 50,
+        "label": "左小腿"
+      },
+      {
+        "id": "upperArm.L",
+        "a": [
+          3960,
+          2015,
+          -210
+        ],
+        "b": [
+          3680.7699713350166,
+          2124.6840512187277,
+          -210
+        ],
+        "r": 39,
+        "label": "左上臂"
+      },
+      {
+        "id": "forearm.L",
+        "a": [
+          3680.7699713350166,
+          2124.6840512187277,
+          -210
+        ],
+        "b": [
+          3495,
+          1950,
+          -210
+        ],
+        "r": 39,
+        "label": "左前臂"
+      },
+      {
+        "id": "hand.L",
+        "a": [
+          3530,
+          1935,
+          -210
+        ],
+        "b": [
+          3530,
+          1935,
+          -210
+        ],
+        "r": 35,
+        "label": "左手掌"
+      },
+      {
+        "id": "thigh.R",
+        "a": [
+          3440,
+          2015,
+          95
+        ],
+        "b": [
+          3020.0096320937378,
+          2012.1555552452978,
+          95
+        ],
+        "r": 65,
+        "label": "右大腿"
+      },
+      {
+        "id": "shin.R",
+        "a": [
+          3020.0096320937378,
+          2012.1555552452978,
+          95
+        ],
+        "b": [
+          2622.2371982047607,
+          1970,
+          95
+        ],
+        "r": 50,
+        "label": "右小腿"
+      },
+      {
+        "id": "upperArm.R",
+        "a": [
+          3960,
+          2015,
+          210
+        ],
+        "b": [
+          3680.7699713350166,
+          2124.6840512187277,
+          210
+        ],
+        "r": 39,
+        "label": "右上臂"
+      },
+      {
+        "id": "forearm.R",
+        "a": [
+          3680.7699713350166,
+          2124.6840512187277,
+          210
+        ],
+        "b": [
+          3495,
+          1950,
+          210
+        ],
+        "r": 39,
+        "label": "右前臂"
+      },
+      {
+        "id": "hand.R",
+        "a": [
+          3530,
+          1935,
+          210
+        ],
+        "b": [
+          3530,
+          1935,
+          210
+        ],
+        "r": 35,
+        "label": "右手掌"
+      }
+    ],
+    "shoes": [
+      {
+        "id": "shoe.L",
+        "side": "L",
+        "vertices": [
+          [
+            2557.2371982047607,
+            2160,
+            -95
+          ],
+          [
+            2557.2371982047607,
+            1900,
+            -95
+          ],
+          [
+            2652.2371982047607,
+            1900,
+            -95
+          ],
+          [
+            2652.2371982047607,
+            2160,
+            -95
+          ]
+        ],
+        "min": [
+          2557.2371982047607,
+          1900,
+          -145
+        ],
+        "max": [
+          2652.2371982047607,
+          2160,
+          -45
+        ],
+        "turn": -90
+      },
+      {
+        "id": "shoe.R",
+        "side": "R",
+        "vertices": [
+          [
+            2557.2371982047607,
+            2160,
+            95
+          ],
+          [
+            2557.2371982047607,
+            1900,
+            95
+          ],
+          [
+            2652.2371982047607,
+            1900,
+            95
+          ],
+          [
+            2652.2371982047607,
+            2160,
+            95
+          ]
+        ],
+        "min": [
+          2557.2371982047607,
+          1900,
+          45
+        ],
+        "max": [
+          2652.2371982047607,
+          2160,
+          145
+        ],
+        "turn": -90
+      }
+    ],
+    "contacts": [
+      {
+        "id": "seat",
+        "point": [
+          3440,
+          1900,
+          0
+        ],
+        "solidId": "deck"
+      },
+      {
+        "id": "back",
+        "point": [
+          3960,
+          1900,
+          0
+        ],
+        "solidId": "deck"
+      },
+      {
+        "id": "head",
+        "point": [
+          4175,
+          1900,
+          0
+        ],
+        "solidId": "deck"
+      },
+      {
+        "id": "palm.L",
+        "point": [
+          3530,
+          1900,
+          -210
+        ],
+        "solidId": "deck"
+      },
+      {
+        "id": "heel.L",
+        "point": [
+          2604.7371982047607,
+          1900,
+          -95
+        ],
+        "solidId": "deck"
+      },
+      {
+        "id": "palm.R",
+        "point": [
+          3530,
+          1900,
+          210
+        ],
+        "solidId": "deck"
+      },
+      {
+        "id": "heel.R",
+        "point": [
+          2604.7371982047607,
+          1900,
+          95
+        ],
+        "solidId": "deck"
+      }
+    ],
+    "angles": {
+      "L": {
+        "ankle": 6.049572523492216,
+        "knee": 5.661534605927926
+      },
+      "R": {
+        "ankle": 6.049572523492216,
+        "knee": 5.661534605927926
+      }
+    },
+    "clearance": {
+      "mm": 11,
+      "partId": "forearm.L",
+      "solidId": "deck"
+    },
+    "collision": null,
+    "palmTarget": null
+  }
+}
