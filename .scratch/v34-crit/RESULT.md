@@ -140,23 +140,30 @@ b92ca7934e5623f1d3173385f8de19894df6e9d1	refs/heads/master
 3. 第一版 §9 里贴的三条变异里，C 那条的引文是我手打的样子而不是终端原文（行号写成了 298）。
    重新跑了一遍，现在 §3 里贴的是这一轮终端的原文（324 行）。
 
-## 9. 最终尖端（本文件自己也被推了）
+## 9. 提交链（不写「尖端等于某个 sha」，而是写怎么读）
 
-上面 §5 记的是代码提交 `b92ca79`。随后我又推了这份回执本身（`f9574b0`，只加本文件），
-所以远端 `master` 现在是：
+这一片在远端 `master` 上是一条单父快进链，起点是 `c7c2397`：
 
 ```
-f9574b00283060efe051e89ebd35678acf77109f	HEAD
-47b68590074543aec9bb9cc9b5c94db994596041	refs/heads/cand-v30-floor-path
-c7c2397b6d4bb2ed53c8eda53b9ba9cace6ff332	refs/heads/cand-v34-night-exit
-f9574b00283060efe051e89ebd35678acf77109f	refs/heads/master
+c7c2397  上一层（侧门敏感性原本那一版）
+b92ca79  代码 + 勘误（§5 记的那次推送，两端 ls-remote 原文都在）
+此后只有追加本文件的提交
 ```
 
-链：`c7c2397 → b92ca79（代码+勘误）→ f9574b0（本回执）`，两个提交都是单父，
-`git merge-base --is-ancestor c7c2397 f9574b0` 为真，`git rev-list --count c7c2397..f9574b0` = 2，无 force。
-`cand-v34-night-exit` 仍指 `c7c2397` —— 是否快进到 `f9574b0` 由你定，我不擅自推第二个分支。
+回执本身会被反复追加，所以**不要**在这里写死「tip = 某 sha」—— 那样每追加一次它就成假话。
+要核就现读：
 
-推送后我在 `git archive f9574b0` 的干净导出上又跑了一遍：`exit-passage` RC=0、
+```sh
+GIT_SSH_COMMAND='ssh -o BatchMode=yes' git ls-remote ssh refs/heads/master
+git log --first-parent --format='%H %P %s' c7c2397..master
+```
+
+判定标准：`c7c2397` 是祖先、每个提交只有一个父、`b92ca79` 之后 `git diff --stat b92ca79..master`
+只出现 `.scratch/v34-crit/RESULT.md`。
+
+推送后我在 `git archive b92ca79` 的干净导出上重跑过：`exit-passage` RC=0、
 `check-pose-anchor` RC=0、`docs-numbers` RC=0、`check-doc-links` RC=0；
-变异 A（把 `need` 改回 `人宽 / 2 + knG`）在那份导出上是 RC=1，红臂四条与 §3 一致，
+变异 A（把 `need` 改回 `人宽 / 2 + knG`）在那份导出上 RC=1，红臂四条与 §3 一致，
 从 `git show b92ca79:<文件>` 复原后 `cmp` 到备份逐字节相同、RC=0。
+
+`cand-v34-night-exit` 仍指 `c7c2397` —— 是否快进由你定，我不擅自推第二个分支。
