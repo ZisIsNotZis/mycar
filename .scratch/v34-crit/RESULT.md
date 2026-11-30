@@ -139,3 +139,24 @@ b92ca7934e5623f1d3173385f8de19894df6e9d1	refs/heads/master
    会让这条门静默变绿。改成恒等 + 把 SyntaxError 记成判据红之后才真的咬住（变异 D）。
 3. 第一版 §9 里贴的三条变异里，C 那条的引文是我手打的样子而不是终端原文（行号写成了 298）。
    重新跑了一遍，现在 §3 里贴的是这一轮终端的原文（324 行）。
+
+## 9. 最终尖端（本文件自己也被推了）
+
+上面 §5 记的是代码提交 `b92ca79`。随后我又推了这份回执本身（`f9574b0`，只加本文件），
+所以远端 `master` 现在是：
+
+```
+f9574b00283060efe051e89ebd35678acf77109f	HEAD
+47b68590074543aec9bb9cc9b5c94db994596041	refs/heads/cand-v30-floor-path
+c7c2397b6d4bb2ed53c8eda53b9ba9cace6ff332	refs/heads/cand-v34-night-exit
+f9574b00283060efe051e89ebd35678acf77109f	refs/heads/master
+```
+
+链：`c7c2397 → b92ca79（代码+勘误）→ f9574b0（本回执）`，两个提交都是单父，
+`git merge-base --is-ancestor c7c2397 f9574b0` 为真，`git rev-list --count c7c2397..f9574b0` = 2，无 force。
+`cand-v34-night-exit` 仍指 `c7c2397` —— 是否快进到 `f9574b0` 由你定，我不擅自推第二个分支。
+
+推送后我在 `git archive f9574b0` 的干净导出上又跑了一遍：`exit-passage` RC=0、
+`check-pose-anchor` RC=0、`docs-numbers` RC=0、`check-doc-links` RC=0；
+变异 A（把 `need` 改回 `人宽 / 2 + knG`）在那份导出上是 RC=1，红臂四条与 §3 一致，
+从 `git show b92ca79:<文件>` 复原后 `cmp` 到备份逐字节相同、RC=0。
