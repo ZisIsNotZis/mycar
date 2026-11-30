@@ -11,7 +11,9 @@ from it and can turn red. Note what the offset *is*: ±225 mm is the seating lay
 
 ## Quick start
 
-**From floor to top tread:** Open [v30 · 地板到顶踏](上铺通路-v30.html) and use `下一步` (next) to see each foot and hand contact. Choose `缺少中继抓点` (missing intermediate handhold) to see where the model stops. This is a parked concept study, not a real-vehicle climbing guide.
+**Compare access inside the vehicle:** Open [v31 · 上铺入口](上铺入口-v31.html) to compare the existing deck (`原布局`), side-folding steps (`靠边折踏`) and a freestanding lean-to ladder (`独立斜梯`). Change reference stature or position to inspect the first hold, first shoe placement and floor-space footprint. This is a parked envelope study, not a validated ascent or load assessment.
+
+**From floor to top tread (local study):** Open [v30 · 地板到顶踏](上铺通路-v30.html) and use `下一步` (next) to see each foot and hand contact. Choose `缺少中继抓点` (missing intermediate handhold) to see where the model stops. This is a parked concept study, not a real-vehicle climbing guide.
 
 **From bunk edge to lying down:** Open [v29 · 铺边进躺位](上铺通路-v29.html) to inspect the hand changes, shoes passing the deck edge, and each heel landing in order. The flat-shoe comparison stops at the deck edge. This page starts at the v28 seated endpoint and does not establish real-vehicle safety.
 

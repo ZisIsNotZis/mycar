@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>站哪儿，先抓哪里？ · 4460 上铺入口</title>
+<style>
+:root{color-scheme:dark;--bg:#102126;--card:#182e34;--line:#3b575c;--text:#eef5ef;--muted:#bbceca;--mint:#a7e8c0;--gold:#ffd59a;--red:#ffac9e;font:16px/1.55 system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text)}main{width:min(1120px,100% - 28px);margin:auto;padding:24px 0 38px}a{color:var(--mint);text-underline-offset:.22em}p,h1,h2,h3,figure{margin:0}header{max-width:70ch}h1{font-size:clamp(1.8rem,5vw,3.35rem);line-height:1.12;margin:.35em 0 .24em}header p{color:var(--muted)}header p+p{margin-top:6px}.accent{color:var(--gold)}.layout{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(295px,1fr);gap:15px;margin:20px 0}.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px;min-width:0}.controls{grid-area:1/2;display:grid;gap:10px;align-content:start}.plot{grid-area:1/1/span 2;align-self:start}.readouts{grid-area:2/2}.readouts h2,.plot h2{font-size:1.05rem}.marker{color:var(--muted);font-size:.85rem}fieldset{border:0;padding:0;margin:0;min-width:0}legend,label{font-size:.86rem;color:var(--muted);font-weight:650;margin-bottom:3px}.seg,.samples{display:flex;gap:6px;flex-wrap:wrap}.samples>*{flex:1;min-width:110px}button,select{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:7px;min-height:44px;padding:5px 9px}button{flex:1}button[aria-pressed=true]{color:var(--bg);background:var(--mint);font-weight:750}select{width:100%}:focus-visible{outline:2px solid var(--gold);outline-offset:2px}svg{width:100%;display:block;background:#11262c;border-radius:6px}figure+figure{margin-top:12px}figcaption{padding-bottom:4px}.key{display:flex;gap:5px 14px;flex-wrap:wrap;margin-top:7px;font-size:.82rem;color:var(--muted)}.key i{display:inline-block;width:8px;height:8px;margin-right:5px;background:var(--sw);border-radius:2px}.key i.dashed{background:none;border:1px dashed var(--gold)}.verdict{color:var(--gold);margin:5px 0 7px;font-weight:700}.readouts ul{margin:0;padding-left:1.2em}.readouts li+li{margin-top:4px}.occupy{border-top:1px solid var(--line);margin-top:9px;padding-top:7px;color:var(--muted);font-size:.9rem}table{width:100%;border-collapse:collapse;margin-top:6px;font-size:.92rem}th,td{text-align:left;padding:8px 5px;border-bottom:1px solid var(--line);vertical-align:top}thead th{font-size:.8rem;color:var(--muted)}td[data-ok=false]{color:var(--red)}footer{margin-top:16px;color:var(--muted);max-width:74ch}footer p+p{margin-top:5px}.num{font-variant-numeric:tabular-nums}.split{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:760px){main{padding-top:15px}.layout{grid-template-columns:minmax(0,1fr);gap:8px;margin-top:14px}.controls,.plot,.readouts{grid-area:auto}.panel{padding:9px}.layout .controls{gap:6px}.plot h2,.readouts h2{font-size:1rem}}
+</style>
+<main>
+<header>
+<a href="蓝图-v27.html">紧凑 4460 整车蓝图</a>
+<h1>站哪儿，先抓哪里？</h1>
+<p>上铺只有能上下，才真能当额外床位；但如果梯子一直占着脚坑，会客和起身就要让位。先在同一辆车里对照两种入口轮廓。</p>
+<p class="accent">原布局没有上人洞。两种概念都假设停稳后清空脚区，并在铺板脚端改出同一个口；不是现有车型的操作说明。</p>
+</header>
+<div class="layout">
+<section class="panel controls" aria-label="比较条件">
+<fieldset><legend>布局</legend><div class="seg" id="choices"></div></fieldset>
+<div class="samples"><div><label for="height">参考身高</label><select id="height"><option value="1550">1550 mm</option><option value="1750" selected>1750 mm</option><option value="1950">1950 mm</option></select></div><div><label for="shift">站位和落脚试探</label><select id="shift"><option value="-35">向车头 35 mm</option><option value="0" selected>中央标记</option><option value="35">向车尾 35 mm</option></select></div></div>
+<fieldset><legend>首段看什么</legend><div class="seg" id="stages"></div></fieldset>
+</section>
+<section class="panel plot" aria-label="轮廓对照">
+<figure><figcaption><h2>整车侧剖示意</h2><p class="marker">车头在左 · y 从地面起量 · 蓝图只给了中剖</p></figcaption><svg id="side" role="img" viewBox="0 0 720 435" aria-label="整体侧视，脚区、上铺及参考人"></svg></figure>
+<figure><figcaption><h2>舱内俯视 · 前后排之间</h2><p class="marker">横向压缩显示 · 标出踏具投影，不把剩余横宽当作走道</p></figcaption><svg id="plan" role="img" viewBox="0 0 720 243" aria-label="俯视，座椅剖面区域、脚坑、踏具占用和鞋底"></svg></figure>
+<div class="key"><span><i style="--sw:#80ab9b"></i>脚坑</span><span><i style="--sw:#8d9ca1"></i>座椅剖面 / 原铺板</span><span><i style="--sw:#ffcc80"></i>概念踏具 / 首抓</span><span><i class="dashed"></i>改口范围 / 试放鞋</span><span><i style="--sw:#a7e8c0"></i>人 / 双鞋</span><span><i style="--sw:#ffac9e"></i>阻挡</span></div>
+</section>
+<section class="panel readouts" aria-label="当前试算读数" aria-live="polite">
+<h2 id="scenario"></h2><p class="verdict" id="verdict"></p><ul id="results"></ul><p id="occupy" class="occupy"></p>
+</section>
+</div>
+<section class="panel" aria-labelledby="comparison"><h2 id="comparison">同一身高与站位，三种结果</h2><table><thead><tr><th>布局</th><th>脚区起步</th><th>鞋底目标</th><th>展开占地<br>纵 × 横</th></tr></thead><tbody id="compare"></tbody></table></section>
+<footer>
+<p><strong>取舍：</strong>先保留靠开口一侧的折踏做包络迭代；斜梯按这条进路跨过座垫区，要改座椅或改入梯位置，不能只换梯子。折踏也不等于通行：步位挪动和体型改变会吃掉余量，较长躺姿会碰到改口边界。</p>
+<p>只比较轮廓和起始目标，不验证能否顺手找到抓点，也不演示跨级、回程、抓稳、承载或重心；没有侧门、真实侧壁、中岛和安装细节，无法判走道、撤离或收纳是否安全。<a href="docs/plan/上铺入口整车取舍.md">坐标来源、限制与复跑</a> · <a href="上铺通路-v30.html">旧 v30 局部动作</a></p>
+</footer>
+<noscript>请启用 JavaScript 查看离线坐标试算。</noscript>
+<script src="assets/v31-entry.js"></script><script src="assets/v31-entry-view.js"></script>
+</main>
+</html>
