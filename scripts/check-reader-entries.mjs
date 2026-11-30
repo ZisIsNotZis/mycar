@@ -24,11 +24,46 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 
 const ROOT = path.resolve(decodeURIComponent(new URL('..', import.meta.url).pathname));
-const OUT = path.join(ROOT, '.tmp', 'reader-entries');
 const keep = process.argv.includes('--keep');
+
+// ── 导出目录必须在仓库**之外** ────────────────────────────────────────────
+// 上一版的 6/6 是假绿，根因就在这里：导出写到 `.tmp/reader-entries/<sha>`，而那个目录
+// 嵌在仓库里，于是 Node 解析 `playwright` 时一路向上找到了父仓
+// `/mnt/d/vibe/mycar/node_modules/playwright/index.js`。真正的读者在 `/var/tmp` 得到的
+// 是 rc=2 ENV_UNAVAILABLE（实测：`require.resolve('playwright')` 在 `/var/tmp/r4537-a`
+// → MODULE_NOT_FOUND，在 `mycar/.tmp/entry-wt2` → 父仓那份）。
+// 所以导出默认落到系统临时目录；若有人把它指回仓库里，直接判 UNKNOWN 而不是跑出一堆绿。
+const OUT = process.env.READER_ENTRIES_OUT || path.join('/var/tmp', `mycar-reader-entries-${process.pid}`);
 const gateOut = path.join(OUT, 'reader-gate-out');
+// 判据不是「在不在 ROOT 里」，而是「**从导出目录往上走**，能不能走到 node_modules 或 .git」。
+// 后者才是那次假绿的真正机制：Node 从导出目录逐级向上找 node_modules。
+// 这条比「在不在 ROOT 里」硬 —— `os.tmpdir()` 在本机就是 `TMPDIR=<仓库>/.tmp/...`，
+// 只看 ROOT 会放过它，而它照样能爬到外层仓库的 node_modules（实测发生过）。
+function reachableFromAbove(p) {
+  const hits = [];
+  let cur = path.resolve(p);
+  for (;;) {
+    for (const name of ['node_modules', '.git']) {
+      if (fs.existsSync(path.join(cur, name))) hits.push(`${path.join(cur, name)}`);
+    }
+    const up = path.dirname(cur);
+    if (up === cur) break;
+    cur = up;
+  }
+  return hits;
+}
+const reach = reachableFromAbove(OUT);
+if (reach.length) {
+  console.log(`UNKNOWN  无法判定：导出目录 ${OUT} 的上层有可爬到的依赖/仓库：`);
+  for (const h of reach) console.log(`           ${h}`);
+  console.log('         Node 会从导出目录逐级向上解析 node_modules —— 在这里跑出的绿，读者在别处得不到。');
+  console.log('         改 READER_ENTRIES_OUT 到一个上层没有 node_modules 与 .git 的目录再跑。');
+  console.log('TOTAL UNKNOWN：0 条得到判定 —— 这不是绿');
+  process.exit(1);
+}
 
 const CROSS = 'evidence/2026-11-29-4460/v34/CROSSCHECK.md';
 const REL = 'evidence/2026-11-29-4460/v34/RELEASE.md';
@@ -131,6 +166,56 @@ function exportCommit(sha) {
 const DOC_CHROME = path.join(process.env.HOME || '', '.cache/hypermaker-chrome/chrome-headless-shell-linux64/chrome-headless-shell');
 const chrome = process.env.CHROME || (fs.existsSync(DOC_CHROME) ? DOC_CHROME : null);
 
+// ── 依赖从哪儿来：这是读者能不能重跑的分界线 ──────────────────────────────
+// 在一个导出目录里问 Node「你的 playwright 在哪」，答案只有三种，三种含义不同：
+//   ① 来自导出目录自己的 node_modules（读者跑过 npm ci）  → 读者拿得到，算真
+//   ② 来自导出目录之外（
+//        - PLAYWRIGHT_MODULE 指出去的绝对路径，或
+//        - 父仓 / 系统全局的 node_modules）                → 读者不一定有，判 UNKNOWN
+//   ③ 解析不到                                            → 命令自己会退 2 ENV_UNAVAILABLE，也是 UNKNOWN
+// 「读不到」不等于「不在那里」：探针本身失败时一律 UNKNOWN，不默认绿。
+//
+// 探针必须先尊重项目自己的约定 `PLAYWRIGHT_MODULE`：`scripts/lib/playwright.mjs`
+// 就是先看这个变量、再退回裸包名。不照着它做，页面写法的 PASS 会被误判成 UNKNOWN
+// （实测踩过：给了 `PLAYWRIGHT_MODULE` 仍报 MODULE_NOT_FOUND，因为探针只看 `require.resolve`）。
+function dependencyProvenance(dir) {
+  const script = `
+    const fs = require('fs'), path = require('path');
+    const out = {};
+    // ① 项目约定：PLAYWRIGHT_MODULE 指到文件或包目录
+    const env = process.env.PLAYWRIGHT_MODULE;
+    if (env) {
+      let entry = env;
+      try { if (fs.statSync(env).isDirectory()) {
+        entry = ['index.mjs','index.js'].map(f => path.join(env,f)).find(f => fs.existsSync(f)) || entry;
+      } } catch { /* 不存在就留给下面报 */ }
+      out.viaEnv = entry;
+    }
+    // ② 裸包名解析（导出目录自己的 node_modules）
+    for (const name of ['playwright', 'playwright-core']) {
+      try { out[name] = require.resolve(name); }
+      catch (e) { out[name] = 'ERR:' + (e.code || String(e.message).slice(0, 60)); }
+    }
+    console.log(JSON.stringify(out));
+  `;
+  const p = spawnSync(process.execPath, ['-e', script], { cwd: dir, env: process.env, encoding: 'utf8', timeout: 60_000 });
+  if (p.error || p.status === null) return { verdict: 'UNKNOWN', why: `依赖探针起不来：${p.error?.message || 'status=null'}` };
+  let seen;
+  try { seen = JSON.parse((p.stdout || '').trim()); } catch { return { verdict: 'UNKNOWN', why: `依赖探针输出读不懂：${(p.stdout || '').slice(0, 80)}` }; }
+  const viaEnv = seen.viaEnv || null;
+  if (viaEnv) {
+    if (!fs.existsSync(viaEnv)) return { verdict: 'UNKNOWN', why: `PLAYWRIGHT_MODULE 指到 ${viaEnv}，但这个文件不存在` };
+    // 页面写法是显式指定模块路径，这时「不是导出目录内的」是预期的；但读者必须能拿到那一份。
+    return { verdict: 'PASS', why: `模块按页面写法由 PLAYWRIGHT_MODULE 指定：${viaEnv}（读者要把这个变量换成自己那份）` };
+  }
+  const hit = seen.playwright?.startsWith('ERR:') ? seen['playwright-core'] : seen.playwright;
+  if (!hit || hit.startsWith('ERR:')) return { verdict: 'UNKNOWN', why: `导出目录里解析不到 Playwright（${hit}）—— 读者要先 npm ci，或把 PLAYWRIGHT_MODULE 指到自己的那份 playwright/index.mjs` };
+  if (!hit.startsWith(fs.realpathSync(dir) + path.sep)) {
+    return { verdict: 'UNKNOWN', why: `依赖来自导出目录之外：${hit}。读者在别处没有它 —— 先 npm ci，或把 PLAYWRIGHT_MODULE 指到自己的那份` };
+  }
+  return { verdict: 'PASS', why: `模块来自导出目录自己的 node_modules：${hit}` };
+}
+
 // 这条检查靠 `git archive` 拿历史提交，所以必须在**仓库内**跑。
 // 用一个 `git archive` 导出的目录跑它，答案只能是「无法判定」——不能算绿。
 // 注意用 `$ROOT/.git` 而不是 `rev-parse`：后者会一路往上找到外层仓库，
@@ -145,6 +230,7 @@ if (!hasGit) {
   process.exit(1);
 }
 
+console.log(`导出位置：${OUT}（上层无 node_modules / .git，读者在这里得不到本机的依赖）`);
 fs.mkdirSync(OUT, { recursive: true });
 const rows = [];
 for (const it of INDEX) {
@@ -161,13 +247,10 @@ for (const it of INDEX) {
     });
     continue;
   }
-  if (!pin.body.includes(path.basename(it.cmd.split(' ')[1] || ''))) {
-    // 该节正文里连命令名都没出现，等于这张表在测一件页面没教的事。
-    const script = it.cmd.split(' ')[1];
-    if (script && !pin.body.includes(script)) {
-      rows.push({ id: it.id, verdict: 'FAIL', rc: '-', note: `该节正文里找不到命令 ${script}` });
-      continue;
-    }
+  const script = it.cmd.split(' ')[1];
+  if (script && !pin.body.includes(script)) {
+    rows.push({ id: it.id, verdict: 'FAIL', rc: '-', note: `该节正文里找不到命令 ${script}` });
+    continue;
   }
   if (it.gate && !chrome) {
     rows.push({ id: it.id, verdict: 'UNKNOWN', rc: '-', note: '找不到本页写的 headless-shell：设 CHROME，或装 ~/.cache/hypermaker-chrome/' });
@@ -177,19 +260,27 @@ for (const it of INDEX) {
   let dir;
   try { dir = exportCommit(it.commit); }
   catch (e) { rows.push({ id: it.id, verdict: 'FAIL', rc: '-', note: String(e.message) }); continue; }
+  let dep = null;
+  if (it.gate) {
+    dep = dependencyProvenance(dir);
+    if (dep.verdict !== 'PASS') { rows.push({ id: it.id, verdict: 'UNKNOWN', rc: '-', note: dep.why }); continue; }
+  }
   const r = sh(it.cmd, dir);
   const verdict = r.rc === it.expect ? 'PASS' : isEnvFailure(r.out) ? 'UNKNOWN' : 'FAIL';
   const tail = r.out.trim().split('\n').slice(-1)[0]?.slice(0, 88) || '';
-  rows.push({ id: it.id, verdict, rc: r.rc, note: tail });
+  rows.push({ id: it.id, verdict, rc: r.rc, note: tail, dep: dep?.why });
 }
 
 const w = rows.reduce((m, r) => Math.max(m, r.id.length), 0);
-for (const r of rows) console.log(`${r.verdict.padEnd(7)}  ${r.id.padEnd(w)}  rc=${String(r.rc).padEnd(4)}  ${r.note}`);
+for (const r of rows) {
+  console.log(`${r.verdict.padEnd(7)}  ${r.id.padEnd(w)}  rc=${String(r.rc).padEnd(4)}  ${r.note}`);
+  if (r.dep) console.log(`${''.padEnd(9)}依赖：${r.dep}`);
+}
 const pass = rows.filter(r => r.verdict === 'PASS').length;
 const fail = rows.filter(r => r.verdict === 'FAIL').length;
 const unknown = rows.filter(r => r.verdict === 'UNKNOWN').length;
 if (fail) console.log(`TOTAL FAIL：${pass}/${rows.length} 按预期；${fail} 条入口在它指的提交上跑不通`);
-else if (unknown) console.log(`TOTAL UNKNOWN：${pass}/${rows.length} 按预期；${unknown} 条无法判定（缺浏览器或依赖）—— 这不是绿`);
+else if (unknown) console.log(`TOTAL UNKNOWN：${pass}/${rows.length} 按预期；${unknown} 条无法判定（缺浏览器、缺依赖，或依赖来自导出目录之外）—— 这不是绿`);
 else console.log(`TOTAL PASS：${pass}/${rows.length} 条入口都在各自提交上按页面写的码退出`);
 
 if (!keep) fs.rmSync(OUT, { recursive: true, force: true });

@@ -411,14 +411,26 @@ await runGuarded(async () => {
     await phone.setViewportSize({ width: 320, height: 720 });
     assert.deepEqual(errors, []);
 
-    // ── 证据图：已提交的 PNG 必须与**现在渲出来的**逐字节一致（像素层） ──────
-    // 不用 OCR 的理由：这台机上没有 OCR（无 tesseract / pytesseract，node_modules 里也没有），
-    // 装一套等于给门禁加一个不可复现的外部件。这样够用的理由：截图在这台机上是**确定性**的
-    // ——同一页面同一浏览器连跑两遍，四张 PNG 的 SHA-256 完全相同（回执里有那两次的原文）。
-    // 于是「图里那句话对不对」有个比 OCR 更硬的判法：**已提交的图必须等于现在渲出来的图**。
-    // 图由页面文字画出；页面改了、图没跟着改，这里立刻红。这是像素层，不是源码层。
-    // 上一版正是栽在这：同一提交里页面写对了，图还是旧的（第 ⑥ 条仍写「趾端 x3950」）。
-    say('证据图：六张已提交 PNG 必须与现在渲出来的一致');
+    // ── 证据图：判据在这一轮改过一次，读这段的人需要知道为什么 ──────────────
+    //
+    // 原判据是「六张已提交 PNG 必须与现在渲出来的逐字节一致（SHA-256）」，理由是「截图
+    // 在这台机上是确定性的」。**那个前提是假的。** 实测（同一提交 `38ffc32`、同一份
+    // `~/.cache/hypermaker-chrome/.../chrome-headless-shell` 149.0.7790.0、同一份
+    // playwright 1.65.1，从同一干净导出连跑 5 次）：
+    //   desktop.png 出现 3 种 SHA-256（bfdf58… / 3e748e… / d0f68a…），0/5 等于已提交的 491a2bc5；
+    //   已提交 vs 现渲的像素 diff = 1526 px（0.038%），包围盒就是图例那一行文字。
+    // 决定性的一条不是「跑几次不一致」，而是**同一提交里 `05-假设-默认.png` 与
+    // `desktop-figure.png` 是同一元素、同一状态，却差同样的 1526 px** —— 连「同一次生成
+    // 的两张图」都不一致 ⇒ 不存在确定性截图，判据的前提不成立。
+    //
+    // 所以这一层**降级为报告项**：照旧截图、照旧逐张算 SHA-256、照旧打印「已提交 vs 现渲」，
+    // 但不再断言相等。降级不是放宽 —— 它原本要证明的事改由下面两条接住，而且这两条可复现：
+    //   ① 图里的那句话：直接读图元素自己的文字（`#draw` 的 `<text>` 与 `#drawNotes` DOM），
+    //      不经过像素；
+    //   ② 图与文档的账：仓库里这六张 PNG 的 SHA-256 必须等于 RELEASE §8.2 表里写的短值，
+    //      挡掉「换了图没改账」与「账写了新值、仓库里还是旧图」。
+    // ②抓不住「图比页面旧」这一类 —— 那一点写在 RELEASE §8.8 的「仍未验」里，不假装抓得住。
+    say('证据图：像素层（报告项，不断言）');
     const shootFigure = async name => page.locator('figure').screenshot({ path: path.join(out, name) });
     const RESET = async () => {
       await page.evaluate(() => {
@@ -441,20 +453,79 @@ await runGuarded(async () => {
     const { createHash } = await import('node:crypto');
     const sha256 = async path => createHash('sha256').update(await fs.readFile(path)).digest('hex');
     const images = {};
-    const stale = [];
-    for (const name of ['05-假设-默认.png', '06-假设-侧围200尾壁300.png', 'desktop.png', 'desktop-figure.png', 'phone.png', 'phone-figure.png']) {
+    const drift = [];
+    const NAMES = ['05-假设-默认.png', '06-假设-侧围200尾壁300.png', 'desktop.png', 'desktop-figure.png', 'phone.png', 'phone-figure.png'];
+    for (const name of NAMES) {
       images[name] = { rendered: await sha256(path.join(out, name)) };
       images[name].committed = await sha256(new URL(name, evidenceDir)).catch(() => null);
-      if (images[name].committed !== images[name].rendered) {
-        stale.push(`${name}（已提交 ${String(images[name].committed).slice(0, 12)} vs 现渲 ${images[name].rendered.slice(0, 12)}）`);
-      }
+      images[name].sameAsCommitted = images[name].committed === images[name].rendered;
+      if (!images[name].sameAsCommitted) drift.push(`${name}（已提交 ${String(images[name].committed).slice(0, 12)} vs 现渲 ${images[name].rendered.slice(0, 12)}）`);
     }
-    assert.deepEqual(stale, [], `证据图与页面不一致（读者按 README 点进来先看图、后看字）：${stale.join('；')}`);
+    console.log(drift.length
+      ? `报告项：${drift.length}/6 张与现渲不同 —— 这**不是**失败，像素层不可复现（理由见 §8.8）：${drift.join('；')}`
+      : '报告项：6/6 张与现渲相同（偶然一致也只是报告项，不构成判据）');
 
+    // ① 图里的那句话：读图自己的文字，不读像素。
+    //    第 ⑥ 条的事实必须同时出现在图外注脚 DOM 与图内 `<text>` 标签里 —— 这两处都是
+    //    产生这张图的那份代码写进去的，页面改了而图没重出，这里读到的仍是旧话。
+    say('图内文字判据：第 ⑥ 条的方向与两个端点必须在图里读得到');
+    const figureText = await page.evaluate(() => {
+      const svg = document.getElementById('draw');
+      const texts = [...svg.querySelectorAll('text')].map(n => n.textContent.trim());
+      const notes = [...document.querySelectorAll('#drawNotes li')].map(li => li.innerText.trim());
+      return { texts, notes, joined: texts.join('\n'), noteSix: notes.find(t => t.includes('⑥')) || '' };
+    });
+    assert.ok(figureText.noteSix, '图外注脚里找不到第 ⑥ 条');
+    assert.ok(/头朝车尾/.test(figureText.noteSix), `第 ⑥ 条注脚没写「头朝车尾」：${figureText.noteSix.slice(0, 60)}`);
+    for (const needle of ['3950', '2204', '430', '2176']) {
+      assert.ok(figureText.noteSix.includes(needle), `第 ⑥ 条注脚缺数字 ${needle}：${figureText.noteSix.slice(0, 90)}`);
+    }
+    assert.ok(!/趾端[^\n]{0,12}3950/.test(figureText.noteSix), '第 ⑥ 条注脚仍把 3950 叫成趾端');
+    assert.ok(figureText.texts.some(t => t.includes('◇头')), '图内没有标「◇头」的标签，方向在图上读不出');
+    // 图内只标头端的**净距**（`⑥ 430`）与方向（`◇头`）；3950 本身写在注脚，不写进 SAP。
+    // 所以这里只钉「头端那一端有个带数字的标签」，不要求把 mm 坐标$x$ 也画上去。
+    assert.ok(figureText.texts.some(t => /^⑥\s/.test(t)), '图内没有标「⑥ …」的头端净距标签');
+    assert.ok(figureText.texts.some(t => t.includes('430')), '图内没有出现头端净距 430 的读数');
+    // 报告项（**不判**）：`assets/v34-exit.js:126` 的注释写「两头都画出来，方向就看得见」，
+    // 但代码只在头端画了 `◇头`，趾端没有任何图内标记。这一轮不改图（会动已发布的六张 PNG），
+    // 所以只把它打出来记着 —— 图内那句话的可验证部分只有头端的 `◇头` 与 `⑥ 430`。
+    const toeOnCanvas = figureText.texts.some(t => /◇趾|趾/.test(t));
+    if (!toeOnCanvas) {
+      console.log('报告项：图内只有头端标记（◇头），趾端只写在注脚 —— 与 assets/v34-exit.js:126 的注释「两头都画出来」不一致');
+    }
+
+    // ② 图与文档的账：§8.2 表里那六行短 sha256 必须等于仓库里这六张图。
+    //    这条**故意**只比较「仓库 vs 文档」，不比较「现渲」—— 它可复现，而且正好挡掉
+    //    「换了图没改账 / 账写了新值、仓库里还是旧图」这两类已经发生过的事。
+    say('图与文档的账：六张已提交 PNG 的 sha256 必须等于 RELEASE §8.2 表');
+    // 这条只对**已经有 §8.2 账目**的提交生效：早于 §8.2 的提交（例如 c888a29）里根本没有
+    // 这张表，在那里判「账对不上」等于给读者造一堵新墙。没有表就明说「这一版还没有账」，
+    // 是报告项，不是失败。
+    const releaseDoc = await fs.readFile(new URL('evidence/2026-11-29-4460/v34/RELEASE.md', root), 'utf8');
+    const sec82 = releaseDoc.includes('## 8.2') ? releaseDoc.split('## 8.2')[1].split('## 8.3')[0] : '';
+    const booked = new Map();
+    for (const row of sec82.split('\n')) {
+      const m = row.match(/^\|\s*`([^`]+?\.png)`\s*\|[^|]*\|\s*`([0-9a-f]{8,16})`/u);
+      if (m) booked.set(m[1], m[2]);
+    }
+    if (!booked.size) {
+      console.log('账目：这一版 RELEASE 还没有 §8.2 表（报告项，不判）');
+    } else {
+      assert.equal(booked.size, 6, `§8.2 表里应恰好 6 行图，读到 ${booked.size} 行`);
+      const wrong = [];
+      for (const [name, short] of booked) {
+        const actual = await sha256(new URL(name, evidenceDir)).catch(() => null);
+        if (!actual || !actual.startsWith(short)) wrong.push(`${name}（表里 ${short} vs 仓库 ${String(actual).slice(0, 12)}）`);
+      }
+      assert.deepEqual(wrong, [], `§8.2 的账与仓库里的图对不上：${wrong.join('；')}`);
+      console.log('账目：§8.2 六行与仓库六张 PNG 逐条相等');
+    }
     await fs.writeFile(path.join(out, 'measurements.json'), JSON.stringify({
       data: committed, provenance, inputs: inputs.map(i => ({ key: i.key, tag: i.tag })),
-      base, loaded: { thick, deep, upright }, printInfo, printed, narrow, bands, errors, images,
+      base, loaded: { thick, deep, upright }, printInfo, printed, narrow, bands, errors, images, figureText,
+      pixelLayer: { verdict: 'REPORT-ONLY', why: '截图在本机不可复现：同提交同浏览器连跑 5 次出现 3 种 SHA-256；05 与 desktop-figure 同元素同状态也差 1526 px', drift },
     }, null, 2) + '\n');
-    console.log(`通过：v27 导出逐项一致、假设全为虚线+斜线、图上无门、输入全标来源、滑块真改结论、打印比例不变形、文字不压不叠、320 与 661–900 px；${out}`);
+    console.log(`通过：v27 导出逐项一致、假设全为虚线+斜线、图上无门、输入全标来源、滑块真改结论、打印比例不变形、文字不压不叠、320 与 661–900 px、图内文字与 §8.2 账目；${out}`);
+    console.log(`像素层：报告项（${drift.length}/6 张与现渲不同），不代表可复现性 —— 见 RELEASE §8.8`);
   } finally { await browser.close(); }
 });
