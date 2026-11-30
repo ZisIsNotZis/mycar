@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>地板到顶踏 · 4460 驻车概念</title>
+<style>
+:root{color-scheme:dark;--bg:#101a21;--paper:#15242e;--edge:#405361;--text:#ecf3ef;--soft:#b6c9cd;--mint:#84edc3;--amber:#ffd18b;--rose:#ffb0a6;font:16px/1.55 system-ui,sans-serif;accent-color:var(--mint)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text)}main{width:min(1080px,100% - 32px);margin:auto;padding:22px 0 42px}a{color:var(--mint);text-underline-offset:4px}::selection{background:var(--mint);color:var(--bg)}:focus-visible{outline:2px solid var(--amber);outline-offset:3px}h1,h2,p,figure,dl,dd{margin:0}h1{font-size:2.6rem;line-height:1.2;letter-spacing:-.025em;margin-top:12px}h2{font-size:1.15rem}header{max-width:65ch}.intro{margin-top:8px;color:var(--soft)}.scope{color:var(--amber);margin-top:8px;font-weight:650}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(296px,355px);grid-template-areas:'draw setup' 'draw stage';grid-template-rows:auto 1fr;align-items:start;gap:14px 24px;margin-top:20px}.drawings{grid-area:draw;border:1px solid var(--edge);border-radius:12px;background:var(--paper);min-width:0;scroll-margin-top:4px}.setup{grid-area:setup}.stage{grid-area:stage;min-width:0;border-top:1px solid var(--edge);padding-top:12px}
+.figure-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px}.figure-top span{font-size:.85rem;color:var(--soft)}.views,.nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}.figure-top .views{flex:0 0 auto}.drawings[data-view="side"] #front,.drawings[data-view="front"] #side{display:none}svg{display:block;width:100%;height:clamp(430px,56vh,620px);overflow:hidden}.legend{display:flex;flex-wrap:wrap;gap:3px 14px;padding:6px 12px 10px;color:var(--soft);font-size:.82rem}.legend i{display:inline-block;width:.68em;height:.68em;border-radius:50%;background:var(--swatch);margin-right:5px}.legend .want i{background:none;border:1px dashed var(--amber)}.drawings[data-blocked="true"] .want i{border-color:var(--rose)}
+label{font-weight:650}button,select,input{font:inherit}button,select{min-height:44px;border:1px solid var(--edge);border-radius:7px;background:var(--paper);color:var(--text);padding:5px 9px}button:hover:not(:disabled),select:hover{border-color:var(--mint)}button:disabled{opacity:.53}button[aria-pressed="true"]{background:var(--mint);color:var(--bg);border-color:var(--mint);font-weight:700}select{display:block;width:100%;margin-top:5px}.nav{margin-top:10px}.nav button:last-child:not(:disabled){border-color:var(--mint)}
+.state{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;margin:9px 0 0}.state div{display:flex;align-items:baseline;gap:5px 8px;flex-wrap:wrap;border-bottom:1px solid var(--edge);padding:3px 0}.state dt{color:var(--soft);font-size:.86rem;white-space:nowrap}.state dd{font-weight:650}.state .patch{display:block;font-size:.76rem;font-weight:400;color:var(--soft);white-space:nowrap}.state dd[data-touch="true"]{color:var(--mint)}.state dd[data-touch="false"]{color:var(--soft);font-weight:400}.stage #summary{margin-top:3px;color:var(--soft)}.stage label{display:block;margin-top:8px;font-size:.9rem}.stage output{color:var(--mint);font-variant-numeric:tabular-nums}.stage input{width:100%;margin:0;height:34px}.status{margin-top:5px;font-size:.9rem;color:var(--soft)}.status[data-blocked="true"]{color:var(--rose);font-weight:650}.handoff{margin-top:8px}.handoff[hidden]{display:none}.stage h2{line-height:1.3}footer{max-width:72ch;margin-top:24px;color:var(--soft);font-size:.94rem}footer p+p{margin-top:6px}
+@media(max-width:760px){main{width:min(620px,100% - 24px);padding-top:14px}h1{font-size:1.95rem}.workspace{grid-template-columns:minmax(0,1fr);grid-template-areas:'setup' 'draw' 'stage';grid-template-rows:auto;gap:10px;margin-top:14px}.stage{border-top:0;padding-top:0}.figure-top{padding:5px 8px}.figure-top span{font-size:.8rem}.legend{padding:4px 8px 6px}svg{height:clamp(222px,37svh,285px)}.nav{margin-top:8px}.state{margin-top:6px}}
+</style>
+</head>
+<body><main>
+<header>
+<a href="上铺通路-v28.html">上铺通路 · 顶踏到铺边</a>
+<h1>地板到顶踏</h1>
+<p class="intro">从双脚在地板、双手已接触起始掌点开始。逐步看每次抬脚前手和另一只脚在哪里；切换缺抓点对照，看动作在哪一步停下。</p>
+<p class="scope">驻车概念核对 · 接触不等于抓稳、能承重或能保持平衡。</p>
+</header>
+<div class="workspace">
+<section class="setup"><label for="case">布局对照</label><select id="case"><option value="normal">保留全部抓点</option><option value="missing">缺少中继抓点</option></select></section>
+<section class="drawings" data-view="side" aria-label="地板到顶踏示意图">
+<div class="figure-top"><span id="orientation">车头在左 · 毫米</span><div class="views" role="group" aria-label="示意图视角"><button id="show-side" aria-controls="side" aria-pressed="true">侧视</button><button id="show-front" aria-controls="front" aria-pressed="false">横向</button></div></div>
+<svg id="side" role="img" aria-label="地板、各级踏面和参考人体侧视图"></svg>
+<svg id="front" role="img" aria-label="参考人体及左右抓点横向投影"></svg>
+<div class="legend"><span><i style="--swatch:#b59a68"></i>踏面</span><span><i style="--swatch:#82aabd"></i>抓点</span><span><i style="--swatch:var(--mint)"></i>掌点／搭接</span><span class="want"><i></i><span id="target-key">目标</span></span></div>
+</section>
+<section class="stage" aria-label="逐步查看">
+<h2 id="step">动作顺序</h2>
+<p id="summary"></p>
+<p class="status" id="status" role="status"></p>
+<dl class="state" aria-label="当前接触"><div><dt>左脚</dt><dd id="sole-L"></dd></div><div><dt>右脚</dt><dd id="sole-R"></dd></div><div><dt>左手</dt><dd id="palm-L"></dd></div><div><dt>右手</dt><dd id="palm-R"></dd></div></dl>
+<div class="nav"><button id="prev">上一步</button><button id="next">下一步</button></div>
+<label id="scrub-label" for="scrub">查看步间姿态 <output id="progress" for="scrub"></output></label>
+<input type="range" id="scrub" min="0" max="100" step="1" value="0">
+<p id="handoff" class="handoff" hidden><a href="上铺通路-v28.html">从这帧接着看：顶踏到铺边 →</a></p>
+</section>
+</div>
+<footer><p>绿色线段表示足底与踏面的实际搭接投影；侧踏块只托到鞋底的一部分，不等于能站稳。只核对参考人体与局部踏面、抓点、口沿的位置及接触时序；没有验证重心、载荷、摩擦、腕姿、人体自身碰撞、不同体型或实车安全，不是上车操作说明。</p><p><a href="docs/plan/地板到顶踏.md">查看几何边界与复跑方法</a> · <a href="上铺通路-v29.html">后续：铺边进躺位</a></p></footer>
+<noscript>此离线页面需要启用 JavaScript 才能逐步检查几何。</noscript>
+</main>
+<script src="assets/v28-segment-box.js"></script>
+<script src="assets/v28-top-transfer.js"></script>
+<script src="assets/v30-floor-path.js"></script>
+<script src="assets/v30-floor-view.js"></script>
+</body>
+</html>
