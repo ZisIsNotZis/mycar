@@ -3,6 +3,9 @@
 <img src="assets/logo.svg" alt="my car" width="200">
 
 # my car
+**Small outside, big inside** — a camper concept that makes different uses of the same cabin when parked.
+
+**Demo and what is verified** · [概念演示与验证状态](docs/plan/概念演示.md) — one page with still pictures (no browser, no install): which cabin uses are *measured against a check that can go red* (green rows, each with its number and its evidence file), which are still *assumptions* (amber rows, each naming the missing input), and which are untested (grey rows).
 
 **Small outside, big inside** — a camper concept that makes different uses of the same cabin when parked.
 
