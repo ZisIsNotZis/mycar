@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
+import {checkBunkPathTouch} from './check-bunk-path-touch.mjs';
 
 export async function renderBunkPath(p, file, outdir, errors) {
   p.setDefaultTimeout(6000);
@@ -23,6 +24,8 @@ export async function renderBunkPath(p, file, outdir, errors) {
   const click = id=>p.locator('#'+id).click();
   await p.setViewportSize({width:1280,height:1040});
   assert.equal(await p.title(),'上铺通路 · 4460 驻车概念');
+  for (const id of ['side','plan','next']) assert.ok(await p.locator('#'+id).isVisible(), `桌面缺少 ${id}`);
+  assert.equal(await p.locator('#show-plan').isVisible(),false);
   const upStart=await read('upStart');
   assert.deepEqual(upStart.boxes.deck,[2500,1900,1900,40]);
   assert.deepEqual(upStart.boxes.beam,[2685,1900,80,60]);
@@ -90,5 +93,6 @@ export async function renderBunkPath(p, file, outdir, errors) {
   assert.equal(certificates[2].down.stop.kind,'joint-limit');
   assert.equal(errors.length,0,errors.join('\n'));
   fs.writeFileSync(path.join(outdir,'measurements.json'),JSON.stringify({sha,frames,certificates},null,2)+'\n');
-  console.log('v28 通过：两向顶端转移、到位前悬脚、无顶踏/落脚后移阻塞、320 px，无控制台错误。');
+  await checkBunkPathTouch(p.context().browser(),file,outdir);
+  console.log('v28 通过：两向顶端转移、悬脚与落地、两种阻塞、桌面及 320/360 × 640 触屏同屏点按，无控制台错误。');
 }

@@ -1,9 +1,9 @@
 {
   "sha": {
-    "上铺通路-v28.html": "9ad0b37b041bb98e159493e142c1d696be0e96f31c75e8338395432ab07c5029",
+    "上铺通路-v28.html": "2d025eeb36a9795d4f1b20b824cf5e4d448bf78fa56907ecf464492b01f3c0f0",
     "assets/v28-segment-box.js": "ef8d31e86fc7fc204d7b7f30bd6a8cf4459b1301e5c573828573558723c011f2",
     "assets/v28-top-transfer.js": "1bfef07707df13d91b3c7b06b176591010f8314ed0669d0d682b729135b25449",
-    "assets/v28-path-view.js": "81eec6eb77e4b34b185f7c8a9ef8c378d1b09cbc4b0d521fbcc1a5e8c58dee90"
+    "assets/v28-path-view.js": "ee4fabcd8a072b1dd3a427e5b0e77fad53f66b5d41bb05b9867505b5100289af"
   },
   "frames": {
     "upStart": {

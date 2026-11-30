@@ -105,5 +105,11 @@
   $('up').onclick=()=>choose('up');
   $('down').onclick=()=>choose('down');
   $('case').onchange=()=>choose($('case').value==='normal'?direction:'down');
+  function chooseView(view) {
+    $('side-figure').parentElement.dataset.view=view;
+    for (const name of ['side','plan']) $('show-'+name).setAttribute('aria-pressed',String(name===view));
+  }
+  $('show-side').onclick=()=>chooseView('side');
+  $('show-plan').onclick=()=>chooseView('plan');
   render();
 })();
