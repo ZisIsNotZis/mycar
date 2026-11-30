@@ -30,6 +30,7 @@
     "verify:upper-inset": "node scripts/verify-upper-inset.mjs",
     "capture:solo": "node scripts/capture-solo-v33.mjs",
     "check:pose": "node scripts/check-pose-anchor.mjs",
+    "check:entries": "node scripts/check-reader-entries.mjs",
     "analyse:passage": "node scripts/analysis/exit-passage.mjs",
     "check:solo": "node scripts/check-solo-v33.mjs .tmp/solo-check",
     "evidence:solo": "node scripts/check-solo-v33.mjs .tmp/solo-check && node scripts/evidence-solo-v33.mjs .tmp/solo-check"

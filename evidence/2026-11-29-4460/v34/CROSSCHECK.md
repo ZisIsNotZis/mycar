@@ -5,7 +5,10 @@
 在这一片落的那个提交上（`36924d8`，也就是 `master` 当时的尖端）的干净检出里：
 
 ```sh
-git archive 36924d8 | tar -x -C /var/tmp/v34-verify && cd /var/tmp/v34-verify
+mkdir -p /var/tmp/v34-verify            # tar 不会替你建目标目录
+cd "$(git rev-parse --show-toplevel)"   # 在仓库根：git archive 要能看见这个提交
+git archive 36924d8 | tar -x -C /var/tmp/v34-verify
+cd /var/tmp/v34-verify
 node scripts/check-pose-anchor.mjs; echo RC=$?
 # 0 = 脚端定位成立，且页面与冻结数据同一帧
 # 1 = 判据红（会点名字段）
@@ -16,7 +19,18 @@ node scripts/check-pose-anchor.mjs; echo RC=$?
 它**没有**这条门：那一版 `scripts/check-pose-anchor.mjs` 只判 A（只 import `assert`/`fs`/`path`），
 `package.json` 里也没有 `check:pose`，`scripts/lib/v27-engine.mjs` 还不存在。
 所以照上一版回执在 `9c84d5f` 上跑这一步会直接失败 —— 那是入口写错了，不是检出坏了。
+具体是哪一句失败，别混着记（这一行是自己跑出来核过的）：
+
+| 在 `9c84d5f` 上跑 | 结果 | 为什么 |
+| --- | --- | --- |
+| `node scripts/check-pose-anchor.mjs` | rc=0 | 那一版有这个文件，只判 A；它不会报错，但也没有 B —— **绿不代表过了这一片要的那条门** |
+| `npm run check:pose` | rc=1，`npm error Missing script: "check:pose"` | 那一版 `package.json` 里没有这个 script |
+| 本页 §1 的四行表（B 段） | 不存在 | `scripts/lib/v27-engine.mjs` 还不存在 |
 真正引入这条门的是 `6ac2dfb`；`36924d8` 在它上面，只多改这份回执。
+
+本页每一节的入口现在有一条机械检查跟着：`npm run check:entries`（`scripts/check-reader-entries.mjs`）。
+它从**页面正文里读提交号**，解包后在真导出里按页面写的命令跑一遍，逐节报 PASS/FAIL，
+缺浏览器报 UNKNOWN 而不是绿。读数写在 [ENTRY-SELFCHECK.md](ENTRY-SELFCHECK.md)。
 
 只看代码变没变，用这条现核（别信任何「尖端 == 某 sha」的说法）：
 
@@ -203,8 +217,10 @@ git diff --stat 6ac2dfb <尖端> -- '*.mjs' '*.html' '*.js' package.json   # 应
 工作树里跑绿不算数：那里面还有我没提交的 `.tmp` 副本。所以又把 `6ac2dfb` 用
 `git archive` 导到 `/var/tmp/v34-verify`，在干净导出里跑：
 
-```
-$ cd /var/tmp/v34-verify && node scripts/check-pose-anchor.mjs; echo RC=$?
+```sh
+mkdir -p /var/tmp/v34-verify
+git archive 6ac2dfb | tar -x -C /var/tmp/v34-verify
+cd /var/tmp/v34-verify && node scripts/check-pose-anchor.mjs; echo RC=$?
 …（与 §1 同一张表，五项全绿）
 判定：PASS —— A（脚端定位）与 B（页面↔数据同一帧）都成立。
 RC=0
@@ -344,7 +360,10 @@ ed707868dc7cf1e8b735c8115f593a11f937efd9	refs/heads/master
 
 ### 8.7 在**推送后的那个提交**上重跑（不是工作树）
 
-```
+本节的提交是 `ed70786`（§8.6 推后读到的那一个）。下面四行是它的复验入口，`ed70786` 上都是 `RC=0`。
+
+```sh
+$ mkdir -p /var/tmp/v34-final          # tar 不会替你建目标目录
 $ git archive ed70786 | tar -x -C /var/tmp/v34-final
 $ cd /var/tmp/v34-final
 $ grep -c 'torsoW:230' 蓝图-v27.html          # 1（干净，没被变异过）

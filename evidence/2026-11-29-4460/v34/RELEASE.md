@@ -106,15 +106,25 @@ GATE_RC=0
 通过：v27 导出逐项一致、假设全为虚线+斜线、图上无门、输入全标来源、滑块真改结论、打印比例不变形、文字不压不叠、320 与 661–900 px
 ```
 
-跑法（干净检出里没有 `node_modules`，所以要指模块路径）：
+跑法（干净检出里没有 `node_modules`，所以要指模块路径）。**这一页没有钉死一个提交**，所以第一步先自己导出：
+原来写的 `cd /var/tmp/v34clean2` 是个当时用过的临时目录，早删了 —— 照抄会 `No such file or directory`，不是你的检出坏了。
 
 ```sh
+cd "$(git rev-parse --show-toplevel)"     # 要能看见这个提交
+mkdir -p /var/tmp/v34clean2               # tar 不会替你建目标目录
+# 任选一个含这条门的提交；c888a29 是本轮（1–7 节）的收尾提交，实测 rc=0：
+git archive c888a29 | tar -x -C /var/tmp/v34clean2
 cd /var/tmp/v34clean2
 TMPDIR=/var/tmp \
 CHROME=~/.cache/hypermaker-chrome/chrome-headless-shell-linux64/chrome-headless-shell \
 PLAYWRIGHT_MODULE=/mnt/d/vibe/mycar/node_modules/playwright \
 node scripts/check-exit-v34.mjs /var/tmp/v34-pub-check
 ```
+
+两个已知坑（都是这一片亲跑的）：
+
+- **换了 Chromium 就可能红**。`CHROME` 指哪一份，像素就按那一份算；用 `~/.cache/puppeteer/...` 那份跑 §8.5，会让「六张 PNG 必须等于现渲」这条报 `FAIL` —— 错的不是图，是浏览器不一样。要复现本页的绿，用本页写的这份 headless-shell。
+- 没有 `CHROME` / `PLAYWRIGHT_MODULE` 时脚本退 **2**（`ENV_UNAVAILABLE`），不是判据红，也不是绿。
 
 ## 6. 新增三组判据都做过负控
 
@@ -207,7 +217,14 @@ node scripts/check-exit-v34.mjs /var/tmp/v34-pub-check
 
 ## 8.5 A · 干净导出里的门禁与读者路径
 
-导出方式：`git archive fa35066` → `/var/tmp/v38-pub`（只含被跟踪文件，376 个文件 + 目录），再逐文件比 blob：
+导出方式（目标目录要先存在，`tar` 不会建）：
+
+```sh
+mkdir -p /var/tmp/v38-pub
+git archive fa35066 | tar -x -C /var/tmp/v38-pub
+```
+
+导出的是只含被跟踪文件的树，逐文件比 blob：
 
 ```
 TREE_CHECK total=377 same=377 diff=0
@@ -218,6 +235,7 @@ TREE_CHECK total=377 same=377 diff=0
 门禁（带 `PLAYWRIGHT_MODULE` 与可用的 headless-shell，**浏览器进程数在起之前为 0**）：
 
 ```sh
+mkdir -p /var/tmp/v38-pub && git archive fa35066 | tar -x -C /var/tmp/v38-pub   # 上一段那两句
 cd /var/tmp/v38-pub
 TMPDIR=/var/tmp \
 CHROME=/home/z/.cache/hypermaker-chrome/chrome-headless-shell-linux64/chrome-headless-shell \
@@ -325,7 +343,7 @@ rc=0
 >
 > 错在哪：v27 的躺姿是**头朝车尾**（`蓝图-v27.html:693` 原话「头贴车尾、脚朝床头板」），`bedFit.x[1]` 就是 `蓝图-v27.html:952` 里 `headMargin:d.bed.x1-e.hi` 用到的 **`e.hi`，是头端**。正确读法：头端 x3950 到尾内衬 x4380 是 **430 mm**；**趾端在 x2204**，到尾内衬 **2176 mm**。所以上面表里 `床尾 x4000–4300` 那一段贴着的是**头**，不是脚。读者若按原句去把东西挪到「脚端」，会挪到床尾、自己头旁。
 >
-> **只改这一句陈述**：几何与数据没动——`assets/v33-solo-data.js`、`一个人过夜-v33.html` 与三行剖图一个字都没换。同一种「方向搞反」的成对错误（哪些已发布材料里还有类似说法）另列在 [夜间出口计划页](夜间出口.md) 的「同类反向错」一节。
+> **只改这一句陈述**：几何与数据没动——`assets/v33-solo-data.js`、`一个人过夜-v33.html` 与三行剖图一个字都没换。同一种「方向搞反」的成对错误（哪些已发布材料里还有类似说法）另列在 [夜间出口计划页](../../../docs/plan/夜间出口.md) 的「同类反向错」一节。
 
 两条靠**位置**区分：同一句错词只许留在「更正」段里作原文，不得出现在结论正文。门禁按位置判，不按措辞强弱判。
 

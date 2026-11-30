@@ -20,6 +20,10 @@ const DEFAULTS = [
   'docs/plan/上铺入口整车取舍.md', 'docs/plan/夜间转场.md',
   'docs/plan/地板到顶踏.md', 'docs/plan/上铺顶端通路.md', 'docs/plan/铺边进躺位.md',
   'docs/design/整车设计.md', 'docs/design/结构决策.md', 'docs/design/蓝图工具.md',
+  // 回执页也算文档：读者顺着里面的相对链接走，404 同样是一堵墙。
+  'evidence/2026-11-29-4460/v34/CROSSCHECK.md',
+  'evidence/2026-11-29-4460/v34/RELEASE.md',
+  'evidence/2026-11-29-4460/v34/ENTRY-SELFCHECK.md',
 ];
 
 const files = process.argv.length > 2 ? process.argv.slice(2) : DEFAULTS;
