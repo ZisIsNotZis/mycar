@@ -3,14 +3,18 @@
 **范围**：这一片只做监督者排的第 1、2 件（一页能自己打开的入口 + 逐个空间标状态 + 从首页到它）。
 **没做**：不推 `master`（仍等监督者定）；六张已发布 v34 PNG 一个字节未动；像素门仍是报告项。
 
-分支 `cand-4537c-entries`，本片四个提交（全单亲，接在上一片的 `b25a99e` 之后）：
+分支 `cand-4537c-entries`，本片五个提交（全单亲，接在上一片的 `b25a99e` 之后）：
 
 ```
 8d51f43  演示页：从首屏通向一页静态的概念演示与逐项验证状态
 769ee89  README：首屏去掉重复的标语（上一提交插在标题与标语之间，留了一行重影）
 178b4a1  回执：#4619 三件的逐条读数、七条负控原文、一处陌生读者能自己跑通的反证
 1ca5059  门禁补一条：图不只是存在，要真的解得开（PNG 查 IHDR+IEND、JPEG 扫 SOF），NC8 截断一张 PNG 来证明它会红
+500c149  回执：补最终提交的单亲链与推后两次 ls-remote 原文
 ```
+
+（最后这个提交只动这份回执 —— 它自己做不到「包含自己的哈希」，所以上面列了五行；
+远端头由下面两次 `ls-remote` 钉住。）
 
 > `769ee89` 是我自己上一提交的错：greeting 那一行被插到「# my car」与标语之间，标语重复出现两次。
 > 第一次读 README 前 10 行时看出来的，就地修掉，没有留给读者。
@@ -27,14 +31,16 @@
 | 静态图 + 说明 | 十张已提交的 PNG/JPG，仓库里本来就有 | **采用** |
 | 自带依赖检测的浏览器流程 | 陌生读者要先装 Node + Playwright + 一份 Chromium（≈ 190 MB） | 不采用：这就是监督者第 3 条反对的那个依赖 |
 
-**陌生人真的跑过了** —— 不是引述，是在干净导出里跑的：
+**陌生人真的跑过了** —— 不是引述，是在**最终头 `500c149`** 的干净导出里跑的
+（不是更早的中间提交：最早那次是在 `8d51f43` 上跑的，这里是重做过的一次）：
 
 ```
-$ E=/var/tmp/mycar-demo-8d51f43 ; rm -rf $E && mkdir -p $E
-$ git archive 8d51f43 | tar -x -C $E          # EXPORT_RC=0
-$ cd $E && ls -a | grep -E 'node_modules|\.git'   # 只有 .gitignore —— 无依赖、无仓库
-$ node scripts/check-demo.mjs                  # CHECK_RC=0
-$ node scripts/neg-demo.mjs                    # NEG_RC=0
+$ mkdir -p /var/tmp/stranger2
+$ git archive 500c149 | tar -x -C /var/tmp/stranger2      # EXPORT_OK
+$ ls -a /var/tmp/stranger2 | grep -cE '^node_modules$|^\.git$'   # 0 —— 无依赖、无仓库
+$ cd /var/tmp/stranger2 && node scripts/check-demo.mjs    # CHECK_RC=0
+$ cd /var/tmp/stranger2 && node scripts/neg-demo.mjs      # NEG_RC=0（8/8）
+$ cd /var/tmp/stranger2 && node scripts/check-doc-links.mjs  # 0
 ```
 
 `check-demo.mjs` 全程 **零浏览器、零 `node_modules`**：它读这一页、两份 README 与已提交的证据 JSON，
@@ -42,8 +48,20 @@ $ node scripts/neg-demo.mjs                    # NEG_RC=0
 **这一页不在任何一步需要「借用别人的浏览器缓存」**；上一片那条 `CHROME=~/.cache/hypermaker-chrome/…`
 的依赖，在这一页的入口里根本不存在。
 
-**必须的条件（写清楚，不假称全离线）**：图是 `file://` 直接打开静态文件，不需要浏览器打开页面；
-但要在**仓库里**看（图是相对路径，单张拷走就断开）。要跑那条门禁需要 Node ≥ 20 —— 与本项目其它脚本同口径。
+**我自己在这一步上踩了一次假绿，记下来：** 上面那次重跑之前，我用 `E=…; mkdir -p "$E"` 时变量为空，
+`tar` 报错但 `&&` 链断在中间，`CHECK_RC=$?` 拿到的是**上一条 `test` 的退出码 0** —— 屏幕上出现了
+「CHECK_RC=0」而 `node` 根本没被调用过。第二次又因为 `node` 不在非交互 bash 的 `PATH` 里（`command not found`），
+`node …; echo $?` 同样把 0 打了出来。**"$?" 只该紧跟在被测命令后面，中间不许隔 echo 或别的命令**；
+另外这台机的 node 在 `~/.fnm/node-versions/v24.22.3/installation/bin/`，要显式加进 `PATH` 才能跑。
+
+**必须的条件（写清楚，不假称全离线）**：
+
+1. 图是 `file://` 直接打开静态文件，**不需要浏览器打开页面**；但要在**仓库里**看（图是相对路径，
+   单张拷走就断开）。
+2. 要跑 `check-demo.mjs` 需要 **Node ≥ 20**（与本项目其它脚本同口径）。这是唯一的外部条件，
+   而且**不跑也看不影响看图** —— 这个差别就是监督者第 3 条要的。
+3. 本机 `node` 不在非交互 bash 的 `PATH` 里（在 `~/.fnm/node-versions/v24.22.3/installation/bin`），
+   所以上面那些命令都带了 `export PATH=…`。别人的机器上照常 `node` 就行。
 
 图一共十张，全部来自已提交的证据目录：
 
@@ -162,7 +180,10 @@ ok    NC8 砍掉 PNG 尾 8 KB  → rc=1「解不开：PNG 没有 IEND 结尾（�
 4. `docs/design/结构决策.md:960` 已按最小改法补过基准说明，结论未翻。
 5. 用户口子一律未碰：侧门开口 x 区间、门槛离地高度、靠背横向宽度；承载、实车通行、抓稳；
    360×640 资产行在折下；两条平局无实拍。
-6. `analysis/need-lat.mjs` 本机跑出 **rc=2**（Chromium 起不来，`browserType.launch: Target page… closed`）。
+6. **`node` 的真实路径**：本机在 `~/.fnm/node-versions/v24.22.3/installation/bin/node`；非交互 bash 里
+   `command -v node` 是空的。凡是要我跑脚本的后续会话，先 `export PATH` 指过去 —— 否则会得到
+   「command not found 却打印 rc=0」这种假绿（已在 §第 1 件里记下）。
+7. `analysis/need-lat.mjs` 本机跑出 **rc=2**（Chromium 起不来，`browserType.launch: Target page… closed`）。
    **与本片无关，也不影响这一页**（这一页的门禁不碰它）；记下来是因为「rc=2 ≠ 判据红」这条口径要一致。
 
 ## 远端读数（推前）
