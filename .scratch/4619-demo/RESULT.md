@@ -3,11 +3,13 @@
 **范围**：这一片只做监督者排的第 1、2 件（一页能自己打开的入口 + 逐个空间标状态 + 从首页到它）。
 **没做**：不推 `master`（仍等监督者定）；六张已发布 v34 PNG 一个字节未动；像素门仍是报告项。
 
-分支 `cand-4537c-entries`，本片两个提交：
+分支 `cand-4537c-entries`，本片四个提交（全单亲，接在上一片的 `b25a99e` 之后）：
 
 ```
 8d51f43  演示页：从首屏通向一页静态的概念演示与逐项验证状态
 769ee89  README：首屏去掉重复的标语（上一提交插在标题与标语之间，留了一行重影）
+178b4a1  回执：#4619 三件的逐条读数、七条负控原文、一处陌生读者能自己跑通的反证
+1ca5059  门禁补一条：图不只是存在，要真的解得开（PNG 查 IHDR+IEND、JPEG 扫 SOF），NC8 截断一张 PNG 来证明它会红
 ```
 
 > `769ee89` 是我自己上一提交的错：greeting 那一行被插到「# my car」与标语之间，标语重复出现两次。
@@ -176,6 +178,28 @@ b25a99e92d9308071cc84403fcfb736b5e2e4c79	refs/heads/cand-4537c-entries
 38ffc3208df60b813b30ba14076ceda6a5a54ec4	refs/heads/master
 RC=0
 ```
+
+推送（走 `ssh` 这个 remote，不是 `origin` 的 HTTPS —— 那条 TLS 中间层会断）：
+
+```
+To github.com:ZisIsNotZis/mycar.git
+   178b4a1..1ca5059  cand-4537c-entries -> cand-4537c-entries
+```
+
+推后两次（原文照贴）：
+
+```
+=== READ 1
+1ca50596097046bfeee0eb41b6fdab99246e0281	refs/heads/cand-4537c-entries
+38ffc3208df60b813b30ba14076ceda6a5a54ec4	refs/heads/master
+RC=0
+=== READ 2（间隔约 5 s）
+1ca50596097046bfeee0eb41b6fdab99246e0281	refs/heads/cand-4537c-entries
+38ffc3208df60b813b30ba14076ceda6a5a54ec4	refs/heads/master
+RC=0
+```
+
+**`master` 推前推后都是 `38ffc32` —— 没动。**
 
 两次同值。**本机 `ls-remote` 有过「空输出 + rc=0」的假阴性**，所以每次都跑两遍再采信。
 `origin` 仍是 HTTPS（TLS 中间层会断 `GnuTLS -110`），推送走 `git@github.com:` 显式 URL 或 `ssh` 这个 remote。
