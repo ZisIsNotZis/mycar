@@ -6,15 +6,15 @@
 - 范围回执（三件逐条读数、八条负控原文、一次 TLS 失败、我自己踩的两次假绿）：
   `.scratch/4619-demo/RESULT.md`
 - 可重跑的验证脚本：`.scratch/4619-demo/verify.sh`（在干净导出里跑八条零浏览器门禁）
-- 分支：`cand-4537c-entries` = `2802221`（**`master` 未动**，推前推后都是 `38ffc32`）
+- 发布候选：`cand-4537c-entries`（**`master` 未动**，默认分支尚未提供新入口）
 
 ## 1. 一个陌生读者现在能看到什么
 
-打开仓库首页（`README.md` / `README.zh-CN.md`）的**第一屏**，有一条叫得出名字的链接：
+在 GitHub 上选择候选分支 `cand-4537c-entries`，两份 README 的开头都能找到：
 
 > **[概念演示与验证状态](docs/plan/概念演示.md)**
 
-点进去不用装任何东西、不用浏览器、不用联网：十张**已提交**的静态图（同一间 4460 mm 的舱：
+点进去即可阅读，无需安装项目依赖；下载后可用 Markdown 阅读器或系统图片查看器离线查看。页面有十张**已提交**的静态图（同一间 4460 mm 的舱：
 常规 / 升顶站立 / 对坐 / 大床 / 大床观影，以及停车以后的上铺、夜里出口、单人过夜、上铺入口、夜间转场），
 下面是一张 **28 行**的状态表：
 
@@ -32,7 +32,7 @@
 
 ```sh
 DIR=/var/tmp/mycar-$RANDOM && mkdir -p "$DIR"
-git archive 2802221 | tar -x -C "$DIR"      # 先建目录：tar 不会替你建
+git archive HEAD | tar -x -C "$DIR"      # 先建目录：tar 不会替你建
 cd "$DIR"
 ls node_modules .git                        # 两个都不存在 —— 这就是陌生读者的样子
 node scripts/check-demo.mjs                 # 期望 rc=0，末行「判定：PASS」
