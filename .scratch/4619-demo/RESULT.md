@@ -3,7 +3,7 @@
 **范围**：这一片只做监督者排的第 1、2 件（一页能自己打开的入口 + 逐个空间标状态 + 从首页到它）。
 **没做**：不推 `master`（仍等监督者定）；六张已发布 v34 PNG 一个字节未动；像素门仍是报告项。
 
-分支 `cand-4537c-entries`，本片五个提交（全单亲，接在上一片的 `b25a99e` 之后）：
+分支 `cand-4537c-entries`，本片六个提交（全单亲，接在上一片的 `b25a99e` 之后）：
 
 ```
 8d51f43  演示页：从首屏通向一页静态的概念演示与逐项验证状态
@@ -11,6 +11,7 @@
 178b4a1  回执：#4619 三件的逐条读数、七条负控原文、一处陌生读者能自己跑通的反证
 1ca5059  门禁补一条：图不只是存在，要真的解得开（PNG 查 IHDR+IEND、JPEG 扫 SOF），NC8 截断一张 PNG 来证明它会红
 500c149  回执：补最终提交的单亲链与推后两次 ls-remote 原文
+4583a9d  回执：把「陌生人跑过了」改成交付头的实测，并写明我自己踩的两次假绿
 ```
 
 （最后这个提交只动这份回执 —— 它自己做不到「包含自己的哈希」，所以上面列了五行；
@@ -31,17 +32,25 @@
 | 静态图 + 说明 | 十张已提交的 PNG/JPG，仓库里本来就有 | **采用** |
 | 自带依赖检测的浏览器流程 | 陌生读者要先装 Node + Playwright + 一份 Chromium（≈ 190 MB） | 不采用：这就是监督者第 3 条反对的那个依赖 |
 
-**陌生人真的跑过了** —— 不是引述，是在**最终头 `500c149`** 的干净导出里跑的
-（不是更早的中间提交：最早那次是在 `8d51f43` 上跑的，这里是重做过的一次）：
+**陌生人真的跑过了** —— 不是引述。这是在**交付头 `4583a9d`** 的干净导出里、
+用 `.scratch/4619-demo/verify.sh`（脚本文件，不靠命令行手打）跑出来的原文：
 
 ```
-$ mkdir -p /var/tmp/stranger2
-$ git archive 500c149 | tar -x -C /var/tmp/stranger2      # EXPORT_OK
-$ ls -a /var/tmp/stranger2 | grep -cE '^node_modules$|^\.git$'   # 0 —— 无依赖、无仓库
-$ cd /var/tmp/stranger2 && node scripts/check-demo.mjs    # CHECK_RC=0
-$ cd /var/tmp/stranger2 && node scripts/neg-demo.mjs      # NEG_RC=0（8/8）
-$ cd /var/tmp/stranger2 && node scripts/check-doc-links.mjs  # 0
+EXPORT_RC=0
+node_modules present: NO
+.git present: NO
+RC[demo]=0    判定：PASS —— 首屏入口、图与证据、读数、状态标记、现算阈值、自报计数全部成立
+RC[neg]=0     判定：PASS —— 对照组绿、8/8 条负控全部退 1 且点名
+RC[links]=0   判定：PASS —— 所有相对链接都存在
+RC[nums]=0    现布置 450 · 净距 63（余量 13）· 边界 433/434 · 每席向内 8 · 收脚 340 · 内滑 16
+RC[swivel]=0  ⑥ 负控 L=0（同中线）：转身 -80 · 静态 -80
+RC[bed]=0     全部数字来自页面 d.bedFit
+RC[passage]=0 判定：PASS —— 四条都成立
+RC[anchor]=0  判定：PASS —— A（脚端定位）与 B（页面↔数据同一帧）
 ```
+
+**八条零浏览器门禁在「没有 `node_modules`、没有 `.git`」的导出里全部 0** —— 这就是
+「一个陌生读者能不能自己验」这个问题的答案，而且不是在仓库内跑出来的。
 
 `check-demo.mjs` 全程 **零浏览器、零 `node_modules`**：它读这一页、两份 README 与已提交的证据 JSON，
 另外调两条同样零浏览器的分析脚本（`analysis/swivel.mjs`、`analysis/exit-passage.mjs`）。
@@ -200,25 +209,41 @@ b25a99e92d9308071cc84403fcfb736b5e2e4c79	refs/heads/cand-4537c-entries
 RC=0
 ```
 
-推送（走 `ssh` 这个 remote，不是 `origin` 的 HTTPS —— 那条 TLS 中间层会断）：
+推送（走 `ssh` 这个 remote，不是 `origin` 的 HTTPS —— 那条 TLS 中间层会真的断）：
 
 ```
 To github.com:ZisIsNotZis/mycar.git
    178b4a1..1ca5059  cand-4537c-entries -> cand-4537c-entries
+To github.com:ZisIsNotZis/mycar.git
+   1ca5059..500c149  cand-4537c-entries -> cand-4537c-entries
+To github.com:ZisIsNotZis/mycar.git
+   500c149..4583a9d  cand-4537c-entries -> cand-4537c-entries
 ```
 
-推后两次（原文照贴）：
+三次都是快进（`A..B` 形式），没有 force。
+
+推后成对读（`.scratch/4619-demo/reads.sh`，每轮两遍，间隔 6 s）：
 
 ```
 === READ 1
-1ca50596097046bfeee0eb41b6fdab99246e0281	refs/heads/cand-4537c-entries
+4583a9da49f1fdcd740efa29ea4e8f888bbaa2e7	refs/heads/cand-4537c-entries
 38ffc3208df60b813b30ba14076ceda6a5a54ec4	refs/heads/master
 RC=0
-=== READ 2（间隔约 5 s）
-1ca50596097046bfeee0eb41b6fdab99246e0281	refs/heads/cand-4537c-entries
+=== READ 2
+4583a9da49f1fdcd740efa29ea4e8f888bbaa2e7	refs/heads/cand-4537c-entries
 38ffc3208df60b813b30ba14076ceda6a5a54ec4	refs/heads/master
 RC=0
 ```
+
+**一次 TLS 失败也照贴**（推后第一轮 READ 1）：
+
+```
+fatal: unable to access 'https://github.com/ZisIsNotZis/mycar.git/':
+GnuTLS, handshake failed: The TLS connection was non-properly terminated.
+```
+
+这不是「远端没有那个分支」—— 同一轮紧接的第二次读拿到了两个头。本机 HTTPS 的 TLS 中间层不稳定，
+所以成对读、并把失败也写下来。
 
 **`master` 推前推后都是 `38ffc32` —— 没动。**
 
