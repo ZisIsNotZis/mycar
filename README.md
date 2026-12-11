@@ -2,8 +2,10 @@
 
 <img src="assets/logo.svg" alt="my car" width="200">
 
-# my car
-
+# my car?
+?
+**Delivered scope (digital concept)**: blueprint v21–v27 and scenario pages v28–v34, the hosted evening-changeover v32 demo, and the concept demo / verification status page are done; the three 4460 mm settled endpoints pass side-section geometry re-checks. Physical verification (load-bearing, real vehicle, handholds, upper bunk) is not done. Itemized list and evidence: [COMPLETION.md](COMPLETION.md).?
+?
 **Small outside, big inside** — a camper concept that makes different uses of the same cabin when parked.
 
 **Demo and what is verified** · [概念演示与验证状态](https://github.com/ZisIsNotZis/mycar/blob/cand-4537c-entries/docs/plan/%E6%A6%82%E5%BF%B5%E6%BC%94%E7%A4%BA.md) — one page with still pictures (no browser, no install): which cabin uses are *measured against a check that can go red* (green rows, each with its number and its evidence file), which are still *assumptions* (amber rows, each naming the missing input), and which are untested (grey rows).
