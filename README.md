@@ -13,7 +13,7 @@ from it and can turn red. Note what the offset *is*: ±225 mm is the seating lay
 
 ## Quick start
 
-**Walk through the evening changeover:** Open [v32 · Evening changeover](夜间转场-v32.html). Compare making the lower bed first with keeping the shared rear footwell available for the proposed upper bunk. See what has to move, where the lower bed blocks the route, and why the fold-out step is still a mock-up candidate rather than a second verified berth.
+**Walk through the evening changeover:** Open [v32 · Evening changeover](https://zisisnotzis.github.io/mycar/%E5%A4%9C%E9%97%B4%E8%BD%AC%E5%9C%BA-v32.html). Compare making the lower bed first with keeping the shared rear footwell available for the proposed upper bunk. See what has to move, where the lower bed blocks the route, and why the fold-out step is still a mock-up candidate rather than a second verified berth.
 
 **One person, after parking:** Open [v33 · Solo overnight](一个人过夜-v33.html). Compare the small bed (keeps the forward-facing front seat, 2310 mm) with the big bed (2770 mm, front seat first turned aft), then the same small bed with the top raised but no upper deck. Two placements of one 300 × 200 × 120 mm bag are alternatives, not extra storage: one needs a foot moved, the other only fits beside the lying body. Door, threshold, night retrieval and bed-to-seat paths are still missing.
 
